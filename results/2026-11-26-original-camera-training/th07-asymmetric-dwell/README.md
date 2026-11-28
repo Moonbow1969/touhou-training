@@ -34,6 +34,18 @@ Each fold trained on seven authors and tested on the eighth. Teacher-forced like
 
 The first offline export failed critic parity because the original critic has a separate branch. The corrected export invokes that original critic on the same native encoder output. The first timing and optimization log is retained alongside the qualified rerun.
 
+## Reproduce
+
+Use the [frozen parent](../chained-six-game-ppo/policy/policy.ts) and [archived scalar actor](../th07-stage1-movement-persistence/eight-author-calibrated/policy.ts). The original replay banks are distributed with [their first](../th07-retail-original-humans/) and [second](../th07-retail-human-wave2/) signed indexes. The physical parent shadows ship with the [six original TRAIN credits](../th07-ordinary-shadow-phase-wave/README.md).
+
+Place the [verified feature cache](https://github.com/Moonbow1969/touhou-training/releases/download/camera-training-2026-11-26/th07-normal-stage1-train-frozen-features-a6e1.pt) under the name `frozen-train-features.pt` alongside `feature-provenance.json` from the [joint control study](../th07-joint-control-sft/). The verifier reloads both authentic replay banks to check every cached native clock and action.
+
+```powershell
+$results = 'results/2026-11-26-original-camera-training'
+python -m scripts.train_th07_asymmetric_dwell --wave <assembled-original-wave> --parent "$results/chained-six-game-ppo/policy/policy.ts" --archived-scalar "$results/th07-stage1-movement-persistence/eight-author-calibrated/policy.ts" --audit "$results/th07-factorized-dwell/factorized-dwell.json" --features <cache-and-receipt> --bank "$results/th07-retail-original-humans" --bank-archive <first-bank-archives> --second-bank <second-bank-index-and-archives> --output <new-result-directory>
+python -m scripts.plot_th07_asymmetric_dwell <new-result-directory>/report.json <new-result-directory>/diagnostic.png
+```
+
 ## Files
 
 - [Protocol and source digests](protocol.json)
