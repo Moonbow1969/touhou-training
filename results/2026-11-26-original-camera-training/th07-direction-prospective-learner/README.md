@@ -1,5 +1,15 @@
 # 261128 TH07 prospective direction-risk pilot
 
+## Rolling update through 21769603
+
+Adding the fifth original changed the comparison substantially. The visual hazard ranked safe–miss pairs correctly **43.6%** of the time, the direction-only prior **61.9%**, and the frozen parent **32.6%**. The visual Brier score rose to **.443** against **.249** for direction-only, and log loss rose to **2.138** against **.707**. At this cutoff, three of three completed prospective originals passed strict source checks, with both label classes in two. The combined development cohort contains **45** verified direction labels from five independent originals, with 32 misses by update 64.
+
+![Original-source ranking and miss counts after the fifth TRAIN source](fit-through-21769603.png)
+
+The next diagnostic compares the adjacent frame pair with a matched **224-feature** encoder that pools actual frame differences at lags of 4, 12 and 28 native updates. All five original states supplied contiguous, checksum-verified histories. The history fit starts at eight history-qualified original states. [Cohort through 21769603](cohort-through-21769603.json) · [Full results](fit-through-21769603.json) · [Intake receipt](21769603.json) · [Image-history audit](eligibility-through-21769603.json) · [History diagnostic source](../../../scripts/diagnose_th07_direction_history.py).
+
+## First visual pilot through 21769602
+
 The first visual hazard model scored **85.1%** on safe–miss pair ranking, compared with **83.5%** for the same-fold direction-only prior and **15.7%** for the frozen parent. The improvement over the nonvisual comparator came from one of three rank-evaluable originals. Probabilities got worse on this small sample. The visual model's source-average Brier score was **.207** versus **.191** for direction-only, and log loss was **1.211** versus **.675**. These results support collecting more independent original states before any runtime evaluation.
 
 | Original TRAIN source left out | Visual rank | Direction-only rank | Frozen parent rank | Visual Brier | Direction-only Brier |

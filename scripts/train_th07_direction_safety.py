@@ -6,6 +6,8 @@ seed unless the original protocol names a common group), protocol_sha256,
 result_sha256, prior_gray_sha256, and prefix_sha256 (the prefix decision ledger).
 Retrospective rows also bind reference_sha256 (the native source archive).
 Prospective rows bind prefix_camera_sha256 (the full prior original camera tape).
+Shared-seek rows bind derived_registration_sha256 and shared_prefix_sha256 in
+addition to the retrospective fields. Their roster credit remains one group.
 
 Each label describes one direction applied for eight verified native ticks,
 followed by the frozen parent. Risk covers 64 original ticks from intervention.
@@ -109,6 +111,11 @@ def camera_pair(study, prefix, pivot=None):
             payload = tape.read(ORIGINAL_CAMERA_BYTES)
         require(len(payload) == ORIGINAL_CAMERA_BYTES and hashlib.sha256(payload).hexdigest() == pivot["camera_sha256"],
                 "The chosen intervention camera does not match the reference source")
+    return visual_pair(payload, prior)
+
+
+def visual_pair(payload, prior):
+    require(len(payload) == ORIGINAL_CAMERA_BYTES and len(prior) == GRAY_BYTES, "Malformed original visual input")
     current = np.frombuffer(payload[:GRAY_BYTES], dtype=np.uint8).reshape(FRAME)
     delta = np.abs(current.astype(np.int16) - np.frombuffer(prior, dtype=np.uint8).reshape(FRAME)).astype(np.uint8)
     hud = np.frombuffer(payload[GRAY_BYTES:], dtype=np.uint8).reshape(HUD_RGB)
@@ -142,6 +149,23 @@ def verify_native_archive(archive, folder):
     verify_archive_members(archive, folder, members + [f"native/{name}" for name in recording])
 
 
+def derived_visual_pair(study, row, plan, result):
+    from scripts.score_th07_derived_direction_snapshot import inspect as inspect_derived
+
+    require(plan["source_limit"] == 1 and row["source_group"] == plan["seed"] and result["unique_states"] == 1 and
+            row["shared_prefix_sha256"] == result["shared_prefix_proof_sha256"] == sha(study / "shared-prefix-proof.json") and
+            row["derived_registration_sha256"] == sha(study / "derived-registration.json"),
+            "Shared-prefix source is outside its single original credit or preregistered physical seek")
+    require(assert_claims(result, inspect_derived(study, row["derived_registration_sha256"])),
+            "Original shared prefix and independent suffix controls do not reproduce the signed result")
+    sampler = torch.Generator(device="cpu")
+    for name in ("presample-rng.bin", "pivot-presample-rng.bin"):
+        sampler.set_state(torch.from_numpy(np.fromfile(study / name, dtype=np.uint8)))
+        require(sampler.initial_seed() == plan["seed"], "Stored sampler state does not belong to the registered original")
+    packet = (study / "seek/pivot-pending-camera.bin").read_bytes()
+    return visual_pair(packet[HEADER.size:], (study / "pivot-prior-gray.bin").read_bytes())
+
+
 def verify_binding(row, base):
     study = (base / row["study"]).resolve(strict=True)
     files = {"protocol_sha256": "protocol.json", "result_sha256": "independent-result.json",
@@ -160,19 +184,26 @@ def verify_binding(row, base):
             "The nine original directions or duplicate neutral witness failed qualification")
     pivot = result.get("lookback_intervention")
     require((pivot is not None) == ("reference_miss_lookback" in protocol), "Signed intervention selection is incomplete")
+    derived = row.get("derived_registration_sha256") is not None
+    require(derived == ("shared_prefix_proof_sha256" in result), "Shared physical-seek provenance is underspecified")
     if pivot is not None:
         reference = study / "source-evidence.tar.gz"
         require(sha(reference) == row["reference_sha256"], "Reference archive changed")
-        verify_native_archive(reference, study / "source")
+        if not derived:
+            verify_native_archive(reference, study / "source")
     else:
         require(sha(study / "prefix/original-gray-hud.bin") == row["prefix_camera_sha256"],
                 "Prospective original prefix camera tape changed")
-    for arm in (*ARMS, "natural") if pivot is not None else ARMS:
-        verify_native_archive(study / f"{arm}-evidence.tar.gz", study / arm)
-    require(assert_claims(result, inspect(study)), "Original controls and labels no longer reproduce the signed independent result")
     prefix = decisions(study / "prefix/decisions.ndjson")
     require(prefix[-1]["index"] == len(prefix) - 1, "Original branch prefix indexes are inconsistent")
-    x, hud = camera_pair(study, prefix, pivot=pivot)
+    if derived:
+        require(pivot is not None, "Shared physical seek needs a verified reference intervention")
+        x, hud = derived_visual_pair(study, row, protocol, result)
+    else:
+        for arm in (*ARMS, "natural") if pivot is not None else ARMS:
+            verify_native_archive(study / f"{arm}-evidence.tar.gz", study / arm)
+        require(assert_claims(result, inspect(study)), "Original controls and labels no longer reproduce the signed independent result")
+        x, hud = camera_pair(study, prefix, pivot=pivot)
     labels = [label(result["arms"][f"d{i}"], i) for i in range(9)]
     miss, tick = map(np.asarray, zip(*labels, strict=True))
     state = pivot or prefix[-1]
@@ -185,6 +216,7 @@ def verify_binding(row, base):
     return dict(seed=result["seed"], group=row["source_group"], tick=state["tick"],
                 camera=state["camera_sha256"], prefix_sha256=row["prefix_sha256"],
                 x=x, hud=hud, miss=miss, duration=tick, followup=followup,
+                reference_sha256=row.get("reference_sha256"), shared_physical_seek=derived,
                 reference_miss_lookback=protocol.get("reference_miss_lookback"),
                 actual_reference_first_miss=result["natural"]["alive_until_tick"] if pivot is not None else None)
 
@@ -368,8 +400,10 @@ def run(manifest, expected_sha, parent, output):
     require(type(minimum_groups) is int and minimum_groups >= 2 and type(compare_prior) is bool,
             "Invalid frozen development gate or prior comparison")
     data = [verify_binding(r, manifest.parent) for r in cohort["rows"]]
+    references = [row["reference_sha256"] for row in data if row["reference_sha256"] is not None]
     require(len({(r["group"], r["tick"]) for r in data}) == len(data) and
-            len({r["camera"] for r in data}) == len(data) and len({r["prefix_sha256"] for r in data}) == len(data),
+            len({r["camera"] for r in data}) == len(data) and len({r["prefix_sha256"] for r in data}) == len(data) and
+            len(set(references)) == len(references),
             "Duplicate source snapshot, camera or original input tape in the cohort")
     groups = {r["group"] for r in data}
     mixed = {r["group"] for r in data if r["miss"].any() and not r["miss"].all()}
