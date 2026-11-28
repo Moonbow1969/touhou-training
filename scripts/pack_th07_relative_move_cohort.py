@@ -13,9 +13,10 @@ import torch
 from scripts.fit_th07_focus_only import write
 from scripts.fit_th07_relative_move_advantage import SCHEMA
 from scripts.th07_adaptive_route_admission import (
-    ADAPTIVE_PLAN_SHA, add_adaptive_roster, proved_inherited_words, verify_candidate_prefix,
+    ADAPTIVE_PLAN_SHA, OUTCOME_AMENDMENT_SHA, add_adaptive_roster, proved_inherited_words, verify_candidate_prefix,
     window_binding,
 )
+from scripts.th07_endeavor_outcome_admission import receipt_custody, sensitivity_evidence
 from scripts.th07_relative_move_advantage import DIRECTIONS, FORCED_TICKS, SURVIVAL_HORIZON
 from scripts.th07_retail_fragment_intake import FRAME, PARENT, require, sha
 
@@ -168,12 +169,12 @@ def enrolled_match(plan, registration):
     enrolled = next((row for row in plan["anchors"] if row["credit_id"] == registration["seed"]), None)
     require(enrolled is not None, "Original credit outside the frozen roster")
     require(all(registration.get(key) == enrolled.get(key) for key in ("supplemental_plan_sha256",
-                "clock_amendment_sha256", "adaptive_scientific_plan_sha256")),
+                "clock_amendment_sha256", "adaptive_scientific_plan_sha256", "outcome_amendment_sha256")),
             "Original replenishment or clock amendment is not bound to this source")
     return enrolled
 
 
-def intake(path,plan,actor):
+def intake(path,plan,actor,allow_outcome_sensitivity=False):
     names=("registration.json","raw-closure.json","case-directions.json","physical-native-check.json")
     files={name:path/name for name in names}
     reg,closure,central,independent=[load(files[k]) for k in names]
@@ -181,11 +182,13 @@ def intake(path,plan,actor):
     arch=path/"native-full-route.tgz"
     archival_digest=sha(arch)
     reg_digest=sha(files["registration.json"])
+    endeavor=reg.get("outcome_amendment_sha256")==OUTCOME_AMENDMENT_SHA
+    closure_plan=ADAPTIVE_PLAN_SHA if endeavor else PLAN_SHA
     require(reg["role"]==independent["role"]=="train" and closure["role"]==central["role"]=="TRAIN"
             and path.name==str(n) and reg["seed"]==central["credit_id"]==independent["seed"]==closure["credit_id"]==n
             and archival_digest==closure["archive_sha256"]==central["case_sha256"] and closure["archive_bytes"]==arch.stat().st_size
             and reg_digest==central["registration_sha256"]==independent["registration_sha256"]==closure["registration_sha256"]
-            and reg["parent_plan_sha256"]==closure["central_sha256"]==PLAN_SHA and reg["pure_visual_parent_sha256"]==PARENT,
+            and reg["parent_plan_sha256"]==PLAN_SHA and closure["central_sha256"]==closure_plan and reg["pure_visual_parent_sha256"]==PARENT,
             "Independent source registration, branch authority or original archive differs")
     match=enrolled_match(plan,reg)
     adaptive="anchor_window" in match
@@ -196,8 +199,11 @@ def intake(path,plan,actor):
                 "Selected literal anchor does not match the independent adaptive window")
     else:
         require(t==reg["tick"]==match["tick"],"Fixed enrollment clock changed")
+    if endeavor:
+        require(central["registered_anchor_tick"]==band[0] and central["actual_registered_anchor_tick"]==t,
+                "Endeavor nominal clock and literal native clock were interchanged")
     require(reg["host"].lower()==central["host"].lower()==match["host"].lower()
-            and t==central["registered_anchor_tick"]
+            and t==(central["actual_registered_anchor_tick"] if endeavor else central["registered_anchor_tick"])
             and central.get("anchor_tick",t)==t
             and reg["streams"]==[2*n,2*n+1] and reg["intervention_ticks"]==FORCED_TICKS
             and reg["horizon_ticks"]==SURVIVAL_HORIZON and independent["complete_anchor"],"Original did not reach a registered exact anchor")
@@ -218,6 +224,12 @@ def intake(path,plan,actor):
             require(len(set(inherited.values()))==1,"Retained physical prefix differs between root and fixed duplicate")
             proof.update(**selector,inherited_native_input_prefix_sha256=inherited,
                          adaptive_scientific_plan_sha256=ADAPTIVE_PLAN_SHA)
+            if endeavor:
+                receipt_custody(path,raw,reg,independent,central,archival_digest)
+                outcome=sensitivity_evidence(raw,independent,central,t)
+                require(outcome["state_complete"] or allow_outcome_sensitivity,
+                        "Endeavor incomplete state needs a separate explicit outcome-only sensitivity pack")
+                proof.update(outcome,outcome_amendment_sha256=OUTCOME_AMENDMENT_SHA)
     life,contact,valid=endpoints(reg,central,independent,t)
     qualified=bool(central["all_physical_controls_qualified"] and independent["qualified"] and central["duplicate"]["physical_duplicate_admitted"])
     arr=dict(rgb=np.frombuffer(rgb,np.uint8).reshape(3,*FRAME),root_move_logits=logits,credit_id=np.int64(n),anchor_tick=np.int64(t),
@@ -288,19 +300,30 @@ def excluded_adaptive(path,plan,reg):
     closure=load(path/"raw-closure.json")
     archive=path/"native-full-route.tgz"
     archive_sha=sha(archive)
+    endeavor=reg.get("outcome_amendment_sha256")==OUTCOME_AMENDMENT_SHA
+    expected_lineage=ADAPTIVE_PLAN_SHA if endeavor else PLAN_SHA
     require(path.name==str(n) and reg["role"]==checked["role"]=="train" and closure["role"]=="TRAIN"
-            and reg["parent_plan_sha256"]==closure["central_sha256"]==PLAN_SHA and reg["pure_visual_parent_sha256"]==PARENT
+            and reg["parent_plan_sha256"]==PLAN_SHA and closure["central_sha256"]==expected_lineage and reg["pure_visual_parent_sha256"]==PARENT
             and n==checked["seed"]==closure["credit_id"] and reg_sha==closure["registration_sha256"]==checked["registration_sha256"]
             and archive_sha==closure["archive_sha256"] and archive.stat().st_size==closure["archive_bytes"]
-            and checked["prospective_band"]==list(band) and not checked["qualified"],
+            and (not checked["qualified"] or (endeavor and not checked["state_complete"])),
             "Unqualified adaptive source does not bind original or independent evidence")
     with tarfile.open(archive) as raw:
         require(digest(member(raw,"registration.json"))==reg_sha,"Adaptive native archive enrollment differs")
         pivot=json.loads(member(raw,"pivot.json")) if checked["complete_anchor"] else None
         prefix,timing=verify_candidate_prefix(raw,band,pivot)
+        if endeavor:
+            central=load(path/"case-directions.json")
+            receipt_custody(path,raw,reg,checked,central,archive_sha)
+            if checked["outcome_exact"]:
+                timing.update(sensitivity_evidence(raw,checked,central,pivot["tick"]))
+            else:
+                timing.update(outcome_exact=False,state_complete=False,state_evidence="unqualified")
     t=checked.get("anchor_tick")
     require(t==(pivot["tick"] if pivot is not None else None) and len(prefix)==checked["physical_prefix_observed"]
-            and timing["candidate_count"]==checked["checked_candidate_count"],"Adaptive exclusion timing/receipt disagrees")
+            and timing["candidate_count"]==checked.get("checked_candidate_count",0)
+            and (checked.get("prospective_band")==list(band) or (endeavor and not checked["complete_anchor"] and "prefix" in checked["issues"])),
+            "Adaptive exclusion timing/receipt disagrees")
     return dict(credit_id=n,anchor_tick=t,host=reg["host"],original_disposition="incomplete native adaptive branches",
                 registered_anchor_observed=checked["complete_anchor"],physical_source_sha256=archive_sha,
                 independent_receipt_sha256=sha(receipt),physical_prefix_observed=len(prefix),
@@ -325,14 +348,18 @@ def run(args):
                 new.update(tick=amend["new_clock"], clock_amendment_sha256=CLOCK_AMENDMENT_SHA)
             roster["anchors"].append(new)
     adaptive_path=getattr(args,"adaptive_plan",None)
+    endeavor_amendment=getattr(args,"endeavor_outcome_amendment",None)
+    sensitivity=getattr(args,"endeavor_outcome_sensitivity",False)
+    require(not endeavor_amendment or adaptive_path,"Endeavor needs the signed adaptive plan and amendment")
+    require(not sensitivity or endeavor_amendment,"Outcome sensitivity requires the Endeavor amendment")
     if adaptive_path:
-        add_adaptive_roster(roster,adaptive_path,PLAN_SHA)
+        add_adaptive_roster(roster,adaptive_path,PLAN_SHA,endeavor_amendment)
     torch.set_num_threads(1)
     actor=torch.jit.load(str(args.parent),map_location="cpu").eval()
     paths=sorted(args.case,key=lambda p:int(p.name))
     every=paths+args.void_case+args.excluded_case
     require(len(every)==len({p.name for p in every}),"Duplicate original restored credit")
-    packed,receipts=zip(*(intake(path,roster,actor) for path in paths),strict=True)
+    packed,receipts=zip(*(intake(path,roster,actor,sensitivity) for path in paths),strict=True)
     void=[skipped_source(p,roster) for p in sorted(args.void_case,key=lambda p:int(p.name))]
     excluded=[excluded_source(p,roster) for p in sorted(args.excluded_case,key=lambda p:int(p.name))]
     args.output.mkdir()
@@ -348,6 +375,11 @@ def run(args):
         adaptive_count=sum("anchor_window" in item for item in receipts)
         binding.update(adaptive_scientific_plan_sha256=ADAPTIVE_PLAN_SHA,
                        source_timing_counts={"fixed":len(receipts)-adaptive_count,"adaptive":adaptive_count})
+    if endeavor_amendment:
+        binding.update(outcome_amendment_sha256=OUTCOME_AMENDMENT_SHA,
+                       endeavor_outcome_mode="outcome-only-sensitivity" if sensitivity else "strict-state",
+                       complete_state_adaptive_endeavor=sum(item.get("state_evidence")=="strict" for item in receipts),
+                       outcome_only_adaptive_endeavor=sum(item.get("state_evidence")=="outcome-only-sensitivity" for item in receipts))
     write(args.output/"admission.json",binding)
     print(json.dumps(dict(npz_sha256=binding["npz_sha256"],admission_sha256=sha(args.output/"admission.json"),anchors=list(receipts))),flush=True)
 
@@ -362,4 +394,6 @@ if __name__=="__main__":
     cli.add_argument("--replenishment-plan",type=Path)
     cli.add_argument("--clock-amendment",type=Path)
     cli.add_argument("--adaptive-plan",type=Path)
+    cli.add_argument("--endeavor-outcome-amendment",type=Path)
+    cli.add_argument("--endeavor-outcome-sensitivity",action="store_true")
     run(cli.parse_args())

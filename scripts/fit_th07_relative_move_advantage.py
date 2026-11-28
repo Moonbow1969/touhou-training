@@ -18,7 +18,7 @@ import numpy as np
 import torch
 
 from scripts.fit_th07_focus_only import write
-from scripts.th07_adaptive_route_admission import ADAPTIVE_PLAN_SHA
+from scripts.th07_adaptive_route_admission import ADAPTIVE_PLAN_SHA, OUTCOME_AMENDMENT_SHA
 from scripts.th07_relative_move_advantage import (
     ADVANTAGE_SCALE_FLOOR, DIRECTIONS, FORCED_TICKS, MIXTURE_SCALE, POSE_PIXELS, SURVIVAL_HORIZON,
     RelativeMoveAdvantage, movement_logits, supervised_loss,
@@ -77,6 +77,33 @@ def read_admission(npz_path,admission_path,expected_sha256):
         counts={"fixed":len(verified["anchors"])-selected,"adaptive":selected}
         require(counts==verified["source_timing_counts"],"Fitted timing metadata does not match the admitted rows")
         admitted["admission"]["source_timing_counts"]=counts
+    if "endeavor_outcome_mode" in verified:
+        mode=verified["endeavor_outcome_mode"]
+        require(mode in ("strict-state","outcome-only-sensitivity")
+                and verified["outcome_amendment_sha256"]==OUTCOME_AMENDMENT_SHA
+                and verified["adaptive_scientific_plan_sha256"]==ADAPTIVE_PLAN_SHA,
+                "Unknown Endeavor state or outcome admission mode")
+        counts={"strict":0,"outcome-only-sensitivity":0}
+        for row,entry in zip(admitted["quality_rows"],verified["anchors"],strict=True):
+            kind=entry.get("state_evidence")
+            if kind is None:
+                continue
+            gaps=entry["unknown_pose_ticks_by_arm"]
+            require(kind in counts and entry["outcome_exact"] is True
+                    and entry["outcome_amendment_sha256"]==OUTCOME_AMENDMENT_SHA
+                    and entry["state_complete"] is (kind=="strict") and bool(gaps) is (kind!="strict")
+                    and (entry["state_complete"] or mode=="outcome-only-sensitivity")
+                    and all(t>entry["anchor_tick"] for ticks in gaps.values() for t in ticks),
+                    "Unknown suffix state may only enter the explicit outcome sensitivity")
+            row.update(state_evidence=kind,state_complete=entry["state_complete"],outcome_exact=True,
+                       unknown_pose_ticks_by_arm=gaps)
+            counts[kind]+=1
+        require(counts["strict"]==verified["complete_state_adaptive_endeavor"]
+                and counts["outcome-only-sensitivity"]==verified["outcome_only_adaptive_endeavor"],
+                "Endeavor completeness evidence does not match the signed array")
+        admitted["admission"]["endeavor_outcome_mode"]=mode
+        admitted["admission"]["endeavor_state_evidence_counts"]=counts
+        admitted["admission"]["unknown_suffix_pose_used_for_supervision"]=False
     return admitted
 
 
@@ -348,6 +375,8 @@ def acquisition_strata(config,estimates):
         if "anchor_window" in row:
             low,high=row["anchor_window"]
             labels=("adaptive",f"adaptive_{low}_{high}",f"adaptive_literal_{row['anchor_tick']}")
+            if "state_evidence" in row:
+                labels+=("endeavor_"+row["state_evidence"],)
         else:
             labels=("fixed",f"fixed_literal_{row['anchor_tick']}")
         for label in labels:
@@ -433,6 +462,7 @@ def run(args):
     np.savez_compressed(storage,**prediction)
     fold_weights=args.output/"out-of-credit-checkpoints.pt"
     torch.save(fold_states,fold_weights)
+    sensitivity=config["admission"].get("endeavor_outcome_mode")=="outcome-only-sensitivity"
     report=dict(status="whole-credit development diagnostic only",admission=config["admission"],
                  source_npz_sha256=sha(args.npz),code_sha256=sha(Path(__file__)),folds=folds,device=str(device),
                  original_native_quality_sha256=sha(quality),pose_initializer=initializer,
@@ -445,7 +475,7 @@ def run(args):
                        paired_visual_minus_prior_ticks=float((a-b).mean()),paired_credit_bootstrap_95=bounds(a-b)),
                  strong_ranking=dict(contributing_credits=len(strong_folds),contributing_non_tied_pairs=sum(r["visual_relative"]["strong_direction_concordance"]["non_tied_pairs"] for r in strong_folds),
                                      visual_minus_phase_prior_rank=rank_gain,weak_physical_values_retained=True),
-                 initial_eight_credit_point_gate=bool(len(credits)>=8 and a.mean()>0 and rank_gain is not None and rank_gain>0),
+                 initial_eight_credit_point_gate=bool(not sensitivity and len(credits)>=8 and a.mean()>0 and rank_gain is not None and rank_gain>0),
                  exploratory_small_cohort=bool(len(credits)<8),
                  cross_clock_2200_3200=cross_clock(config,device,initial_pose,pose_x),
                  cross_clock_2200_2912=cross_clock(config,device,initial_pose,pose_x,(2200,2912)),

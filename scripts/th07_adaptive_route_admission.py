@@ -15,6 +15,11 @@ ADAPTIVE_PLAN_SHA = "d3c6b363182c798d21804d5f40582795f1c34e84f354784276cafae8757
 SELECTOR_SHA = "4762c72e276de9d0f9971097eb254d5b4746c885f2c68a0ee99b9900845099c6"
 POLICY_SHA = "f4b7268495980b1733614f201068658dbe9e0cab9fcdd9463e71da2177c4dcd6"
 VERIFIER_SHA = "5cfeaec275440fcf7b24aeb2c0481dc789daedbcb80c1f623ef7a891ecf73a98"
+OUTCOME_AMENDMENT_SHA = "911c6232df32c904f9515550f44490adefb740631b2a364f2c618eb62e1a2835"
+OUTCOME_VERIFIER_SHA = "e9e37653d8ba94806f677062cd4853d98646ea508944d4a02d15907c84c5aacb"
+OUTCOME_VALIDATOR_SHA = "3867e674d5dc2156c4e4c66b845a4dbbc11e6c7ebea8c281bbbe7c478cebf11a"
+OUTCOME_REGRESSION_SHA = "8983d28b495e4e3ff7b57b3b9fb416e1dfa4a6198c86db9dde090fd80f862d91"
+ENDEAVOR_REGISTRATIONS = {21772162: "de96175639fef104b19a13ad2b4e54bba14da2dddc7bf04ced6bcfe6c98d167b"}
 REGISTRATIONS = {
     21772161: "e87a239e67504ea48b7b50c7f3330ea4fd11a10ad4739f153ab9d244b8f46e43",
     21772163: "f1803e9ce0ef97d82c2ee25f7ae1441a88d2b7da30054939e4074e8b29ab2cd4",
@@ -42,7 +47,7 @@ def read_member(archive, name):
         return stream.read()
 
 
-def add_adaptive_roster(roster, path, initial_sha):
+def add_adaptive_roster(roster, path, initial_sha, endeavor_amendment=None):
     require(sha(path) == ADAPTIVE_PLAN_SHA, "Adaptive source roster is not the prospectively keyed document")
     document = json.loads(path.read_bytes())
     require(document["initial_cohort_plan_sha256"] == initial_sha and document["parent_sha256"] == PARENT,
@@ -53,6 +58,15 @@ def add_adaptive_roster(roster, path, initial_sha):
     registered = [dict(row, adaptive_scientific_plan_sha256=ADAPTIVE_PLAN_SHA)
                   for row in document["sources"] if row["credit_id"] in REGISTRATIONS]
     require(len(registered) == len(REGISTRATIONS), "Keyed adaptive row missing from the prospective roster")
+    if endeavor_amendment is not None:
+        require(sha(endeavor_amendment) == OUTCOME_AMENDMENT_SHA, "Unknown Endeavor evidence amendment")
+        amendment = json.loads(endeavor_amendment.read_bytes())
+        require(amendment["initial_adaptive_plan_sha256"] == ADAPTIVE_PLAN_SHA, "Endeavor amended another adaptive roster")
+        extra = [dict(row, adaptive_scientific_plan_sha256=ADAPTIVE_PLAN_SHA, outcome_amendment_sha256=OUTCOME_AMENDMENT_SHA)
+                 for row in document["sources"] if row["credit_id"] in ENDEAVOR_REGISTRATIONS
+                 and row["credit_id"] in amendment["future_credit_ids"] and row["host"] == "endeavor"]
+        require(len(extra) == len(ENDEAVOR_REGISTRATIONS), "Keyed Endeavor row missing from the amended roster")
+        registered.extend(extra)
     roster["anchors"].extend(registered)
 
 
@@ -60,7 +74,9 @@ def window_binding(registration, enrolled, registration_sha):
     """Validate the nominal source nomination before reading treatment results."""
     low, high = enrolled["anchor_window"]
     code = registration["policy_code_sha256"]
-    require(registration_sha == REGISTRATIONS.get(registration["seed"])
+    endeavor = enrolled.get("outcome_amendment_sha256") == OUTCOME_AMENDMENT_SHA
+    keys = ENDEAVOR_REGISTRATIONS if endeavor else REGISTRATIONS
+    require(registration_sha == keys.get(registration["seed"])
             and registration["adaptive_scientific_plan_sha256"] == ADAPTIVE_PLAN_SHA
             and registration["credit_id"] == registration["seed"] == registration["controller_seed"]
             and registration["host"].lower() == enrolled["host"]
@@ -69,9 +85,14 @@ def window_binding(registration, enrolled, registration_sha):
             and registration["nominal_band_upper"] == high
             and registration["anchor_ticks"] == registration["prospective_band"] == [low, high]
             and code["policy.py"] == POLICY_SHA and code["phase_clock.py"] == registration["selector_sha256"] == SELECTOR_SHA
-            and registration["portable_verifier_sha256"] == VERIFIER_SHA
+            and registration["portable_verifier_sha256"] == (OUTCOME_VERIFIER_SHA if endeavor else VERIFIER_SHA)
             and 4 <= low <= high and low % 4 == high % 4 == 0,
             "Adaptive original registration, host, selector or nominal band differs")
+    if endeavor:
+        require(registration["outcome_amendment_sha256"] == OUTCOME_AMENDMENT_SHA
+                and registration["outcome_validator_sha256"] == OUTCOME_VALIDATOR_SHA
+                and registration["tested_regression_sha256"] == OUTCOME_REGRESSION_SHA,
+                "Endeavor verifier, amendment or original evidence regression changed")
     return low, high
 
 
