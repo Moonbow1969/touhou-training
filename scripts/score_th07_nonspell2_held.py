@@ -176,18 +176,21 @@ def final_results(rows, registration_sha256, release_sha256, index_sha256, *, se
     strict = [r for r in physical if r["qualified"]]
     partial, before_error, zero_time = timing_sensitivity(physical)
     sample = dict(registered_seeds=seeds, bootstrap_seed=seeds[0] - 1)
+    assigned_estimate = matched_clear(physical, assign_unverified_as_no_evidence=True, **sample)
     strict_estimate = matched_clear(strict, **sample)
     physical_estimate = matched_clear(physical, **sample)
     bounds = missing_bounds(physical, registered=len(seeds))
     candidate_floor = bounds["arms"][ARMS[1]]["objective_rate_bounds"][0]
     difference_floor = bounds["candidate_minus_parent_bounds"][0]
+    primary_direction = assigned_estimate["candidate_minus_parent_rate"]
     reverse = [name for name, item in (("strict_pairs", strict_estimate), ("known_physical_pairs", physical_estimate))
-               if item["candidate_minus_parent_rate"] is not None and item["candidate_minus_parent_rate"] < 0.]
+               if item["candidate_minus_parent_rate"] is not None
+               and primary_direction * item["candidate_minus_parent_rate"] < 0.]
     result = dict(
         role="held", scenario=PRECEDING, original_stock=list(STOCK), max_playable_native_elapsed_ticks=HORIZON,
         registered_pairs=len(seeds), dispositions=len(rows), registration_sha256=registration_sha256,
         release_sha256=release_sha256, intake_index_sha256=index_sha256,
-        primary_all_assigned=matched_clear(physical, assign_unverified_as_no_evidence=True, **sample),
+        primary_all_assigned=assigned_estimate,
         missing_endpoint_sensitivity=bounds,
         exploratory_informative_exclusion=exclusion_diagnostics(rows),
         strict_matching_sensitivity=strict_estimate,

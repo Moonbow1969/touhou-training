@@ -13,20 +13,21 @@ ESTIMATES = (("primary_all_assigned", "All assigned"), ("known_physical_pairs_se
              ("strict_matching_sensitivity", "Strict control"))
 
 
-def plot(source, target):
+def plot(source, target, candidate_label=ARMS[1][1]):
     result = json.loads(source.read_bytes())
     if result["dispositions"] != 2 * result["registered_pairs"]:
         raise ValueError("Plot only the completed registered original cohort")
     original = result["primary_all_assigned"]["arms"]
+    arms = (ARMS[0], (ARMS[1][0], candidate_label, ARMS[1][2]))
     figure, (clear, difference, km) = plt.subplots(1, 3, figsize=(15.3, 4.8),
                                                    gridspec_kw={"width_ratios": [.9, 1.1, 1.18]})
-    for y, (arm, label, color) in enumerate(ARMS):
+    for y, (arm, label, color) in enumerate(arms):
         item = original[arm]
         rate = item["fraction"]
         lower, upper = item["exact_binomial_95"]
         clear.errorbar(rate, y, xerr=[[rate - lower], [upper - rate]], color=color, fmt="o", capsize=4)
         clear.text(.03, y + .22, f"{item['clears']}/{item['denominator']} verified", fontsize=9, color=color)
-    clear.set(xlim=(0, 1), yticks=[0, 1], yticklabels=[arm[1] for arm in ARMS], ylim=(1.52, -.5),
+    clear.set(xlim=(0, 1), yticks=[0, 1], yticklabels=[arm[1] for arm in arms], ylim=(1.52, -.5),
               xlabel="Verified clear fraction", title="All assigned originals")
     clear.xaxis.set_major_formatter(PercentFormatter(1.0))
 
@@ -59,7 +60,7 @@ def plot(source, target):
                    xlabel="PPO − parent clear rate", title="Paired clear-rate difference")
 
     physical = result["native_mortality_and_resources"]["known_physical_matched"]
-    for arm, label, color in ARMS:
+    for arm, label, color in arms:
         points = physical["arms"][arm]["kaplan_meier"]
         if not points:
             continue
@@ -90,5 +91,6 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("source", type=Path)
     cli.add_argument("target", type=Path)
+    cli.add_argument("--candidate-label", default=ARMS[1][1])
     args = cli.parse_args()
-    plot(args.source, args.target)
+    plot(args.source, args.target, args.candidate_label)
