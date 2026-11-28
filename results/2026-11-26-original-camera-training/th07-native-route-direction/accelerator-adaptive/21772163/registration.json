@@ -1,0 +1,222 @@
+{
+  "credit_id": 21772163,
+  "host": "accelerator",
+  "tick": 2736,
+  "seed": 21772163,
+  "controller_seed": 21772163,
+  "role": "train",
+  "parent_plan_sha256": "4ff72f6a9ab5b1f7ae6d2dd2ebdb066a751d6fdb8371b26ba30a71c316e0e1fc",
+  "pure_visual_parent_sha256": "a6e1dec1625af50e214f141a4e405795fbdae905d78c4b887e423de0bca6a77e",
+  "opening": "TH07 1.00b Normal Reimu A ordinary Game Start, initial spare lives 2 and Bombs 3, zero Continue",
+  "anchor_ticks": [
+    2736,
+    3104
+  ],
+  "intervention_ticks": 16,
+  "horizon_ticks": 160,
+  "streams": [
+    43544326,
+    43544327
+  ],
+  "branches": {
+    "s0-free": {
+      "stream": 0,
+      "sampling_seed": 43544326,
+      "kind": "free",
+      "direction": null
+    },
+    "s0-d0": {
+      "stream": 0,
+      "sampling_seed": 43544326,
+      "kind": "direction",
+      "direction": 0
+    },
+    "s0-d1": {
+      "stream": 0,
+      "sampling_seed": 43544326,
+      "kind": "direction",
+      "direction": 1
+    },
+    "s0-d2": {
+      "stream": 0,
+      "sampling_seed": 43544326,
+      "kind": "direction",
+      "direction": 2
+    },
+    "s0-d3": {
+      "stream": 0,
+      "sampling_seed": 43544326,
+      "kind": "direction",
+      "direction": 3
+    },
+    "s0-d4": {
+      "stream": 0,
+      "sampling_seed": 43544326,
+      "kind": "direction",
+      "direction": 4
+    },
+    "s0-d5": {
+      "stream": 0,
+      "sampling_seed": 43544326,
+      "kind": "direction",
+      "direction": 5
+    },
+    "s0-d6": {
+      "stream": 0,
+      "sampling_seed": 43544326,
+      "kind": "direction",
+      "direction": 6
+    },
+    "s0-d7": {
+      "stream": 0,
+      "sampling_seed": 43544326,
+      "kind": "direction",
+      "direction": 7
+    },
+    "s0-d8": {
+      "stream": 0,
+      "sampling_seed": 43544326,
+      "kind": "direction",
+      "direction": 8
+    },
+    "s1-free": {
+      "stream": 1,
+      "sampling_seed": 43544327,
+      "kind": "free",
+      "direction": null
+    },
+    "s1-d0": {
+      "stream": 1,
+      "sampling_seed": 43544327,
+      "kind": "direction",
+      "direction": 0
+    },
+    "s1-d1": {
+      "stream": 1,
+      "sampling_seed": 43544327,
+      "kind": "direction",
+      "direction": 1
+    },
+    "s1-d2": {
+      "stream": 1,
+      "sampling_seed": 43544327,
+      "kind": "direction",
+      "direction": 2
+    },
+    "s1-d3": {
+      "stream": 1,
+      "sampling_seed": 43544327,
+      "kind": "direction",
+      "direction": 3
+    },
+    "s1-d4": {
+      "stream": 1,
+      "sampling_seed": 43544327,
+      "kind": "direction",
+      "direction": 4
+    },
+    "s1-d5": {
+      "stream": 1,
+      "sampling_seed": 43544327,
+      "kind": "direction",
+      "direction": 5
+    },
+    "s1-d6": {
+      "stream": 1,
+      "sampling_seed": 43544327,
+      "kind": "direction",
+      "direction": 6
+    },
+    "s1-d7": {
+      "stream": 1,
+      "sampling_seed": 43544327,
+      "kind": "direction",
+      "direction": 7
+    },
+    "s1-d8": {
+      "stream": 1,
+      "sampling_seed": 43544327,
+      "kind": "direction",
+      "direction": 8
+    },
+    "s0-fixed-tape": {
+      "stream": 0,
+      "sampling_seed": 43544326,
+      "kind": "fixed",
+      "direction": null,
+      "fixed_source": "s0-free"
+    }
+  },
+  "branch_order": [
+    "s0-free",
+    "s0-d0",
+    "s0-d5",
+    "s0-d4",
+    "s1-d0",
+    "s1-d1",
+    "s0-d2",
+    "s0-d8",
+    "s0-d3",
+    "s1-d8",
+    "s1-d5",
+    "s1-d3",
+    "s1-free",
+    "s0-d1",
+    "s1-d7",
+    "s1-d2",
+    "s0-d6",
+    "s1-d6",
+    "s0-d7",
+    "s1-d4",
+    "s0-fixed-tape"
+  ],
+  "directions": {
+    "s0-d0": 0,
+    "s0-d1": 1,
+    "s0-d2": 2,
+    "s0-d3": 3,
+    "s0-d4": 4,
+    "s0-d5": 5,
+    "s0-d6": 6,
+    "s0-d7": 7,
+    "s0-d8": 8,
+    "s1-d0": 0,
+    "s1-d1": 1,
+    "s1-d2": 2,
+    "s1-d3": 3,
+    "s1-d4": 4,
+    "s1-d5": 5,
+    "s1-d6": 6,
+    "s1-d7": 7,
+    "s1-d8": 8
+  },
+  "training_observation": "Only the original anchor planar uint8 RGB(3,112,96) is eligible. Branch renders, clocks, stock, phase and XY are for verification and outcome labels only.",
+  "guest_loopback_port": 24452,
+  "policy_code_sha256": {
+    "policy.py": "f4b7268495980b1733614f201068658dbe9e0cab9fcdd9463e71da2177c4dcd6",
+    "phase_clock.py": "4762c72e276de9d0f9971097eb254d5b4746c885f2c68a0ee99b9900845099c6",
+    "route_contract.py": "68a5e14cee9449f37f194dff9d4c6e99a745c708b2fee5ba3a58e59bfb6dcd17",
+    "reforward.py": "d1b9e3af628fcc37e5f9d4e377771549088a324be6006425cdc747c2cbd456e9"
+  },
+  "resource_guard": {
+    "available_memory_gib": 11,
+    "free_disk_gib": 96,
+    "guest_mib": 1664,
+    "isolated_cpus": [
+      28,
+      29
+    ],
+    "inference_cpu": 26,
+    "prior_guests_immutable": true
+  },
+  "adaptive_scientific_plan_sha256": "d3c6b363182c798d21804d5f40582795f1c34e84f354784276cafae8757fc6a2",
+  "prospective_band": [
+    2736,
+    3104
+  ],
+  "selector_sha256": "4762c72e276de9d0f9971097eb254d5b4746c885f2c68a0ee99b9900845099c6",
+  "selection_method": "first-known-native-stable-in-predeclared-band",
+  "nominal_band_lower": 2736,
+  "nominal_band_upper": 3104,
+  "portable_verifier_sha256": "5cfeaec275440fcf7b24aeb2c0481dc789daedbcb80c1f623ef7a891ecf73a98"
+}
