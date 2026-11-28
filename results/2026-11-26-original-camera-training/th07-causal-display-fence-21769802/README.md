@@ -1,0 +1,5 @@
+# Absolute X request binding failed at the first decision
+
+Two registered fixed-tape restores both read the original tick-128 anchor and applied its first immutable request. At tick 132 the relay withheld the next action. It had required the first native Wine framebuffer write to carry the X request number 10418 recorded in a previous experiment. This time the same game render client’s first writes had numbers 10416 and 10417. Earlier non-drawing calls share the client’s X request counter. The checker consequently produced zero qualified handoffs in both runs.
+
+Both technical attempts are retained. The next comparison introduced an explicit X-server arm marker at a directly confirmed native tick while the game was still stopped. [Subsequent two-restore check](../th07-armed-display-fence-21769802/) · [Original logs and input evidence](https://github.com/Moonbow1969/touhou-training/releases/download/camera-training-2026-11-26/original-21769802-causal-handoff.tar.gz) · [Independent dispositions](independent.json)
