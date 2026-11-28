@@ -1,0 +1,9 @@
+# TH07 original nine-direction engineering pilot
+
+Momentum restored one actual TH07 Normal Lingering Cold practice snapshot at native tick 3,444. At the frozen decision, the original had one spare life, no Bombs and Power 113. The original previously consumed the X key. The nine movement directions were sampled as interventions for eight native ticks under shared support keys. The frozen parent then resumed from each branch's camera and a shared RNG state. All ten arms, including the repeated neutral branch, provided 16 contiguous and independently matched four-tick windows. The repeated neutral branch reproduced its original image stream byte for byte. Nine out of nine directions survived the full 64 ticks without a native miss. This safe state provides engineering evidence and zero optimizer samples.
+
+The snapshot took 59.38 seconds on the existing overlay with four earlier saved states. The nine restores took 7.30 to 8.37 seconds, median 7.57. The coordinator capped temporary raw evidence at 512 MiB, required at least 12 GiB free, and recorded a maximum overlay size of 11.12 GB. After the evidence archive was verified remotely, only this temporary anchor was released. The preceding original snapshots were preserved.
+
+The follow-up TRAIN pilot prospectively requires no Bomb stock for at least 160 native ticks, an X-released input state, an inactive original Bomb flag and a frozen visual risk score of at least 0.025. The original native Bomb flag is a collection check. It does not enter the live actor. Scoring will distinguish genuine first-miss labels, incomplete action proof and identical outcomes across all directions.
+
+[Exact original camera, journal and timing archive](https://github.com/Moonbow1969/touhou-training/releases/download/camera-training-2026-11-26/th07-original-nine-direction-engineering-21769531.zip). SHA-256 `dc102bf57dc493b16dbcd4895a2c618443fb6d3dbe7b82950847e22ca7975c39`, 18,600,674 bytes.

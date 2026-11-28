@@ -38,6 +38,8 @@ PARENT_LOCOMOTION_ARMS = ("parent", "ppo")
 PARENT_LOCOMOTION_SEEDS = (21752501, 21752502, 21752503, 21752504)
 PARENT_LOCOMOTION_CONFIRMATION_SEEDS = (21752601, 21752602, 21752603, 21752604)
 PARENT_LOCOMOTION_MODELS = (PARENT, "467a72eb2c27ae94db52b71b1460f1109899378b1e8e4088a346af1c393db6e3")
+PHASE_LOCOMOTION_SEEDS = (21753201, 21753202, 21753203, 21753204)
+PHASE_LOCOMOTION_MODELS = (PARENT, "2823307dcc3516e8d924f3dafb05eb4743efc794cc8e2146e7ae77e34bc35b3c")
 
 
 @lru_cache(maxsize=1)
@@ -393,15 +395,17 @@ def summary(rows, index, human_audit, *, arms=ARMS, seeds=SEEDS, protocol_sha256
 
 
 def watch(study, parent, candidate, calibration, train_audit, *, persistence_protocol=None, locomotion_protocol=None,
-          parent_locomotion_protocol=None):
+          parent_locomotion_protocol=None, phase_locomotion_protocol=None):
     torch.set_num_threads(1)
     plan_path = study / "protocol.json"
-    ppo_protocol = parent_locomotion_protocol or locomotion_protocol
+    ppo_protocol = phase_locomotion_protocol or parent_locomotion_protocol or locomotion_protocol
     protocol_sha256 = ppo_protocol or persistence_protocol or PROTOCOL
     require(sha(plan_path) == protocol_sha256, "Original held pilot fingerprint changed")
     plan = load(plan_path)
     if ppo_protocol is not None:
-        if parent_locomotion_protocol is not None:
+        if phase_locomotion_protocol is not None:
+            arms, seeds, digests = PARENT_LOCOMOTION_ARMS, PHASE_LOCOMOTION_SEEDS, PHASE_LOCOMOTION_MODELS
+        elif parent_locomotion_protocol is not None:
             arms, seeds, digests = PARENT_LOCOMOTION_ARMS, PARENT_LOCOMOTION_SEEDS, PARENT_LOCOMOTION_MODELS
             if plan.get("independent_confirmation"):
                 seeds = PARENT_LOCOMOTION_CONFIRMATION_SEEDS
@@ -469,4 +473,5 @@ if __name__ == "__main__":
     modes.add_argument("--persistence-protocol", help="Exact SHA-256 from the prospectively published persistence roster")
     modes.add_argument("--locomotion-protocol", help="Exact SHA-256 from the published locomotion PPO roster")
     modes.add_argument("--parent-locomotion-protocol", help="Exact SHA-256 from the published original-parent PPO roster")
+    modes.add_argument("--phase-locomotion-protocol", help="Exact SHA-256 from the published phase-weighted Game Start roster")
     watch(**vars(parser.parse_args()))
