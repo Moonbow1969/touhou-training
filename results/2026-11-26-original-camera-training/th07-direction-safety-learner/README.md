@@ -29,4 +29,4 @@ python -m scripts.train_th07_direction_safety "$DATA/cohort.json" \
   --parent "$PARENT_TS" --output "$DATA/reproduced-fit.json"
 ```
 
-The aggregate metrics reproduced in a second CPU fit. The two forwards differed by at most `3.0e-7` in individual frozen parent logits. [Cohort and hashes](cohort.json) · [Exact metrics and predictions](fit.json) · [Original 21769533 evidence](../th07-direction-snapshot-pilot/first-mixed-source/README.md) · [Original 21769535 evidence](../th07-direction-snapshot-pilot/second-mixed-source/README.md) · [Learner source](../../../scripts/train_th07_direction_safety.py).
+An isolated run rebuilt the dataset from the two Release ZIPs and reproduced all 18 native labels and the aggregate metrics. Separate CPU fits differed by at most `3.0e-7` in individual frozen parent logits. [Cohort and hashes](cohort.json) · [Exact metrics and predictions](fit.json) · [Original 21769533 evidence](../th07-direction-snapshot-pilot/first-mixed-source/README.md) · [Original 21769535 evidence](../th07-direction-snapshot-pilot/second-mixed-source/README.md) · [Learner source](../../../scripts/train_th07_direction_safety.py).
