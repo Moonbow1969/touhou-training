@@ -76,7 +76,7 @@ def run(study, expected, seed=None):
     require(sha(protocol) == expected, "The original paired-camera roster changed")
     plan = load(protocol)
     lane, = [row for row in plan["lanes"] if row["seed"] == (seed or 21770601)]
-    require(lane["role"] == "train" and lane["seed"] in range(21770601,21770608)
+    require(lane["role"] == "train" and lane["seed"] in range(21770601,21770612)
             and lane["arm"] == "parent", "Unexpected original source")
     origin = lane.get("shadow_arm_tick",128)
     first,last = origin+4,origin+120

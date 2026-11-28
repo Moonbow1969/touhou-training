@@ -13,6 +13,7 @@ from scripts.th07_retail_fragment_intake import require, sha
 
 
 SEEDS = tuple(range(21770602,21770608))
+FOLLOWUP = tuple(range(21770608,21770612))
 BOOTSTRAPS = 5000
 
 
@@ -83,7 +84,8 @@ def summarize(study, registration, parent):
     require(sha(study/"protocol.json") == registration, "The prospectively enrolled wave changed")
     plan = load(study/"protocol.json")
     lanes = plan["lanes"]
-    require(len(lanes)==6 and set(row["seed"] for row in lanes)==set(SEEDS), "Original wave roster incomplete")
+    observed_ids = tuple(sorted(row["seed"] for row in lanes))
+    require(observed_ids in (SEEDS,FOLLOWUP), "Original wave roster incomplete")
     rows = [one(study, registration, parent, lane) for lane in lanes]
     size = sum(row["temporal_expected"] for row in rows)
     known = sum(row["temporal_known"] for row in rows)
@@ -91,6 +93,7 @@ def summarize(study, registration, parent):
     reached = (sum(row["temporal_clock_reached"] for row in rows)
                if all(row["temporal_clock_reached"] is not None for row in rows) else None)
     gray_known = sum(row["compared_gray"] for row in rows)
+    gray_expected = 30*len(rows)
     gray_changed = sum(row["different_gray"] for row in rows)
     risk_known = sum(row["near_contact_known"] for row in rows)
     risk_expected = sum(row["near_contact_expected"] for row in rows)
@@ -98,7 +101,9 @@ def summarize(study, registration, parent):
     bounds = bootstrap(rows)
     result = dict(protocol_sha256=registration, originals=rows, exact_originals=sum(row["exact_gameplay"] for row in rows),
                   gray_compared=gray_known, gray_different=gray_changed,
-                  gray_disagreement_bounds_over_180=[gray_changed/180, (gray_changed+180-gray_known)/180],
+                  gray_expected=gray_expected,
+                  gray_disagreement_bounds=[gray_changed/gray_expected,
+                                           (gray_changed+gray_expected-gray_known)/gray_expected],
                   temporal_expected=size, temporal_known=known, mean_joint_tv_observed=total/known if known else None,
                   joint_tv_bounds_all_registered=[total/size, (total+size-known)/size],
                   temporal_decisions_at_reached_clocks=reached,
@@ -110,6 +115,8 @@ def summarize(study, registration, parent):
                   near_contact_bounds=[risk_total/risk_expected,
                                        (risk_total+risk_expected-risk_known)/risk_expected] if risk_expected else None,
                   primary_assessment="Frozen actor action sensitivity to the camera. Original gameplay used recorded legacy frames.")
+    if gray_expected == 180:
+        result["gray_disagreement_bounds_over_180"] = result["gray_disagreement_bounds"]
     save(study/"phase-wave-result.json",result)
     print(result["gray_compared"],result["gray_different"],result["mean_joint_tv_observed"],
           result["joint_tv_source_bootstrap95_envelope"],flush=True)

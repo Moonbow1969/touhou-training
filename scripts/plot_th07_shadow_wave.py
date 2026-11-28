@@ -34,7 +34,9 @@ def plot(report, image):
         else:
             b.text(i,.15,"No pair",ha="center",fontsize=9,color="#50595e")
     b.axhline(3,color="#a05d37",linestyle="--",linewidth=1,label="3% point threshold")
-    b.set(ylabel="Mean joint-action total variation (%)",title="B. Paired inputs on the frozen parent",ylim=(0,6.5))
+    ceiling = max(6.5, max((100*row["sum_joint_tv"]/row["temporal_known"]
+                            for row in rows if row["temporal_known"]),default=0)+1)
+    b.set(ylabel="Mean joint-action total variation (%)",title="B. Paired inputs on the frozen parent",ylim=(0,ceiling))
     b.legend(frameon=False,fontsize=9)
     for panel in (a,b):
         panel.set(xlabel="Native clock at arming and host",xticks=x,xticklabels=labels)
