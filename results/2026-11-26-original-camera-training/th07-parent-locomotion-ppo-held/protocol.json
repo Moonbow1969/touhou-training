@@ -1,0 +1,166 @@
+{
+  "role": "held",
+  "study": "Independent four original TH07 Normal parent versus locomotion PPO pairs",
+  "locomotion_fit_sha256": "9617f62ab10a68376ced3ffd01ca63c136bb1f258e9de716229a6b23ad94c3f6",
+  "original_rank": 1,
+  "starting_spares": 2,
+  "starting_bombs": 3,
+  "continues": 0,
+  "policy_time": "Four actual ticks per decision. A policy with an action-history input receives only its own exact prior sampled direction.",
+  "original_rng": "Independent original Game Start RNG, actor RNG seed shared within each pair.",
+  "primary": "Actual Stage 2 and actual full Normal ending, with Stage 1 exposure, stocks, Bombs and early directional occupancy.",
+  "technical": "Retain all assignments and every unknown. No replacement.",
+  "interpretation": "The new policy's initial direction probabilities matched the frozen camera parent before PPO",
+  "host_asset_sha256": {
+    "accelerator": {
+      "input/th07.exe": "35467eaf8dc7fc85f024f16fb2037255f151cefda33cf4867bc9122aaa2e80ca",
+      "input/th07.dat": "5fe8d772191505bf208f966da8070ee0a9e0d0ee8567a8827ef3a362bcb0c287",
+      "record/tool/record_actor": "5ae8cc047464c904de1a3798618b14b32cbadfea5b5bf5dd65b5300d1901b8ba",
+      "record/tool/boot.py": "be48ff6280d6febbd3c91da07ff7df0786ba97ea88c853b38232b76b8e197167",
+      "record/tool/play_record.py": "679c68e46ce33ac89e91721684536e5b3544fc17790eac54f787ab3f3270bb61",
+      "record/tool/post.py": "1f0bc7f690edbebdcf7b2772ed505fb7f9d8872be48156a03533b71c17c8d6c5",
+      "record/tool/verify_record.py": "89f10c9593c3c76cd271107a5bee4c1c7910c49826aed9bfadff81292fce1681",
+      "record/tool/run_ordinary_movement_pairs.py": "5cd425f07d5439bed6c96014f5c78148316c210446c89f10d6d02096fe49c8ef",
+      "record/tool/record_actor.c": "e096ea725b6903e1e2b3bebc317078c1f51f73e79b83aa242c8da868fb263f7a",
+      "record/tool/prepare_persistence_worker.py": "9c0716ac439fb2778bc122df7197341e5a0dd2c402f8fe58ba30f2b54db31a4c",
+      "record/policies/parent.ts": "a6e1dec1625af50e214f141a4e405795fbdae905d78c4b887e423de0bca6a77e",
+      "record/policies/ppo.ts": "467a72eb2c27ae94db52b71b1460f1109899378b1e8e4088a346af1c393db6e3"
+    },
+    "endeavor": {
+      "input/th07.exe": "35467eaf8dc7fc85f024f16fb2037255f151cefda33cf4867bc9122aaa2e80ca",
+      "input/th07.dat": "5fe8d772191505bf208f966da8070ee0a9e0d0ee8567a8827ef3a362bcb0c287",
+      "record/tool/record_actor": "7da382fbce318dd6929cc99182a4ee1e25c1712cbb9883030f81d6265ab07120",
+      "record/tool/boot.py": "b0b08fc722e15ff0c2f7fb2947ac9b78440fdcc4851008253d66a7c32a215ae2",
+      "record/tool/play_record.py": "2e1a31cb44f6fc29b399bd7b8a0f9cfb450e1f19ab2468c8d217273200a3892b",
+      "record/tool/post.py": "1f0bc7f690edbebdcf7b2772ed505fb7f9d8872be48156a03533b71c17c8d6c5",
+      "record/tool/verify_record.py": "89f10c9593c3c76cd271107a5bee4c1c7910c49826aed9bfadff81292fce1681",
+      "record/tool/run_ordinary_movement_pairs.py": "5cd425f07d5439bed6c96014f5c78148316c210446c89f10d6d02096fe49c8ef",
+      "record/tool/record_actor.c": "e096ea725b6903e1e2b3bebc317078c1f51f73e79b83aa242c8da868fb263f7a",
+      "record/tool/prepare_persistence_worker.py": "9c0716ac439fb2778bc122df7197341e5a0dd2c402f8fe58ba30f2b54db31a4c",
+      "record/policies/parent.ts": "a6e1dec1625af50e214f141a4e405795fbdae905d78c4b887e423de0bca6a77e",
+      "record/policies/ppo.ts": "467a72eb2c27ae94db52b71b1460f1109899378b1e8e4088a346af1c393db6e3"
+    }
+  },
+  "lanes": [
+    {
+      "seed": 21752501,
+      "arm": "parent",
+      "role": "held",
+      "sha256": "a6e1dec1625af50e214f141a4e405795fbdae905d78c4b887e423de0bca6a77e",
+      "native_rank": 1,
+      "host": "accelerator",
+      "physical_cpu_ids": [
+        2,
+        4,
+        6
+      ],
+      "budget_ms": 1500,
+      "action_history": "none"
+    },
+    {
+      "seed": 21752501,
+      "arm": "ppo",
+      "role": "held",
+      "sha256": "467a72eb2c27ae94db52b71b1460f1109899378b1e8e4088a346af1c393db6e3",
+      "native_rank": 1,
+      "host": "accelerator",
+      "physical_cpu_ids": [
+        2,
+        4,
+        6
+      ],
+      "budget_ms": 1500,
+      "action_history": "own-movement"
+    },
+    {
+      "seed": 21752502,
+      "arm": "ppo",
+      "role": "held",
+      "sha256": "467a72eb2c27ae94db52b71b1460f1109899378b1e8e4088a346af1c393db6e3",
+      "native_rank": 1,
+      "host": "accelerator",
+      "physical_cpu_ids": [
+        2,
+        4,
+        6
+      ],
+      "budget_ms": 1500,
+      "action_history": "own-movement"
+    },
+    {
+      "seed": 21752502,
+      "arm": "parent",
+      "role": "held",
+      "sha256": "a6e1dec1625af50e214f141a4e405795fbdae905d78c4b887e423de0bca6a77e",
+      "native_rank": 1,
+      "host": "accelerator",
+      "physical_cpu_ids": [
+        2,
+        4,
+        6
+      ],
+      "budget_ms": 1500,
+      "action_history": "none"
+    },
+    {
+      "seed": 21752503,
+      "arm": "ppo",
+      "role": "held",
+      "sha256": "467a72eb2c27ae94db52b71b1460f1109899378b1e8e4088a346af1c393db6e3",
+      "native_rank": 1,
+      "host": "endeavor",
+      "physical_cpu_ids": [
+        4,
+        6,
+        8
+      ],
+      "budget_ms": 1500,
+      "action_history": "own-movement"
+    },
+    {
+      "seed": 21752503,
+      "arm": "parent",
+      "role": "held",
+      "sha256": "a6e1dec1625af50e214f141a4e405795fbdae905d78c4b887e423de0bca6a77e",
+      "native_rank": 1,
+      "host": "endeavor",
+      "physical_cpu_ids": [
+        4,
+        6,
+        8
+      ],
+      "budget_ms": 1500,
+      "action_history": "none"
+    },
+    {
+      "seed": 21752504,
+      "arm": "parent",
+      "role": "held",
+      "sha256": "a6e1dec1625af50e214f141a4e405795fbdae905d78c4b887e423de0bca6a77e",
+      "native_rank": 1,
+      "host": "endeavor",
+      "physical_cpu_ids": [
+        4,
+        6,
+        8
+      ],
+      "budget_ms": 1500,
+      "action_history": "none"
+    },
+    {
+      "seed": 21752504,
+      "arm": "ppo",
+      "role": "held",
+      "sha256": "467a72eb2c27ae94db52b71b1460f1109899378b1e8e4088a346af1c393db6e3",
+      "native_rank": 1,
+      "host": "endeavor",
+      "physical_cpu_ids": [
+        4,
+        6,
+        8
+      ],
+      "budget_ms": 1500,
+      "action_history": "own-movement"
+    }
+  ]
+}

@@ -32,11 +32,12 @@ def load(path):
 
 
 class LocomotionUpdate(nn.Module):
-    def __init__(self, parent, persistence):
+    def __init__(self, parent, persistence=None):
         super().__init__()
         self.parent = parent
         self.head = DirectionSwitchHead(hold_only=True)
-        self.head.load_state_dict(persistence.head.state_dict())
+        if persistence is not None:
+            self.head.load_state_dict(persistence.head.state_dict())
         self.direction = nn.Linear(128, 9)
         self.value = nn.Linear(128, 1)
         for layer in (self.direction, self.value):
@@ -66,7 +67,13 @@ def stage1_credit(root, row, persistence, parent):
     receipt_path = folder / "verified.json"
     require(sha(receipt_path) == disposition["verified_sha256"], "The sealed original verifier changed")
     receipt = load(receipt_path)
+    return admitted_stage1(folder, row, receipt, persistence, parent, own_history=True)
+
+
+def admitted_stage1(folder, row, receipt, behavior, parent, *, own_history):
+    receipt_path = folder / "verified.json"
     require(receipt["role"] == "train" and receipt["passed"] and receipt["terminal_continues"] == 0
+            and receipt["seed"] == row["seed"] and receipt["sha256"] == row["sha256"]
             and receipt["skipped_decisions"] == 0 and receipt["exact_fraction"] == 1
             and receipt["score_proof"]["score_confirmed"], "A TRAIN credit is not a complete exact original")
     for name, digest in receipt["artifacts_sha256"].items():
@@ -91,7 +98,7 @@ def stage1_credit(root, row, persistence, parent):
     with torch.inference_mode():
         for block in torch.arange(n).split(96):
             images, previous = observation[block], prior[block]
-            heads = persistence(images, previous)
+            heads = behavior(images, previous) if own_history else behavior(images)
             lp_error = max(lp_error, float((chosen(heads[:-1], action[block]) - torch.from_numpy(logged[block])).abs().max()))
             v_error = max(v_error, float((heads[-1][:, 0] - torch.from_numpy(critic[block])).abs().max()))
             move, *_, value = parent(images)
@@ -120,12 +127,12 @@ def stage1_credit(root, row, persistence, parent):
                            native_value_replay_error=v_error, verified_receipt_sha256=sha(receipt_path), reward_sum=float(reward.sum())))
 
 
-def optimize(actor, episodes):
+def optimize(actor, episodes, *, learning_rate=6e-5):
     data = tuple(torch.cat(tensors) for tensors in zip(*(episode["packed"] for episode in episodes), strict=True))
     x, action, old_logp, advantage, value_target, old_move = data
     advantage = (advantage - advantage.mean()) / advantage.std(unbiased=False).clamp(min=1e-6)
     rng = torch.Generator().manual_seed(SEED)
-    optimizer = torch.optim.AdamW((p for p in actor.parameters() if p.requires_grad), lr=6e-5, weight_decay=.01)
+    optimizer = torch.optim.AdamW((p for p in actor.parameters() if p.requires_grad), lr=learning_rate, weight_decay=.01)
     history = []
     for epoch in range(3):
         previous = {name: param.detach().clone() for name, param in actor.state_dict().items()}
