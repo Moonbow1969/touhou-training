@@ -1,0 +1,42 @@
+{
+  "action_ablation": "Visual only and visual plus actually consumed direction and Focus. Same-size model heads. Future absolute position is estimated x/y + predicted displacement. Native previous displacement is reference only.",
+  "all_verified_motion_rows": 11054,
+  "code_sha256": "306a367e824a78955c722e86b1e1e214c02f9f75e3fb1f331e5f420b017214a0",
+  "device": "cuda",
+  "four_tick_gate": "Same full original recorded word for 4/4 t+1..t+4 consumed native slots, agreeing with requested and applied record.",
+  "frozen_policy_sha256": "a6e1dec1625af50e214f141a4e405795fbdae905d78c4b887e423de0bca6a77e",
+  "frozen_readout_parameters": 27462,
+  "held_fold_seeds": [
+    [
+      21770621,
+      21770625,
+      21770633,
+      21770637
+    ],
+    [
+      21770622,
+      21770626,
+      21770634,
+      21770638
+    ],
+    [
+      21770623,
+      21770631,
+      21770635
+    ],
+    [
+      21770624,
+      21770632,
+      21770636
+    ]
+  ],
+  "image_phase_labels_unused_as_inputs": true,
+  "independent_originals": 14,
+  "native_camera": "Causal legacy current and absolute prior four-tick difference, certified by original input and upstream actor re-forward.",
+  "role": "original TRAIN credits only; no native deployment",
+  "source_corrected_sha256": "0267005278074b7dc3e493a2724b49d59e864ca8220662e22adc7315f8459503",
+  "source_g1_sha256": "51895e1b50d0fa17329832d294cc610c9b5386a9aff39c12515cd50c60d5f665",
+  "spatial_readout_parameters": 63229,
+  "training_only_labels": "Reimu x/y at t and t+4 are passive native sidecar labels. Stable controllable state0 from t-4 through t+4; no collision, respawn, active Bomb or impure command interval.",
+  "updates_per_fold_model": 180
+}
