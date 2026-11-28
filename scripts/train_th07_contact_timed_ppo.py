@@ -57,6 +57,32 @@ class OriginalPolicyUpdate(nn.Module):
         return (*heads, original[4])
 
 
+class FusedOriginalPolicyUpdate(nn.Module):
+    def __init__(self, root, upstream, delta):
+        super().__init__()
+        self.parent = root
+        self.upstream = nn.ModuleList(upstream)
+        self.delta = delta
+
+    def forward(self, images):
+        features = hidden(self.parent, images)
+        logits = list(self.parent.camera.policy.children())[-1](features)
+        for layer in self.upstream:
+            logits = logits + layer(features)
+        return (*((logits + self.delta(features)).split(HEADS, dim=1)), self.parent.value(features))
+
+
+def features_and_updates(original):
+    residuals = []
+    while not hasattr(original, "camera"):
+        if hasattr(original, "upstream"):
+            residuals.extend((original.delta, *reversed(list(original.upstream.children()))))
+        else:
+            residuals.append(original.delta)
+        original = original.parent
+    return original, list(reversed(residuals))
+
+
 def rewards(tick, end, onsets, arm):
     cutoff = np.r_[tick[1:], end]
     duration = cutoff - tick
@@ -77,7 +103,7 @@ def rewards(tick, end, onsets, arm):
     return reward, discount, duration, float(penalty.sum())
 
 
-def intake(study, registration, lane, certified, base, device):
+def intake(study, registration, lane, certified, base, root, device, behavior_sha):
     seed = lane["seed"]
     folder = study / "raw" / f"{seed}-parent"
     transfer_path = folder / "source-transfer.json"
@@ -86,7 +112,7 @@ def intake(study, registration, lane, certified, base, device):
     require(sha(transfer_path) == certified["source_transfer_sha256"]
             and transfer["seed"] == seed and transfer["protocol_sha256"] == registration
             and all(disposition[k] == v for k, v in lane.items())
-            and disposition["role"] == "train" and disposition["sha256"] == PARENT
+            and disposition["role"] == "train" and disposition["sha256"] == behavior_sha
             and disposition["status"] == "verified" and receipt["passed"]
             and sha(folder / "verified.json") == disposition["verified_sha256"]
             and receipt["terminal_continues"] == 0 and not receipt["stage2"]
@@ -121,7 +147,7 @@ def intake(study, registration, lane, certified, base, device):
             img = camera[block].to(device).float() / 255.
             actual = base(img)
             observed.append(torch.cat(actual[:4], dim=1).cpu())
-            encoded.append(hidden(base, img).cpu())
+            encoded.append(hidden(root, img).cpu())
             logged_value.append(actual[4][:, 0].cpu())
     x, logits, values = tuple(torch.cat(seq).clone() for seq in (encoded, observed, logged_value))
     lp = torch.from_numpy(trace["logp"])
@@ -282,16 +308,29 @@ def mechanism(sources, scale, device):
                                          for a, b in zip(*parts, strict=True)])
 
 
-def run(study, parent, output, device, protected):
-    require(sha(parent) == PARENT, "Wrong original camera parent")
+def run(study, parent, output, device, protected, next_registration):
+    behavior_sha = sha(parent)
+    rosters = ROSTERS
+    if next_registration:
+        name = "th07-contact-ppo-next-train"
+        next_protocol = study / name / "protocol.json"
+        require(protected and sha(next_protocol) == next_registration, "Follow-up update requires an unchanged TRAIN registration")
+        research = load(next_protocol)
+        require(research["role"] == "train" and research["parent_generation"] == PARENT
+                and research["actor_sha256"] == behavior_sha
+                and behavior_sha != PARENT, "Follow-up training behavior was not independently enrolled")
+        rosters = ((name, next_registration),)
+    else:
+        require(behavior_sha == PARENT, "Wrong original camera parent")
     started = time.monotonic()
     torch.set_num_threads(2)
     torch.manual_seed(SEED)
     base = torch.jit.load(str(parent), map_location=device).eval()
+    root, upstream = features_and_updates(base)
     for parameter in base.parameters():
         parameter.requires_grad_(False)
     output.mkdir(exist_ok=False)
-    plan = dict(role="train", parent_sha256=PARENT, rosters=dict(ROSTERS), arms=ARMS, epochs=EPOCHS, batch=BATCH,
+    plan = dict(role="train", parent_sha256=behavior_sha, rosters=dict(rosters), arms=ARMS, epochs=EPOCHS, batch=BATCH,
                 lr=RATE, gamma_per_four_native_ticks=GAMMA, lambda_per_four_native_ticks=LAMBDA, miss_cost=COST,
                 joint_kl_cap=KL_CAP, bomb_kl_cap=BOMB_KL_CAP, device=str(device), protected=protected,
                 reward="Four-tick native progress integrated over actual duration, and one loss for every committed miss. "
@@ -306,14 +345,14 @@ def run(study, parent, output, device, protected):
                          "intervals. Their critics use the corresponding reward chronology.")
     write(output / "protocol.json", plan)
     sources = []
-    for name, digest in ROSTERS:
+    for name, digest in rosters:
         dataset = study / name
         require(sha(dataset / "protocol.json") == digest, "Original registration changed")
         summary = load(dataset / "direct-contact-summary.json")
-        require(summary["parent_sha256"] == PARENT and summary["protocol_sha256"] == digest, "Contact report has wrong provenance")
+        require(summary["parent_sha256"] == behavior_sha and summary["protocol_sha256"] == digest, "Contact report has wrong provenance")
         for lane, proof in zip(load(dataset / "protocol.json")["lanes"], summary["originals"], strict=True):
             require(lane["seed"] == proof["seed"] and proof["contact_input_qualified"], "Original role or contact admission differs")
-            s = intake(dataset, digest, lane, proof, base, device)
+            s = intake(dataset, digest, lane, proof, base, root, device, behavior_sha)
             sources.append(s)
             print_row(s["audit"])
     add_advantages(sources, protected=protected)
@@ -335,7 +374,7 @@ def run(study, parent, output, device, protected):
     base.cpu()
     sample = torch.rand(3, 2, 112, 96)
     for arm, layer in layers.items():
-        actor = OriginalPolicyUpdate(base, layer).eval()
+        actor = (FusedOriginalPolicyUpdate(root, upstream, layer) if next_registration else OriginalPolicyUpdate(base, layer)).eval()
         path = output / f"{arm}.ts"
         with torch.no_grad():
             export = torch.jit.trace(actor, sample[:1])
@@ -343,6 +382,15 @@ def run(study, parent, output, device, protected):
             native = torch.jit.load(str(path))(sample)
             require(all(torch.allclose(u, v, atol=3e-5, rtol=3e-5) for u, v in zip(actor(sample), native, strict=True)),
                     "Export changes the original actor ABI")
+            if next_registration:
+                reference = OriginalPolicyUpdate(root, layer).eval()
+                z = hidden(root, sample)
+                current = base(sample)
+                expected = [u + v for u, v in zip(current[:4], reference.delta(z).split(HEADS, dim=1), strict=True)]
+                discrepancy = max(float((a - b).abs().max()) for a, b in zip(expected, native[:4], strict=True))
+                require(discrepancy <= 1e-5 and torch.allclose(native[4], current[4], rtol=1e-6, atol=1e-6),
+                        "Fused deployment path changed expected frozen logits")
+                arms[arm]["fused_forward_max_logit_difference"] = discrepancy
         arms[arm]["policy_sha256"] = sha(path)
     report = dict(plan, arms=arms, sources=[e["audit"] for e in sources], original_decisions=len(x),
                   native_contacts=sum(len(e["audit"]["onsets"]) for e in sources),
@@ -363,4 +411,5 @@ if __name__ == "__main__":
         parser.add_argument(name, type=Path)
     parser.add_argument("--device", choices=("cpu", "cuda"), default="cuda")
     parser.add_argument("--protected", action="store_true")
+    parser.add_argument("--next-registration")
     run(**vars(parser.parse_args()))

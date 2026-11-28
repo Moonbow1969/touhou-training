@@ -1,0 +1,92 @@
+"""Acquire another on-policy original TRAIN generation from the protected update."""
+
+import argparse
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+import shlex
+
+import launch_ordinary_contact as native
+from launch_ordinary_shadow import write
+from launch_persistence_pairs import read, sha
+from stage_movement_pairs import OUTPUT, PARENT, host_connection, remote, scope, stage_file
+
+
+SOURCE = OUTPUT / "th07-ordinary-contact-expansion"
+STUDY = OUTPUT / "th07-contact-ppo-next-train"
+FIT = OUTPUT / "th07-contact-timed-ppo-protected"
+SEEDS = {"accelerator": (21770821, 21770822), "endeavor": (21770823, 21770824)}
+CPUS = {"accelerator": [16, 18, 20], "endeavor": [10, 12, 14]}
+
+
+def stage(host, model, expected, runner):
+    settings = read(SOURCE / "protocol.json")["host_asset_sha256"][host]
+    previous = scope(read(SOURCE / "remote.private.json")[host])
+    new = scope(remote(host, "umask 077 && mktemp -d /var/tmp/moonbow-th07-retail-100b-preflight/late-movement.XXXXXXXX"))
+    remote(host, f"set -eu; cd '{new}'; umask 077; ln -s '{previous}/input' input; "
+           f"ln -s '{previous}/tools' tools; mkdir -p record/policies; cp -a '{previous}/record/tool' record/tool")
+    model_rel, runner_rel = "record/policies/parent.ts", "record/tool/run_ordinary_contact_credit.py"
+    stage_file(host, model, f"{new}/{model_rel}")
+    stage_file(host, runner, f"{new}/{runner_rel}")
+    _, _, python = host_connection(host)
+    cpus = ",".join(map(str, CPUS[host]))
+    preflight = shlex.quote("import os, torch; torch.set_num_threads(1); "
+                           f"assert sorted(os.sched_getaffinity(0)) == {CPUS[host]}; "
+                           "m=torch.jit.load('record/policies/parent.ts',map_location='cpu'); "
+                           "assert [v.numel() for v in m(torch.zeros(1,2,112,96))]==[9,2,2,2,1]")
+    report = remote(host, f"set -eu; cd '{new}'; taskset -c '{cpus}' {python} -c {preflight}; "
+                    f"sha256sum '{model_rel}' '{runner_rel}'")
+    assets = {name: digest for digest, name in (line.split() for line in report.splitlines())}
+    if assets != {model_rel: expected, runner_rel: sha(runner)}:
+        raise ValueError("Updated behavior export or scoped runner changed")
+    return new, settings | assets
+
+
+def prepare():
+    fit = read(FIT / "report.json")
+    model = FIT / "contact.ts"
+    expected = sha(model)
+    if not fit["protected"] or fit["arms"]["contact"]["policy_sha256"] != expected or fit["parent_sha256"] != PARENT:
+        raise ValueError("Expected the exact protected contact TRAIN fit")
+    STUDY.mkdir()
+    original_runner = Path(native.__file__).with_name("run_ordinary_contact_credit.py")
+    template = original_runner.read_text(encoding="utf-8")
+    guard = 'r["seed"] not in range(21770621,21770627)'
+    if template.count(guard) != 1:
+        raise ValueError("Original training dispatcher changed")
+    runner = STUDY / original_runner.name
+    runner.write_text(template.replace(guard, 'r["seed"] not in range(21770821,21770825)'), encoding="utf-8", newline="\n")
+    compile(runner.read_text(encoding="utf-8"), str(runner), "exec")
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        tasks = {host: pool.submit(stage, host, model, expected, runner) for host in SEEDS}
+        staged = {host: task.result() for host, task in tasks.items()}
+    write(STUDY / "remote.private.json", {host: target for host, (target, _) in staged.items()})
+    inherited = read(SOURCE / "protocol.json")
+    replace = {"actor_sha256", "host_asset_sha256", "lanes", "training_future"}
+    plan = {key: value for key, value in inherited.items() if key not in replace}
+    plan.update(actor_sha256=expected, parent_generation=PARENT, fit_sha256=sha(FIT / "report.json"),
+                host_asset_sha256={host: assets for host, (_, assets) in staged.items()},
+                training_future="Four fresh on-policy originals for a follow-up PPO generation. Collected irrespective "
+                                "of the separately registered held pilot. The arm filename parent denotes the frozen "
+                                "behavior for this generation and its exact asset hash differs from the previous parent.",
+                lanes=[dict(seed=seed, host=host, arm="parent", role="train", sha256=expected,
+                            native_rank=1, physical_cpu_ids=CPUS[host], budget_ms=1500, action_history="none")
+                       for host, seeds in SEEDS.items() for seed in seeds])
+    write(STUDY / "protocol.json", plan)
+    print(sha(STUDY / "protocol.json"), flush=True)
+
+
+if __name__ == "__main__":
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("action", choices=("prepare", "launch", "collect"))
+    cli.add_argument("--host", choices=tuple(SEEDS))
+    cli.add_argument("--registration-sha256")
+    args = cli.parse_args()
+    native.STUDY = STUDY
+    if args.action == "prepare":
+        prepare()
+    elif args.action == "launch" and args.host and args.registration_sha256:
+        native.launch(args.registration_sha256, args.host)
+    elif args.action == "collect" and args.registration_sha256:
+        native.collect(args.registration_sha256)
+    else:
+        cli.error("Supply a frozen registration and the assigned host when launching")

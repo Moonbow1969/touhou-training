@@ -13,4 +13,21 @@ The protected update keeps the identical miss-clock advantage for Bomb in both a
 
 The four-pair native registration compares the complete protected update with its own behavior parent. These held games measure the full update's effect, whereas the choice of reward clock was compared on training data only. Both models generate all four action heads from game footage using the same original worker. The native registration records model identity, controller seeds, lane order and original runtime assets.
 
+| Original Normal Game Start | Behavior parent | Full protected PPO |
+| --- | ---: | ---: |
+| Exact physical original finishes | 4/4 | 4/4 |
+| Visible Letty | 1/4 | 4/4 |
+| Reach Stage 2 | 0/4 | 0/4 |
+| Original zero-Continue ending | 0/4 | 0/4 |
+| Total Stage 1 final ticks | 21,406 | 26,470 |
+| Actual deaths | 12 | 12 |
+| Actual Bombs consumed | 29 | 32 |
+| Terminal spares / Bomb per registered credit | 0/1, 0/0, 0/3, 0/1 | 0/0, 0/0, 0/2, 0/0 |
+
+The paired average change was +1,266 native ticks (original-credit bootstrap 95% interval −78 to +2,447). The four individual changes were +951, −740, +2,945 and +1,908. Original RNG was uncontrolled, so this pilot does not establish a reproducible improvement. A second registration adds eight independent pairs with the exact same actors. A separate four-credit on-policy training cohort gives the protected actor new experience without using either held roster.
+
+![Paired progress and actual Bomb consumption](original/pairs.png)
+
+[Independent native outcomes and exact control evidence](original/independent-results.json) · [First registered pair at actual speed](https://github.com/Moonbow1969/touhou-training/releases/download/camera-training-2026-11-26/th07-original-normal-contact-ppo-first-pair.mp4) · [Accelerator original raw archive](https://github.com/Moonbow1969/touhou-training/releases/download/camera-training-2026-11-26/th07-original-contact-ppo-original-accelerator.zip) · [Endeavor original raw archive](https://github.com/Moonbow1969/touhou-training/releases/download/camera-training-2026-11-26/th07-original-contact-ppo-original-endeavor.zip) · [Independent eight-pair registration](independent-confirmation/protocol.json) · [Next training generation registration](next-train/protocol.json)
+
 [Joint-ratio protocol and optimizer results](ablation/report.json) · [Protected protocol and optimizer results](protected/report.json) · [Held registration](original/protocol.json) · [Original data and hashes](../th07-ordinary-contact-expansion) · [Claude design review](https://claude.ai/chat/7bf1d0e4-51c9-4d43-94d2-81d6c510dda9)

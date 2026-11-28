@@ -133,14 +133,15 @@ def work(case, plan_sha, lane, destination):
                 label_sha256=sha(path))
 
 
-def run(study, registration):
+def run(study, registration, actor_sha256=PARENT):
     path=study/"protocol.json"
     require(sha(path)==registration,"Original TRAIN contact observation protocol changed")
     plan=load(path)
-    require(plan["role"]=="train" and plan["actor_sha256"]==PARENT,
+    require(plan["role"]=="train" and plan["actor_sha256"]==actor_sha256
+            and all(row["sha256"]==actor_sha256 for row in plan["lanes"]),
             "Direct contact comparison requires the unchanged original actor")
     reports=[work(study/"raw"/f"{row['seed']}-parent",registration,row,study) for row in plan["lanes"]]
-    final=dict(role="train",protocol_sha256=registration,parent_sha256=PARENT,originals=reports,
+    final=dict(role="train",protocol_sha256=registration,parent_sha256=actor_sha256,originals=reports,
                confirmed_contacts=sum(len(x.get("direct_contact_events",[])) for x in reports),
                label_contract="Only the original native state transition is positive. A complete observed future native interval is required to claim a negative camera label.")
     write(study/"direct-contact-summary.json",final)
@@ -150,4 +151,5 @@ if __name__=="__main__":
     cli=argparse.ArgumentParser(description=__doc__)
     cli.add_argument("study",type=Path)
     cli.add_argument("registration")
+    cli.add_argument("--actor-sha256",default=PARENT)
     run(**vars(cli.parse_args()))

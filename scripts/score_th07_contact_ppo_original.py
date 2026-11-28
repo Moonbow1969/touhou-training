@@ -15,6 +15,7 @@ from scripts.th07_retail_fragment_intake import require, sha, PARENT
 
 ARMS = ("parent", "contact")
 SEEDS = (21770811, 21770812, 21770813, 21770814)
+CONFIRMATION_SEEDS = tuple(range(21770831, 21770839))
 
 
 def load(path):
@@ -28,22 +29,22 @@ def save(path, value):
     temp.replace(path)
 
 
-def report(rows):
+def report(rows, seeds):
     known = [e for e in rows if e["physical_endpoint_verified"]]
     exact = [e for e in known if e["qualified"]]
     metrics = {}
     for arm in ARMS:
         group = [r for r in known if r["arm"] == arm]
         group_exact = [r for r in exact if r["arm"] == arm]
-        metrics[arm] = dict(assigned=len(SEEDS), verified_original_endpoints=len(group), exact_controls=len(group_exact),
+        metrics[arm] = dict(assigned=len(seeds), verified_original_endpoints=len(group), exact_controls=len(group_exact),
                             stage2=sum(r["stage2_reached"] for r in group), endings=sum(r["ending"] for r in group),
                             letty_visible=sum(bool(r.get("letty_name_witness")) for r in group_exact),
                             stage1_ticks=sum(r["stage1_native_ticks"] for r in group_exact),
                             deaths=sum(r["actual_deaths"] for r in group_exact),
                             bombs_spent=sum(r["native_bomb_units_spent"] for r in group_exact),
                             terminal_stock_counts=dict(Counter(str(r["terminal_stock"]) for r in group)))
-    return dict(arms=metrics, physical_pairs=paired(known, arms=ARMS, seeds=SEEDS),
-                exact_pairs=paired(exact, arms=ARMS, seeds=SEEDS))
+    return dict(arms=metrics, physical_pairs=paired(known, arms=ARMS, seeds=seeds),
+                exact_pairs=paired(exact, arms=ARMS, seeds=seeds))
 
 
 def run(study, calibration, parent, contact, registration):
@@ -55,7 +56,8 @@ def run(study, calibration, parent, contact, registration):
     require(plan["role"] == "held" and sha(parent) == PARENT and {k: sha(p) for k, p in paths.items()} == plan["models"],
             "Original held actor hashes differ")
     lanes = plan["lanes"]
-    require(len(lanes) == 8 and {(r["seed"], r["arm"]) for r in lanes} == {(s, a) for s in SEEDS for a in ARMS}
+    seeds = CONFIRMATION_SEEDS if plan.get("independent_confirmation") else SEEDS
+    require(len(lanes) == 2 * len(seeds) and {(r["seed"], r["arm"]) for r in lanes} == {(s, a) for s in seeds for a in ARMS}
             and all(r["role"] == "held" and r["sha256"] == plan["models"][r["arm"]] for r in lanes),
             "Original held roster differs")
     template = calibration / "original-letty-camera-template.npz"
@@ -84,7 +86,7 @@ def run(study, calibration, parent, contact, registration):
                         "Original raw evidence changed after receipt")
                 seen.append((result, path))
         if len(seen) == len(lanes):
-            result = report([r for r, _ in seen])
+            result = report([r for r, _ in seen], seeds)
             result.update(role="held", protocol_sha256=registration, cases={p.name: sha(p) for _, p in seen})
             save(study / "independent-results.json", result)
             print(json.dumps(result["arms"]), flush=True)
