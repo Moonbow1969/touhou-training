@@ -6,4 +6,8 @@ The snapshot took 59.38 seconds on the existing overlay with four earlier saved 
 
 The follow-up TRAIN pilot prospectively requires no Bomb stock for at least 160 native ticks, an X-released input state, an inactive original Bomb flag and a frozen visual risk score of at least 0.025. The original native Bomb flag is a collection check. It does not enter the live actor. Scoring will distinguish genuine first-miss labels, incomplete action proof and identical outcomes across all directions.
 
+That follow-up completed 1,174 original decisions and reached the practice tally at t4,697 with one spare and two Bombs. It did not reach the joint enrollment condition of at most one spare and zero Bombs. The longest zero-Bomb stretch was 2,784 observed ticks, while there were two spares. The risk model had no eligible decision to score. This credit supplies zero intervention labels. The next prospectively registered method starts an actual original at 0 spares and 0 Bombs and looks back from its first observed native miss counter. Any training label requires matching the reference camera history and sampled actions from the initial snapshot to the actual intervention frame.
+
+[Original risk-sampling no-anchor record](https://github.com/Moonbow1969/touhou-training/releases/download/camera-training-2026-11-26/th07-original-risk-sampling-no-anchor-21769532.zip). SHA-256 `fdf855b50d4fa9a40de9d4cf2fc739c6b5770da7cf90bb01067752db67a6ba7f`.
+
 [Exact original camera, journal and timing archive](https://github.com/Moonbow1969/touhou-training/releases/download/camera-training-2026-11-26/th07-original-nine-direction-engineering-21769531.zip). SHA-256 `dc102bf57dc493b16dbcd4895a2c618443fb6d3dbe7b82950847e22ca7975c39`, 18,600,674 bytes.
