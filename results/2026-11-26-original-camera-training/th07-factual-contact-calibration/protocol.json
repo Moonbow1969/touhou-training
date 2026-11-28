@@ -1,0 +1,39 @@
+{
+  "title": "TH07 Normal factual camera contact calibration",
+  "role": "Offline TRAIN-only, whole-original leave-one-out. Zero repository-held originals and zero policy deployments.",
+  "source_roster_sha256": "1e18a6364cdaacb23e5aee17315da69db7a30b2bc888bb99caa07bc9df44f59c",
+  "training_credit_ids": [21771242, 21771251, 21771252, 21771253, 21771351, 21771352, 21771353, 21771354],
+  "excluded": [21771241, 21771254, 21772165],
+  "history_native_tick_offsets": [-24, -12, -4, 0],
+  "history_gate": "Exact archived same-stage RGB96 camera indices and all 25 native clock rows from t-24 through t continuously playable, state=0, Bomb and Border inactive. No original contact witness or ambiguous contact flag at t-16 through t. No added, resized, interpolated or cross-credit frames.",
+  "horizons": [32, 64],
+  "target": "Factual first original verified 0-to-2 contact under actions as actually executed by the archived parent. Positive only for elapsed native ticks 9 through horizon inclusive. Exclude elapsed 1 through 8 from both horizons. Negative only with same-stage continuously witnessed native inputs and no contact through that horizon. Stop at first unknown native tick or ambiguous onset. A verifiably observed positive remains labeled if the original ends before its horizon. Unknown is omitted per horizon and shared across methods.",
+  "representation": {
+    "path": "th07-compact-rgb-position-probe/low_rgb-localizer.ts",
+    "sha256": "684d3958e06b04a2f13d67a7ce0ff8ac3de10e2490a70ca493d379193a6ea770",
+    "training_report_sha256": "ae57e3034f8595d528d665e016e688b9a2968e553842dba9234b8a10a0166e70",
+    "training_originals": [21770621, 21770622, 21770626],
+    "design": "Freeze original 6-channel encoder and pose readout. Each pair is current RGB and absolute RGB difference from one archived earlier frame. Pool the encoder onto a fixed 4x3 grid. A single untouched encoder is shared across observations and folds."
+  },
+  "methods": {
+    "B1": "Equal-credit training prevalence intercept.",
+    "B2": "Clock only, one-hot 60-native-tick bins plus scaled continuous time.",
+    "B3": "Primary control, B2 plus exact frozen image-estimated x and y and their squares.",
+    "B3_native": "Privileged reference, B2 plus known native x and y and their squares. For scoring only.",
+    "M2": "Camera only with three copies of the t versus t-4 frozen pair vector and one frozen image pose. Same trainable capacity as M4.",
+    "M4": "Camera only with frozen pair vectors for t versus t-24, t-12 and t-4 and one frozen image pose. No clock, native state, inventory, action, or true pose inputs."
+  },
+  "training": {
+    "device": "RTX 4070",
+    "trainable_head": "Linear 32, SiLU, linear two logits. BCE weighted equally by training original within horizon. Fit using only other seven originals. Normalize frozen vector features with training-fold statistics and a 0.03 scale floor.",
+    "updates_per_fitted_head": 180,
+    "batching": "Full fold, exactly known labels per horizon, loss averaged across the two horizons.",
+    "optimizer": "AdamW, learning rate 0.004 and weight decay 0.01.",
+    "seed": 21776001
+  },
+  "primary": "H32 credit-macro AUPRC M4 relative to B3 improves by at least 25%, paired whole-credit 90% bootstrap lower bound on relative gain >0, and at least 50% of known independent H32 contact groups are alerted at retrospective held-negative FPR <=2%.",
+  "secondary": "H64, per-fold prevalence/AUPRC/Brier/NLL/10-bin ECE, additive exposure-aligned physical lead counts, 1000 shared random chronological circular shifts of M4 predictions within held credit and 60-tick clock bins, no fitting to held probabilities.",
+  "threshold": "All out-of-fold known negatives determine a conservative 2% retrospective operating point; no refit or candidate selection. Event detection requires a positive window and starts no earlier than its prediction horizon and no later than 9 ticks ahead. Report actual FPR, earliest flagged lead and unique event counts by credit. This is descriptive rather than a prospective deployment threshold.",
+  "uncertainty": "Paired bootstrap of complete credits, 20000 samples, seed 21776002. Rank ties keep average-precision threshold semantics. A fold with zero known positives is reported and omitted from paired relative AUPRC macro only.",
+  "interpretation": "Factual risk under the archived parent behavior. Held folds are separate original TRAIN credits. No causal intervention, policy switch, or A165 fitting/model selection."
+}
