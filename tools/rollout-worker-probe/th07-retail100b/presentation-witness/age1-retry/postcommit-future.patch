@@ -1,0 +1,31 @@
+--- a/fence.h
++++ b/fence.h
+@@ -16,7 +16,7 @@
+ #define MAX_SLOTS 22000U
+ static Handoff hand[16];
+ static unsigned last_read_plus_one,stage_ended;
+-static FILE *pixels,*receipts;
++static FILE *pixels,*receipts,*postcommit;
+ static unsigned long long written;
+ static FILE *native_evidence;
+ static unsigned watch_index=999,watch_phase,watch_try;
+@@ -44,7 +44,8 @@
+ static void seal_slot(Handoff *h){
+     if(!pixels){
+         pixels=fopen("frames.z","wx"); receipts=fopen("display-receipts.bin","wx");
+-        if(!pixels||!receipts){bad_origin=1;return;}
++        postcommit=fopen("display-postcommit.bin","wx");
++        if(!pixels||!receipts||!postcommit){bad_origin=1;return;}
+     }
+     unsigned char compressed[14000];uLongf size=sizeof compressed;
+     if(h->keep && written<48ULL*1024*1024 && !h->failed){
+@@ -55,6 +56,9 @@
+     uint64_t extent[2]={written,ns()};
+     if(fwrite(&h->m,sizeof h->m,1,receipts)!=1||fwrite(extra,sizeof extra,1,receipts)!=1||
+        fwrite(extent,sizeof extent,1,receipts)!=1||fflush(receipts)){bad_origin=1;return;}
++    /* Both pixels and offset/word/time metadata externally readable at this stamp. */
++    uint64_t available[3]={h->m.index,(uint64_t)h->retry,ns()};
++    if(fwrite(available,sizeof available,1,postcommit)!=1 || fflush(postcommit)){bad_origin=1;return;}
+     written+=size;
+     h->confirmed=1;ready_count++;
+ }
