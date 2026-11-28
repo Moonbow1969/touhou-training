@@ -1,0 +1,34 @@
+{
+  "role": "pose-supervision pretraining only, earlier ordinary original train credits",
+  "roster_sha256": "1e18a6364cdaacb23e5aee17315da69db7a30b2bc888bb99caa07bc9df44f59c",
+  "fitter_sha256": "a51bcd5bc440da52636eb973abe859cf3d97fdb8b22da2b95384f18451102df3",
+  "source_ids": [
+    21771242,
+    21771251,
+    21771252,
+    21771253,
+    21771351,
+    21771352,
+    21771353,
+    21771354
+  ],
+  "held_credits": [
+    21771253,
+    21771353
+  ],
+  "train_credits": [
+    21771242,
+    21771251,
+    21771252,
+    21771351,
+    21771352,
+    21771354
+  ],
+  "seed": 21772130,
+  "optimizer": "AdamW .0015, weight decay .01, gradient norm cap 3",
+  "updates": 800,
+  "per_credit_batch_rows": 18,
+  "data": "Same physically qualified state0 and causal XY rows for both colors.",
+  "intervention_information": "No branch outcomes or action labels. The nine movement values remain randomly initialized.",
+  "gate": "RGB median radial error <=20 px on both held originals and at least 25 percent lower combined held RMSE than gray."
+}
