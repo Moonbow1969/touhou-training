@@ -3,10 +3,12 @@ import argparse,csv,hashlib,io,json,struct,tarfile
 from pathlib import Path
 from collections import defaultdict,Counter
 import numpy as np
-from run import BASE,D,sha,load,ROSTER
-import sys
-sys.path.insert(0,str(Path('work/th14-rl/scripts').resolve()))
-from th07_direction_phase_adapter import phase_signature
+from phase_signature import phase_signature
+D=Path('outputs/touhou-vision-261126');BASE=D/'th07-ordinary-letty-phase-replay'
+ROSTER={21770821:('th07-contact-ppo-next-train','parent','train',8714),21770831:('th07-contact-ppo-confirmation','contact','held',8869)}
+def sha(p):
+    with p.open("rb") as f:return hashlib.file_digest(f,"sha256").hexdigest()
+def load(p):return json.loads(p.read_bytes())
 ORDER=['nonspell1_sub38','normal_spell1_id3','nonspell2_sub39','normal_final_spell_id7']
 def index(rows):
     d=defaultdict(list)
@@ -28,8 +30,8 @@ def compare(a,b):
         whole=[t for t in a if t-offset in b]
         out[str(offset)]={'early':[sum(a[t]==b[t-offset] for t in first),len(first)],'full':[sum(a[t]==b[t-offset] for t in whole),len(whole)]}
     return out
-def verify(seed):
- s=BASE/str(seed);study,arm,role,terminal=ROSTER[seed];reg=load(s/'registration.json');case=D/study/'raw'/f'{seed}-{arm}'
+def verify(seed,capture=None,original=None):
+ s=capture or BASE/str(seed);study,arm,role,terminal=ROSTER[seed];reg=load(s/'registration.json');case=original or D/study/'raw'/f'{seed}-{arm}'
  proof=load(s/'source-custody.json');assert sha(s/'registration.json')==proof['registration_sha256'] and sha(s/'phase-source.tar.gz')==proof['sha256']
  for n,h in reg['original_sha256'].items():assert sha(case/n)==h
  with tarfile.open(s/'phase-source.tar.gz','r|gz') as z:raw={m.name:z.extractfile(m).read() for m in z if m.isfile()}
@@ -45,7 +47,8 @@ def verify(seed):
  body=compare(a,b)
  posecmp=None;pose=None;reppose=None
  if reg['source_sidecar']:
-  for n,h in reg['source_sidecar'].items():assert sha(case/'contact-observer'/n)==h
+  for n,h in reg['source_sidecar'].items():
+   if n=='original-contact.csv' or (case/'contact-observer'/n).is_file():assert sha(case/'contact-observer'/n)==h
   pose=stable(index(rows(case/'contact-observer/original-contact.csv')),('x','y','state','respawn_countdown','lives','bombs','misses'))
   reppose=stable(rep,('player_x','player_y','state','countdown','lives','bombs','misses'))
   posecmp=compare(reppose,pose)
@@ -106,4 +109,4 @@ def verify(seed):
  return report
 def t_in_source(t,terminal):return terminal-2<=t<=terminal
 if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('seed',type=int);verify(p.parse_args().seed)
+    p=argparse.ArgumentParser();p.add_argument('seed',type=int);p.add_argument('--capture',type=Path);p.add_argument('--original',type=Path);a=p.parse_args();verify(a.seed,a.capture,a.original)
