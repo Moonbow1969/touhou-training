@@ -1,0 +1,98 @@
+{
+  "held_hash_seal_time": 1795877728.5224588,
+  "trial": "Four independent paired original practice entries, distinct from ordinary Game Start and all TRAIN",
+  "role": "held",
+  "host": "Momentum",
+  "lane": "private-practice-momentum-phase",
+  "cpu_ids": "4,6,8,14",
+  "native_worker_sha256": "f457e0da52d5bc810eed729a8f447fe3dec6c6af481faa99f5591bb5cf1b1f34",
+  "policy_parent_sha256": "a6e1dec1625af50e214f141a4e405795fbdae905d78c4b887e423de0bca6a77e",
+  "engine_sha256": "35467eaf8dc7fc85f024f16fb2037255f151cefda33cf4867bc9122aaa2e80ca",
+  "data_sha256": "5fe8d772191505bf208f966da8070ee0a9e0d0ee8567a8827ef3a362bcb0c287",
+  "thprac_sha256": "42536217464b3b9ddf27ce9d8f13f07c0a09d510831ead24d19d0882825f7315",
+  "probe_sha256": "2414b0554cda6b5311381865ba30519ff2d994e15368c6b91bfb95c7e2edbd87",
+  "power_observer_sha256": "ec395aadfa61680e148f9db214ccd9f88a23e64effca3ddbd60bd5cb7c629221",
+  "cap_native_elapsed": 15000,
+  "play_mode": "Normal Reimu A original TH07 1.00b; Letty first nonspell, continue naturally through end, both stocks start native Power128, no continues. Real Sub38, ID3, Sub39, ID7, Stage Clear or real Game Over, retained for both.",
+  "arms": [
+    "parent",
+    "movement-ppo"
+  ],
+  "policy_sampling": "Original producer only: first previous direction4, then preceding actually sampled move. Parent ignores history, candidate gets exactly that vector as int64[1]. All four categorical heads sampled stochastically with temperature1 and same controller seed per pair. No rules or assistance. Seed does not fix original game RNG.",
+  "release": "Release only signed TorchScript whose report movement_kl>=.004 and hit_target_kl is literally true; require actual digest, CPU sentinel logits and identical other three action heads before either arm starts.",
+  "driver_sha256": {
+    "learned-worker.py": "edba11d225f15b2d5a4f18eeb469cb48aba5ac64bacfc35341ce8215d7b7403e",
+    "native_input.c": "7b895c062f8b773dc8caa2c162c9496d4134a689f245353c0d1d8ab68f572121",
+    "opening_power.c": "c509ab36dfe34013edb550478b6f7ced0f4c94e1565db4d741bbcbd30d1a9224",
+    "practice_reset.py": "2a905d716b0e444a2f64f70cd468b04068abae058827d9eb8665dcfc4c3159fa",
+    "run-roster.py": "d16edff5027ca3ae2cab3486eb65b050d6a6c43f4a91e382c90b85f0f235ecfb",
+    "scenario-glyphs.npz": "87ba3c2ce8960f0b886d5e90a0a10bd7f3de2e3b063635045e171e1c5473a5fe",
+    "spell-monitor": "d77a8b0f6aa3053cd7a961881e58d89d6b2bb7cbfcfa0f12291a666fffb38d1f",
+    "spell-monitor.c": "2e3e86ad432752e88bcf46a184f6d198e152add372a9a11444b4887b6e56fe06",
+    "start.sh": "c17e858bdae9bcc76aba3d1edf456a6cd0b4a15d8e484a53f2f62ba7ad3b997b"
+  },
+  "train_contact": "No held cameras, decisions, or progression data enter the optimizer.",
+  "quality": "Same original per-credit proof as 21752801-04. Report every physically verified endpoint, the stricter admission for exact camera actions separately, all action-seam discrepancies and phase coverage. No replaced enrolled originals.",
+  "rows": [
+    {
+      "seed": 21753101,
+      "role": "held",
+      "host": "Momentum",
+      "lane": "private-practice-momentum-phase",
+      "lane_pair": 1,
+      "scenario": "letty-2-3",
+      "initial_spares": 2,
+      "initial_bombs": 3,
+      "decision_cap": 3750,
+      "order": [
+        "parent",
+        "movement-ppo"
+      ]
+    },
+    {
+      "seed": 21753103,
+      "role": "held",
+      "host": "Momentum",
+      "lane": "private-practice-momentum-phase",
+      "lane_pair": 2,
+      "scenario": "letty-0-1",
+      "initial_spares": 0,
+      "initial_bombs": 1,
+      "decision_cap": 3750,
+      "order": [
+        "movement-ppo",
+        "parent"
+      ]
+    },
+    {
+      "seed": 21753105,
+      "role": "held",
+      "host": "Momentum",
+      "lane": "private-practice-momentum-phase",
+      "lane_pair": 3,
+      "scenario": "letty-2-3",
+      "initial_spares": 2,
+      "initial_bombs": 3,
+      "decision_cap": 3750,
+      "order": [
+        "movement-ppo",
+        "parent"
+      ]
+    },
+    {
+      "seed": 21753107,
+      "role": "held",
+      "host": "Momentum",
+      "lane": "private-practice-momentum-phase",
+      "lane_pair": 4,
+      "scenario": "letty-0-1",
+      "initial_spares": 0,
+      "initial_bombs": 1,
+      "decision_cap": 3750,
+      "order": [
+        "parent",
+        "movement-ppo"
+      ]
+    }
+  ]
+}

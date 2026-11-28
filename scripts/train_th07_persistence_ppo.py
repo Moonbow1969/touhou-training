@@ -127,16 +127,33 @@ def admitted_stage1(folder, row, receipt, behavior, parent, *, own_history):
                            native_value_replay_error=v_error, verified_receipt_sha256=sha(receipt_path), reward_sum=float(reward.sum())))
 
 
-def optimize(actor, episodes, *, learning_rate=6e-5):
+def optimize(actor, episodes, *, learning_rate=6e-5, phase_distribution=None):
     data = tuple(torch.cat(tensors) for tensors in zip(*(episode["packed"] for episode in episodes), strict=True))
     x, action, old_logp, advantage, value_target, old_move = data
-    advantage = (advantage - advantage.mean()) / advantage.std(unbiased=False).clamp(min=1e-6)
+    weights = None
+    if phase_distribution is None:
+        average = advantage.mean()
+        deviation = advantage.std(unbiased=False)
+    else:
+        strata = [row.get("sampling_stratum", row["scene"]) for row in episodes]
+        lengths = [len(row["packed"][0]) for row in episodes]
+        sizes = {scene: sum(size for stratum, size in zip(strata, lengths, strict=True) if stratum == scene)
+                 for scene in phase_distribution}
+        require(all(sizes.values()) and abs(sum(phase_distribution.values()) - 1.) < 1e-7,
+                "All requested original sampling strata must have support")
+        weights = torch.cat([torch.full((size,), phase_distribution[stratum] / sizes[stratum])
+                             for stratum, size in zip(strata, lengths, strict=True)])
+        average = torch.dot(weights, advantage)
+        deviation = torch.dot(weights, (advantage - average).square()).sqrt()
+    advantage = (advantage - average) / deviation.clamp(min=1e-6)
     rng = torch.Generator().manual_seed(SEED)
     optimizer = torch.optim.AdamW((p for p in actor.parameters() if p.requires_grad), lr=learning_rate, weight_decay=.01)
     history = []
     for epoch in range(3):
         previous = {name: param.detach().clone() for name, param in actor.state_dict().items()}
-        batches = torch.randperm(len(x), generator=rng).split(96)
+        indices = (torch.randperm(len(x), generator=rng) if weights is None else
+                   torch.multinomial(weights, len(x), replacement=True, generator=rng))
+        batches = indices.split(96)
         terms = []
         for j in batches:
             logit, value = actor.transition(x[j])
@@ -155,10 +172,17 @@ def optimize(actor, episodes, *, learning_rate=6e-5):
             terms.append(float(loss.detach()))
         with torch.inference_mode():
             new, value = actor.transition(x)
-            kl = float(F.kl_div(new.log_softmax(1), old_move.softmax(1), reduction="batchmean"))
+            divergence = F.kl_div(new.log_softmax(1), old_move.softmax(1), reduction="none").sum(1)
+            kl = float(divergence.mean() if weights is None else torch.dot(weights, divergence))
         accepted = -1e-7 <= kl <= KL_LIMIT
         history.append(dict(epoch=epoch+1, accepted=accepted, updates=len(batches), kl=kl,
                             mean_loss=float(np.mean(terms)), critic_rmse=float((value[:, 0]-value_target).square().mean().sqrt())))
+        if weights is not None:
+            counts = torch.bincount(indices, minlength=len(x)).split(lengths)
+            history[-1]["presentations"] = {
+                scene: sum(int(count.sum()) for stratum, count in zip(strata, counts, strict=True) if stratum == scene)
+                for scene in phase_distribution
+            }
         print(json.dumps(history[-1]), flush=True)
         if not accepted:
             actor.load_state_dict(previous)

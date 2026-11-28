@@ -1,0 +1,83 @@
+{
+  "role": "held",
+  "pre_input_epoch": 1795877730.9855058,
+  "protocol": "Fresh paired original TH07 Normal Reimu A full Letty, same lane per pair, zero continue.",
+  "game_sha256": "35467eaf8dc7fc85f024f16fb2037255f151cefda33cf4867bc9122aaa2e80ca",
+  "practice_tool_sha256": "42536217464b3b9ddf27ce9d8f13f07c0a09d510831ead24d19d0882825f7315",
+  "ref_policy_sha256": "a6e1dec1625af50e214f141a4e405795fbdae905d78c4b887e423de0bca6a77e",
+  "actor_sha256": "f457e0da52d5bc810eed729a8f447fe3dec6c6af481faa99f5591bb5cf1b1f34",
+  "source_reset_registry_sha256": "7e9b2cd15742d4c29426e7553aad3cbd53a324423838df45ffc50b1566fcc59c",
+  "pinned_lanes": {
+    "private-practice-a": "4,6,8,14",
+    "private-practice-b": "16,18,20,26"
+  },
+  "same_physical_original_controls": true,
+  "game_rng_seed_controlled": false,
+  "native_tick_cap": 15000,
+  "rows": [
+    {
+      "seed": 21753102,
+      "host": "Gamer",
+      "lane": "private-practice-a",
+      "role": "held",
+      "scenario": "letty-0-0",
+      "initial_spares": 0,
+      "initial_bombs": 0,
+      "starting_power": 128,
+      "decision_cap": 3750,
+      "order": [
+        "parent",
+        "phase-locomotion-ppo"
+      ]
+    },
+    {
+      "seed": 21753104,
+      "host": "Gamer",
+      "lane": "private-practice-b",
+      "role": "held",
+      "scenario": "letty-0-1",
+      "initial_spares": 0,
+      "initial_bombs": 1,
+      "starting_power": 128,
+      "decision_cap": 3750,
+      "order": [
+        "phase-locomotion-ppo",
+        "parent"
+      ]
+    },
+    {
+      "seed": 21753106,
+      "host": "Gamer",
+      "lane": "private-practice-a",
+      "role": "held",
+      "scenario": "letty-2-3",
+      "initial_spares": 2,
+      "initial_bombs": 3,
+      "starting_power": 128,
+      "decision_cap": 3750,
+      "order": [
+        "phase-locomotion-ppo",
+        "parent"
+      ]
+    },
+    {
+      "seed": 21753108,
+      "host": "Gamer",
+      "lane": "private-practice-b",
+      "role": "held",
+      "scenario": "letty-2-3",
+      "initial_spares": 2,
+      "initial_bombs": 3,
+      "starting_power": 128,
+      "decision_cap": 3750,
+      "order": [
+        "parent",
+        "phase-locomotion-ppo"
+      ]
+    }
+  ],
+  "candidate_location": "th07-phase-locomotion-ppo/fit/policy.ts",
+  "release": "No start before separate immutable SHA confirmation from root, real fit movement_kl >= .004 and hit_target_kl true. Eight TRAIN originals discharge first.",
+  "history": "First direction index 4. Store per-decision int64 previous sampled direction and exact mask. Candidate uses own previous nine-way movement, reference frozen single-image parent ignores the same recorded history. Store exact finite value, four-logp and masks. Strict fixed-window purity and physical outcomes are separate.",
+  "outcome": "Report signed native Sub38, ID3, Sub39, ID7, genuine practice clear, Game Over or actual living clock cap. Keep technical unknown, record full original inventory and genuine Power128. No held data in training."
+}
