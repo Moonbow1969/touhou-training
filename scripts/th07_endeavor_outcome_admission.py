@@ -7,8 +7,9 @@ from io import BytesIO
 import numpy as np
 
 from scripts.th07_adaptive_route_admission import (
-    ADAPTIVE_PLAN_SHA, EARLY_DUPLICATE_SHA, ENDEAVOR_164_STRICT_SHA, ENDEAVOR_ORDER_SHA,
-    OUTCOME_AMENDMENT_SHA, POLICY_SHA, SELECTOR_SHA, digest, read_member,
+    ADAPTIVE_PLAN_SHA, EARLY_DUPLICATE_SHA, ENDEAVOR_SOURCE_AUTHORITY, ENDEAVOR_SCHEDULING_SHA,
+    OUTCOME_AMENDMENT_SHA, POLICY_SHA, SCHEDULING_CHECKER_SHA, SCHEDULING_WITNESS_SHA,
+    SELECTOR_SHA, digest, read_member,
 )
 from scripts.th07_retail_fragment_intake import PARENT, require, sha
 
@@ -38,10 +39,25 @@ def receipt_custody(path, archive, registration, checked, central, archive_diges
             "Endeavor original, amended outcome verifier, or independent strict state receipt differs")
     require(not checked["state_complete"] or (checked["outcome_exact"] and strict["qualified"]),
             "A complete-state source lacks the unchanged strict gate")
-    if registration.get("order_amendment_sha256")==ENDEAVOR_ORDER_SHA:
+    expected=ENDEAVOR_SOURCE_AUTHORITY[identity]
+    if "order" in expected:
         require(authority["files"]["early_duplicate.py"]==EARLY_DUPLICATE_SHA
-                and checked["strict_verifier_sha256"]==ENDEAVOR_164_STRICT_SHA,
+                and checked["strict_verifier_sha256"]==expected["strict"],
                 "Early duplicate qualifier or strict Endeavor verifier changed")
+    if expected.get("order")==ENDEAVOR_SCHEDULING_SHA:
+        witness=path/"per-thread-qualification.json"
+        proof=json.loads(witness.read_bytes())
+        threads=proof["final_thread_bindings"]
+        vcpus={row["vcpu_index"]:row["effective_mask"] for row in threads if row["vcpu_index"] is not None}
+        non_vcpus=[row["effective_mask"] for row in threads if row["vcpu_index"] is None]
+        observed=proof["controlled_guest_activity"]
+        require(sha(witness)==registration["observed_scheduling_sha256"]==SCHEDULING_WITNESS_SHA
+                and authority["files"]["thread_pin.py"]==proof["source_sha256"]==SCHEDULING_CHECKER_SHA
+                and proof["scope_only"] is True and vcpus=={0:[9],1:[15]}
+                and non_vcpus and all(mask==[3] for mask in non_vcpus)
+                and [row["guest_task_affinity"] for row in observed]==[0,1]
+                and all(row["original_game_process_count"]==0 and row["verified_stopped_then_resumed"] for row in observed),
+                "Endeavor scheduling replay lacks the exact owned vCPU and I/O witness")
     return strict
 
 

@@ -18,7 +18,10 @@ import numpy as np
 import torch
 
 from scripts.fit_th07_focus_only import write
-from scripts.th07_adaptive_route_admission import ADAPTIVE_PLAN_SHA, ENDEAVOR_ORDER_SHA, OUTCOME_AMENDMENT_SHA
+from scripts.th07_adaptive_route_admission import (
+    ADAPTIVE_PLAN_SHA, ENDEAVOR_ORDER_SHA, ENDEAVOR_SCHEDULING_SHA, ENDEAVOR_SOURCE_AUTHORITY,
+    OUTCOME_AMENDMENT_SHA,
+)
 from scripts.th07_relative_move_advantage import (
     ADVANTAGE_SCALE_FLOOR, DIRECTIONS, FORCED_TICKS, MIXTURE_SCALE, POSE_PIXELS, SURVIVAL_HORIZON,
     RelativeMoveAdvantage, movement_logits, supervised_loss,
@@ -98,7 +101,9 @@ def read_admission(npz_path,admission_path,expected_sha256):
             row.update(state_evidence=kind,state_complete=entry["state_complete"],outcome_exact=True,
                        unknown_pose_ticks_by_arm=gaps)
             if "order_amendment_sha256" in entry:
-                require(entry["order_amendment_sha256"]==verified["endeavor_order_amendment_sha256"]==ENDEAVOR_ORDER_SHA
+                order=ENDEAVOR_SOURCE_AUTHORITY[entry["credit_id"]]["order"]
+                approved=[verified.get(name) for name in ("endeavor_order_amendment_sha256","endeavor_scheduling_amendment_sha256")]
+                require(entry["order_amendment_sha256"]==order and order in (ENDEAVOR_ORDER_SHA,ENDEAVOR_SCHEDULING_SHA) and order in approved
                         and entry["early_duplicate_executed"] is entry["early_duplicate_passed"] is True
                         and entry["physical_arms_recorded_in_order"]==21 and HEX.fullmatch(entry["early_duplicate_sha256"]),
                         "Missing prospectively ordered exact free/fixed physical pair")

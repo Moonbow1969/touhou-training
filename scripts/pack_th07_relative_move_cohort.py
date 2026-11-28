@@ -13,7 +13,7 @@ import torch
 from scripts.fit_th07_focus_only import write
 from scripts.fit_th07_relative_move_advantage import SCHEMA
 from scripts.th07_adaptive_route_admission import (
-    ADAPTIVE_PLAN_SHA, ENDEAVOR_ORDER_SHA, OUTCOME_AMENDMENT_SHA,
+    ADAPTIVE_PLAN_SHA, ENDEAVOR_ORDER_SHA, ENDEAVOR_SCHEDULING_SHA, OUTCOME_AMENDMENT_SHA,
     add_adaptive_roster, proved_inherited_words, verify_candidate_prefix,
     window_binding,
 )
@@ -232,8 +232,8 @@ def intake(path,plan,actor,allow_outcome_sensitivity=False):
                 require(outcome["state_complete"] or allow_outcome_sensitivity,
                         "Endeavor incomplete state needs a separate explicit outcome-only sensitivity pack")
                 proof.update(outcome,outcome_amendment_sha256=OUTCOME_AMENDMENT_SHA)
-                if reg.get("order_amendment_sha256")==ENDEAVOR_ORDER_SHA:
-                    proof.update(prospective_pair(raw,reg,independent),order_amendment_sha256=ENDEAVOR_ORDER_SHA)
+                if "order_amendment_sha256" in reg:
+                    proof.update(prospective_pair(raw,reg,independent),order_amendment_sha256=reg["order_amendment_sha256"])
     life,contact,valid=endpoints(reg,central,independent,t)
     qualified=bool(central["all_physical_controls_qualified"] and independent["qualified"] and central["duplicate"]["physical_duplicate_admitted"])
     arr=dict(rgb=np.frombuffer(rgb,np.uint8).reshape(3,*FRAME),root_move_logits=logits,credit_id=np.int64(n),anchor_tick=np.int64(t),
@@ -323,8 +323,8 @@ def excluded_adaptive(path,plan,reg):
                 timing.update(sensitivity_evidence(raw,checked,central,pivot["tick"]))
             else:
                 timing.update(outcome_exact=False,state_complete=False,state_evidence="unqualified")
-            if reg.get("order_amendment_sha256")==ENDEAVOR_ORDER_SHA:
-                timing.update(prospective_pair(raw,reg,checked),order_amendment_sha256=ENDEAVOR_ORDER_SHA)
+            if "order_amendment_sha256" in reg:
+                timing.update(prospective_pair(raw,reg,checked),order_amendment_sha256=reg["order_amendment_sha256"])
     t=checked.get("anchor_tick")
     require(t==(pivot["tick"] if pivot is not None else None) and len(prefix)==checked["physical_prefix_observed"]
             and timing["candidate_count"]==checked.get("checked_candidate_count",0)
@@ -356,12 +356,14 @@ def run(args):
     adaptive_path=getattr(args,"adaptive_plan",None)
     endeavor_amendment=getattr(args,"endeavor_outcome_amendment",None)
     endeavor_order=getattr(args,"endeavor_order_amendment",None)
+    endeavor_scheduling=getattr(args,"endeavor_scheduling_amendment",None)
     sensitivity=getattr(args,"endeavor_outcome_sensitivity",False)
     require(not endeavor_amendment or adaptive_path,"Endeavor needs the signed adaptive plan and amendment")
-    require(not endeavor_order or endeavor_amendment,"Endeavor order amendment needs the signed outcome amendment")
+    require(not (endeavor_order or endeavor_scheduling) or endeavor_amendment,
+            "Endeavor order or scheduling amendment needs the signed outcome amendment")
     require(not sensitivity or endeavor_amendment,"Outcome sensitivity requires the Endeavor amendment")
     if adaptive_path:
-        add_adaptive_roster(roster,adaptive_path,PLAN_SHA,endeavor_amendment,endeavor_order)
+        add_adaptive_roster(roster,adaptive_path,PLAN_SHA,endeavor_amendment,endeavor_order,endeavor_scheduling)
     torch.set_num_threads(1)
     actor=torch.jit.load(str(args.parent),map_location="cpu").eval()
     paths=sorted(args.case,key=lambda p:int(p.name))
@@ -390,6 +392,8 @@ def run(args):
                        outcome_only_adaptive_endeavor=sum(item.get("state_evidence")=="outcome-only-sensitivity" for item in receipts))
     if endeavor_order:
         binding["endeavor_order_amendment_sha256"]=ENDEAVOR_ORDER_SHA
+    if endeavor_scheduling:
+        binding["endeavor_scheduling_amendment_sha256"]=ENDEAVOR_SCHEDULING_SHA
     write(args.output/"admission.json",binding)
     print(json.dumps(dict(npz_sha256=binding["npz_sha256"],admission_sha256=sha(args.output/"admission.json"),anchors=list(receipts))),flush=True)
 
@@ -406,5 +410,6 @@ if __name__=="__main__":
     cli.add_argument("--adaptive-plan",type=Path)
     cli.add_argument("--endeavor-outcome-amendment",type=Path)
     cli.add_argument("--endeavor-order-amendment",type=Path)
+    cli.add_argument("--endeavor-scheduling-amendment",type=Path)
     cli.add_argument("--endeavor-outcome-sensitivity",action="store_true")
     run(cli.parse_args())
