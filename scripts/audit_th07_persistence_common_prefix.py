@@ -8,7 +8,7 @@ import numpy as np
 from scripts.audit_th07_movement_dwell import dwell
 from scripts.audit_th07_movement_fire import HUMAN_INDEX, word_stats
 from scripts.score_th07_held_practice import load, save
-from scripts.score_th07_stage1_movement_native import PERSISTENCE_ARMS, outline_direction_scope
+from scripts.score_th07_stage1_movement_native import LOCOMOTION_ARMS, PERSISTENCE_ARMS, outline_direction_scope
 from scripts.th07_retail_bank import training_stages
 from scripts.th07_retail_fragment_intake import require, sha, slot_words, table
 
@@ -24,8 +24,12 @@ def audit(study, experts, archives, output, *, protocol_sha256):
     require(sha(study / "protocol.json") == protocol_sha256, "Original common-prefix protocol changed")
     results = study / "independent-results.json"
     index = study / "independent-intake/index.json"
-    require(load(results)["index_sha256"] == sha(index) and load(index)["complete"], "Original comparison did not seal")
-    groups = {arm: [] for arm in PERSISTENCE_ARMS}
+    scored = load(results)
+    require(scored["index_sha256"] == sha(index) and load(index)["complete"] and scored["protocol_sha256"] == protocol_sha256,
+            "Original comparison did not seal")
+    arms = tuple(scored["arm_assigned_outcome_bounds"])
+    require(arms in (PERSISTENCE_ARMS, LOCOMOTION_ARMS), "Unknown movement comparison arms")
+    groups = {arm: [] for arm in arms}
     skipped, raw = [], []
     for row in load(index)["rows"]:
         path = index.parent / row["file"]
