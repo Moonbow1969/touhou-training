@@ -1,0 +1,9 @@
+# Original TH07 parent versus locomotion PPO
+
+The parent camera model was the original one-input policy used for the 16 separately verified TRAIN Normal Game Starts. Before the PPO update, the factorized movement wrapper matched the original model’s movement probabilities to a maximum difference of 2.38×10⁻⁷. The update used 20,324 original decisions and 636 accepted optimizer steps. The final movement KL was 0.001105. Focus, Shoot and Bomb were held fixed. [Training weights and log](../th07-parent-locomotion-ppo/)
+
+Both arms reached 0/4 Stage 2 and 0/4 complete Normal endings in the first prospective physical comparison. Per-seed progress differences were +4,520, +2,367, −2,914 and +213 native ticks. The average was +1,047 ticks with a paired interval from −1,594 to +3,444. Both sides lost 12 lives. Actual Bomb use was 27 versus 28. The native death-rate ratio was 0.840 with interval [0.566, 1.382]. One PPO run reached native tick 9,346 after entering Letty with one spare and two Bombs.
+
+Seven of eight original runs had perfect four-tick timing. The eighth remained an independently verified physical endpoint and included a missed decision. The main analysis retains all four pairs, with perfect timing reported separately. A prospectively registered new four-pair confirmation uses the exact same hashes.
+
+[Independent outcomes and figure](independent/) · [Original comparison movie](https://github.com/Moonbow1969/touhou-training/releases/download/camera-training-2026-11-26/th07-normal-parent-ppo-first-original-pair.mp4) · [Accelerator originals](https://github.com/Moonbow1969/touhou-training/releases/download/camera-training-2026-11-26/th07-normal-original-parent-locomotion-ppo-accelerator.zip) · [Endeavor originals](https://github.com/Moonbow1969/touhou-training/releases/download/camera-training-2026-11-26/th07-normal-original-parent-locomotion-ppo-endeavor.zip)
