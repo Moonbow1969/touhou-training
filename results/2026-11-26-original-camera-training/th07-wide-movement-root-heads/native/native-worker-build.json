@@ -1,0 +1,25 @@
+{
+  "status": "local-only native driver build",
+  "hosts": [
+    "momentum",
+    "entropy"
+  ],
+  "original_reference_protocol_sha256": "fb6691ecb2e6619a3661df8ac04d5131836c722a8c9aeac5ad37dd0e13972c25",
+  "base_driver_sha256": "e6b816d17f0bb54a018c1bbe2b64b86f5e4a108833f3dd81f29137051994b47c",
+  "new_driver_sha256": "e86cad22b95291547ccfcfd7557f05aeb647b8b54ab25e9981fa74d447bf9a13",
+  "cache_source_sha256": "0164edd939adaa44af5cda28fc40ea53a78a2c155b1216391df73211fa964dc3",
+  "patch_source_sha256": "a69b7417eebeeee436056d71eacf4f1464c11234cacb12cb5769257d129826b6",
+  "preserved_lines": [
+    "torch.set_num_threads(1)",
+    "torch.set_num_interop_threads(1)",
+    "assert plan['budget_ms'] == 1500",
+    "kind,i,tick,word,spares,bombs,ns=struct.unpack('<6IQ',exact(32))",
+    "image=np.frombuffer(exact(112*96),'u1').copy().reshape(112,96)",
+    "action=[int(torch.multinomial(h.softmax(-1),1,generator=generator)) for h in heads[:4]]",
+    "mask=(16,0,32)[move//3]|(64,0,128)[move%3]|(4*focus)|shoot|(2*bomb)",
+    "proc.stdin.write(struct.pack('<I',mask));proc.stdin.flush()",
+    "contact.close()"
+  ],
+  "scope": "Use this single copied driver plus exact VisualHistory with each three-input policy loaded from its own enrolled digest. C binaries and observer unchanged.",
+  "deployment": "No files uploaded, no game launched. Isolated host smoke still needed before scoring originals."
+}
