@@ -74,7 +74,15 @@ def run(study):
     plan=load(study/'protocol.json')
     checkpoint=study.parent/'chained-six-game-ppo/policy/policy.ts';require(sha(checkpoint)==PARENT==plan['actor_sha256'],'original actor')
     torch.set_num_threads(1);model=torch.jit.load(str(checkpoint),map_location='cpu').eval()
-    reports=[one(study,x,model) for x in plan['lanes']]
+    reports=[]
+    for lane in plan['lanes']:
+        cached=study/'scores'/str(lane['seed'])/'joined.json'
+        if cached.exists():
+            r=load(cached);case=study/'raw'/f"{lane['seed']}-parent";out=cached.parent
+            require(r['seed']==lane['seed'] and r['host']==lane['host'] and load(case/'source-transfer.json')['protocol_sha256']==sha(study/'protocol.json'),'cached role/build')
+            require(r['sha_effects']==sha(out/'joint-effect.json') and r['sha_contact_receipt']==sha(out/'contact.json') and r['sha_actual_camera']==sha(out/'actor-ack-result.json'),'cached evidence')
+            reports.append(r)
+        else:reports.append(one(study,lane,model))
     def pool(key):
         x=[r[key] for r in reports if r.get(key)];n=sum(s['n'] for s in x)
         src=[s['mean_tv'] for s in x if s['n']];return dict(cases_with_support=len(src),known_contexts=n,mean_across_contexts=sum(s['sum_tv'] for s in x)/n if n else None,equally_weighted_original_mean=float(np.mean(src)) if src else None)
