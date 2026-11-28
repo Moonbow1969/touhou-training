@@ -4,6 +4,7 @@ import argparse
 from concurrent.futures import ThreadPoolExecutor
 import json
 import shlex
+import subprocess
 import time
 
 from launch_persistence_pairs import host_state, read, sha
@@ -102,8 +103,11 @@ def transfer(expected):
             transfers = {host: workers.submit(sync, host, [lane for lane in plan["lanes"] if lane["host"] == host],
                                               raw, expected, lambda name: {"target": binding[name]}) for host in HOSTS}
             for host, result in transfers.items():
-                for changed in result.result():
-                    print(json.dumps(dict(host=host, transferred=changed)), flush=True)
+                try:
+                    for changed in result.result():
+                        print(json.dumps(dict(host=host, transferred=changed)), flush=True)
+                except (OSError, subprocess.SubprocessError) as error:
+                    print(json.dumps(dict(host=host, transfer_retry=type(error).__name__)), flush=True)
         if all((raw / f"{lane['seed']}-{lane['arm']}" / "source-transfer.json").is_file() for lane in plan["lanes"]):
             return
         time.sleep(7)
