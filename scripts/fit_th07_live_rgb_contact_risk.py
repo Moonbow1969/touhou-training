@@ -81,7 +81,7 @@ def admit(source,item):
     return archive,normalized,reg,color,phys
 
 
-def load_source(data, item):
+def load_source(data, item, *, with_images=True):
     source = data/item["study"]
     seed = item["seed"]
     archive,normalized,reg,color,phys=admit(source,item)
@@ -112,8 +112,8 @@ def load_source(data, item):
     require(sha(aligned)==color["outputs_sha256"][aligned.name],"Aligned color bytes changed")
     with np.load(aligned,allow_pickle=False) as original:
         require(np.array_equal(original["native_tick"],tick) and np.array_equal(original["camera_ns"],stamp),"Camera timestamps differ")
-        rgb, stage, state, word, has_causal, causal_ns = [original[k] for k in
-            ("rgb","stage","player_state","native_word","source_xy_valid","source_xy_end_ns")]
+        rgb, stage, state, word, has_causal, causal_ns, player_xy = [original[k] for k in
+            ("rgb","stage","player_state","native_word","source_xy_valid","source_xy_end_ns","source_xy")]
     count = len(tick)
     require(np.all(np.diff(tick)>0) and np.all(np.diff(stamp)>0) and rgb.shape==(count,3,112,96) and rgb.dtype==np.uint8
             and gray.shape==(count,112,96) and gray.dtype==np.uint8 and np.all(causal_ns[has_causal]<=stamp[has_causal])
@@ -163,8 +163,10 @@ def load_source(data, item):
                excluded=dict(exclusions),positive_counts=y.sum(0).astype(int).tolist(),physical_contact_ticks=ordered_contacts,
                eligible_contact_counts=[len(set(np.asarray(event_ids)[y[:,j]==1])) for j in range(2)],
                label_sha256=hashlib.sha256(np.column_stack((tick[ix],y.astype(np.int64),event_ids)).tobytes()).hexdigest())
-    return dict(seed=seed,role=role,audit=audit,tick=tick[ix],event=np.array(event_ids),y=torch.from_numpy(y),
-                rgb=pairs(rgb,ix),gray=pairs(gray[:,None],ix))
+    sample = dict(seed=seed,role=role,audit=audit,tick=tick[ix],event=np.array(event_ids),y=torch.from_numpy(y),xy=player_xy[ix])
+    if with_images:
+        sample.update(rgb=pairs(rgb,ix),gray=pairs(gray[:,None],ix))
+    return sample
 
 
 def pairs(frames, ix):
