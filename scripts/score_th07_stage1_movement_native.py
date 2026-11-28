@@ -34,6 +34,9 @@ LOCOMOTION_ARMS = ("persistence", "ppo")
 LOCOMOTION_SEEDS = (21752301, 21752302, 21752303, 21752304)
 LOCOMOTION_MODELS = ("ac21f51ecda2763ae348a9f4f96c06d1159e19263ecbc75ea311d422f6472d15",
                     "96554773823ab3e8aa356e78f4244656840cbdccdf7acc0df02ce3b89ceeba64")
+PARENT_LOCOMOTION_ARMS = ("parent", "ppo")
+PARENT_LOCOMOTION_SEEDS = (21752501, 21752502, 21752503, 21752504)
+PARENT_LOCOMOTION_MODELS = (PARENT, "467a72eb2c27ae94db52b71b1460f1109899378b1e8e4088a346af1c393db6e3")
 
 
 @lru_cache(maxsize=1)
@@ -98,7 +101,16 @@ def physical(folder, registered, native, live, stage_ids, observed):
                 stage2_reached=bool(len(playable_2)))
 
 
-def own_direction_forward(actor, frames, earlier, action, *, peer=None):
+def cross_arm_parity(peer, camera, history, heads, *, peer_own):
+    shared = peer(camera, history) if peer_own else peer(camera)
+    require(all(torch.equal(a, b) for a, b in zip(heads[1:4], shared[1:4], strict=True)),
+            "Original PPO changed a non-locomotion action logit on matched actual camera and history")
+    return dict(checked_matched_original_cameras=len(camera), bit_identical_heads=["Focus", "Shoot", "Bomb"],
+                max_movement_logit_delta=float((heads[0] - shared[0]).abs().max()),
+                max_critic_delta=float((heads[4] - shared[4]).abs().max()))
+
+
+def own_direction_forward(actor, frames, earlier, action, *, peer=None, peer_own=True):
     history = np.r_[4, action[:-1, 0]].astype("<i8")
     logp, values = [], []
     wrong_history_logp_delta = None
@@ -122,13 +134,7 @@ def own_direction_forward(actor, frames, earlier, action, *, peer=None):
                         "Prior movement unexpectedly changed a frozen nonmovement head or the critic")
                 wrong_history_logp_delta = float((chosen[0] - alternate_move).abs().max())
                 if peer is not None:
-                    shared = peer(camera, previous)
-                    require(all(torch.equal(a, b) for a, b in zip(heads[1:4], shared[1:4], strict=True)),
-                            "Original PPO changed a non-locomotion action logit on matched actual camera and history")
-                    peer_parity = dict(checked_matched_original_cameras=len(camera),
-                                       bit_identical_heads=["Focus", "Shoot", "Bomb"],
-                                       max_movement_logit_delta=float((heads[0] - shared[0]).abs().max()),
-                                       max_critic_delta=float((heads[4] - shared[4]).abs().max()))
+                    peer_parity = cross_arm_parity(peer, camera, previous, heads, peer_own=peer_own)
     receipt = dict(
         initial_direction=4, dtype="int64", prior_direction_sha256=hashlib.sha256(history.tobytes()).hexdigest(),
         challenged_first_batch_movement_logp_difference=wrong_history_logp_delta,
@@ -139,7 +145,7 @@ def own_direction_forward(actor, frames, earlier, action, *, peer=None):
     return np.concatenate(logp), np.concatenate(values), receipt
 
 
-def policy_and_controls(native, folder, actor, observed, *, own_movement=False, peer=None):
+def policy_and_controls(native, folder, actor, observed, *, own_movement=False, peer=None, peer_own=True):
     control, applied = (table(folder / name) for name in ("controls.csv", "applied.csv"))
     with np.load(folder / "policy-trace.npz", allow_pickle=False) as raw:
         trace = {key: raw[key] for key in ("frames", "action", "logp", "value", "native_tick", "camera_ns")}
@@ -154,7 +160,7 @@ def policy_and_controls(native, folder, actor, observed, *, own_movement=False, 
     previous_frames = np.concatenate((frames[:1], frames[:-1]))
     targets = action.astype(np.int64, copy=False)
     if own_movement:
-        actual_lp, actual_value, action_history = own_direction_forward(actor, frames, previous_frames, targets, peer=peer)
+        actual_lp, actual_value, action_history = own_direction_forward(actor, frames, previous_frames, targets, peer=peer, peer_own=peer_own)
     else:
         actual_lp, actual_value = forward(actor, frames, previous_frames, targets)
         action_history = None
@@ -187,6 +193,12 @@ def policy_and_controls(native, folder, actor, observed, *, own_movement=False, 
     evidence = dict(independent_control_qualified=qualified, decisions=len(action), native_slots_missing=miss,
                     full_four_tick_windows=total, pure_complete_windows=exact, skipped_decisions=skipped, whole_stale_decisions=stale,
                     maximum_absolute_behavior_logp_error=lp_delta, maximum_absolute_critic_error=value_delta)
+    if peer is not None and not own_movement:
+        with torch.inference_mode():
+            count = min(64, len(frames))
+            x = frame_pairs(frames[:count], previous_frames[:count])
+            previous = torch.from_numpy(np.r_[4, targets[:count-1, 0]])
+            evidence["other_arm_same_camera_history"] = cross_arm_parity(peer, x, previous, actor(x), peer_own=peer_own)
     if own_movement:
         evidence["own_movement_history"] = dict(action_history, history_from_other_decisions=len(action)-1,
             priors_consumed_on_some_native_slots=int(movement_consumed[:-1].sum()),
@@ -232,7 +244,7 @@ def segment(words, start, end):
     return dict(word_stats(np.asarray(slots)), **describe_dwell(moves)), moves
 
 
-def measurement(folder, lane, actor, templates, *, protocol_sha256=PROTOCOL, peer=None):
+def measurement(folder, lane, actor, templates, *, protocol_sha256=PROTOCOL, peer=None, peer_own=True):
     source = folder / "source-transfer.json"
     transfer = load(source)
     require(transfer["protocol_sha256"] == protocol_sha256 and all(transfer[k] == lane[k] for k in ("host", "seed", "arm")),
@@ -256,7 +268,7 @@ def measurement(folder, lane, actor, templates, *, protocol_sha256=PROTOCOL, pee
         result["endpoint_evidence_failure"] = type(exc).__name__
         return result
     try:
-        states, frames, actions, controls = policy_and_controls(native, folder, actor, words, peer=peer,
+        states, frames, actions, controls = policy_and_controls(native, folder, actor, words, peer=peer, peer_own=peer_own,
                                                                own_movement=lane.get("action_history") == "own-movement")
         result.update(controls, **lifetime(native, live, states))
         qualification_path = folder / "verified.json"
@@ -357,7 +369,7 @@ def summary(rows, index, human_audit, *, arms=ARMS, seeds=SEEDS, protocol_sha256
         mechanisms[arm] = dict(verified_on_camera_letty_name=sum(bool(r["letty_name_witness"]) for r in measured),
                                aligned_native_word_totals=dict(totals),
                                short_dwell=describe_dwell([pair for row in aligned for pair in row["after_visible_letty_durations"]]))
-        if arms in (PERSISTENCE_ARMS, LOCOMOTION_ARMS):
+        if arms != ARMS:
             diagnostics = [row["direction_diagnostics"] for row in measured if "direction_diagnostics" in row]
             mechanisms[arm]["stage1_direction_diagnostics"] = {
                 phase: outline_direction_scope([entry[phase] for entry in diagnostics])
@@ -379,14 +391,19 @@ def summary(rows, index, human_audit, *, arms=ARMS, seeds=SEEDS, protocol_sha256
                         "original RNG. Complete physical outcome, strict control, and visible-boss subsets have separate denominators."))
 
 
-def watch(study, parent, candidate, calibration, train_audit, *, persistence_protocol=None, locomotion_protocol=None):
+def watch(study, parent, candidate, calibration, train_audit, *, persistence_protocol=None, locomotion_protocol=None,
+          parent_locomotion_protocol=None):
     torch.set_num_threads(1)
     plan_path = study / "protocol.json"
-    protocol_sha256 = locomotion_protocol or persistence_protocol or PROTOCOL
+    ppo_protocol = parent_locomotion_protocol or locomotion_protocol
+    protocol_sha256 = ppo_protocol or persistence_protocol or PROTOCOL
     require(sha(plan_path) == protocol_sha256, "Original held pilot fingerprint changed")
     plan = load(plan_path)
-    if locomotion_protocol is not None:
-        arms, seeds, digests = LOCOMOTION_ARMS, LOCOMOTION_SEEDS, LOCOMOTION_MODELS
+    if ppo_protocol is not None:
+        if parent_locomotion_protocol is not None:
+            arms, seeds, digests = PARENT_LOCOMOTION_ARMS, PARENT_LOCOMOTION_SEEDS, PARENT_LOCOMOTION_MODELS
+        else:
+            arms, seeds, digests = LOCOMOTION_ARMS, LOCOMOTION_SEEDS, LOCOMOTION_MODELS
         require(all(assets[f"record/policies/{arm}.ts"] == digest
                     for assets in plan["host_asset_sha256"].values()
                     for arm, digest in zip(arms, digests, strict=True)), "Original enrolled host model differs")
@@ -400,7 +417,7 @@ def watch(study, parent, candidate, calibration, train_audit, *, persistence_pro
     require({(row["seed"], row["arm"]) for row in roster} == {(s, a) for s in seeds for a in arms}
             and len(roster) == 8 and all(row["role"] == "held" and row["sha256"] == expected[row["arm"]]
                                          for row in roster), "Held roster incomplete")
-    if locomotion_protocol is not None or persistence_protocol is not None:
+    if ppo_protocol is not None or persistence_protocol is not None:
         require(all(row["budget_ms"] == 1500 and row["action_history"] == ("own-movement" if row["arm"] != "parent" else "none")
                     for row in roster), "Held persistence worker semantics differ from the fixed original protocol")
     template_path = calibration / "original-letty-camera-template.npz"
@@ -408,7 +425,7 @@ def watch(study, parent, candidate, calibration, train_audit, *, persistence_pro
     with np.load(template_path, allow_pickle=False) as t:
         templates = t["name"], t["tail"]
     actors = {arm: torch.jit.load(str(path), map_location="cpu").eval() for arm, path in zip(arms, (parent, candidate), strict=True)}
-    peers = dict(zip(arms, reversed(list(actors.values())), strict=True)) if locomotion_protocol is not None else {}
+    other = dict(zip(arms, reversed(arms), strict=True)) if ppo_protocol is not None else {}
     output = study / "independent-intake"
     output.mkdir(exist_ok=True)
     began = time.monotonic()
@@ -419,8 +436,9 @@ def watch(study, parent, candidate, calibration, train_audit, *, persistence_pro
             raw = study / "raw" / case
             path = output / f"{case}.json"
             if not path.is_file() and (raw / "source-transfer.json").exists():
+                peer_arm = other.get(lane["arm"])
                 row = measurement(raw, lane, actors[lane["arm"]], templates, protocol_sha256=protocol_sha256,
-                                  peer=peers.get(lane["arm"]))
+                                  peer=actors.get(peer_arm), peer_own=peer_arm != "parent")
                 save(path, row)
                 print(case, row.get("outcome"), row.get("stage1_native_ticks"), row.get("qualified"), flush=True)
             if path.is_file():
@@ -447,4 +465,5 @@ if __name__ == "__main__":
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--persistence-protocol", help="Exact SHA-256 from the prospectively published persistence roster")
     modes.add_argument("--locomotion-protocol", help="Exact SHA-256 from the published locomotion PPO roster")
+    modes.add_argument("--parent-locomotion-protocol", help="Exact SHA-256 from the published original-parent PPO roster")
     watch(**vars(parser.parse_args()))

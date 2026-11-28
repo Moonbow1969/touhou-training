@@ -16,7 +16,9 @@ def plot(result, intake, output, *, common_prefix=None):
     seeds = sorted({seed for seed, _ in records})
     colors = ("#265E85", "#9B533D")
     enrolled = report["arm_assigned_outcome_bounds"]
-    if "ppo" in enrolled:
+    if "ppo" in enrolled and "parent" in enrolled:
+        arms, labels, intervention = ("parent", "ppo"), ("Original parent", "Locomotion PPO"), "original-parent PPO"
+    elif "ppo" in enrolled:
         arms, labels, intervention = ("persistence", "ppo"), ("Persistence SFT", "Locomotion PPO"), "locomotion PPO update"
     elif "persistence" in enrolled:
         arms, labels, intervention = ("parent", "persistence"), ("Parent", "Learned movement persistence"), "movement-persistence"

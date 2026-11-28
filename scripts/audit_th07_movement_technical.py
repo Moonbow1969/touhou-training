@@ -93,5 +93,5 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("study", type=Path)
     cli.add_argument("destination", type=Path)
-    cli.add_argument("--persistence-protocol", "--locomotion-protocol", dest="persistence_protocol")
+    cli.add_argument("--persistence-protocol", "--locomotion-protocol", "--parent-locomotion-protocol", dest="persistence_protocol")
     audit(**vars(cli.parse_args()))
