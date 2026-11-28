@@ -43,11 +43,12 @@ def plot(result, output):
         ax.set_axisbelow(True)
         ax.spines[["right", "top"]].set_visible(False)
     complete, strict = len(pooled["complete_pairs"]), len(report["strict_timing_sensitivity"]["complete_pairs"])
+    phase_pairs = len(pooled["candidate_minus_parent"]["ordinal"]["paired_seeds"])
     da = pooled["candidate_minus_parent"]["practice_clear"]
     point = da["mean"]
     rate = f"Paired practice-clear difference {100*point:+.1f} pp. " if point is not None else ""
     fig.suptitle("TH07 Normal · Full Letty practice holdout", x=.078, ha="left", fontsize=16, fontweight="bold")
-    fig.text(.085, .023, rate+f"{complete} complete pairs, {strict} with fixed-window control. All outcomes are practice endpoints.",
+    fig.text(.085, .023, rate+f"{complete} outcome pairs, {phase_pairs} with full phase evidence, {strict} fixed-window pairs.",
              fontsize=9, color="#4B5963")
     fig.subplots_adjust(left=.093, right=.985, top=.83, bottom=.20, wspace=.32)
     fig.savefig(output, dpi=180, facecolor="white")

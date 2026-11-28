@@ -170,18 +170,29 @@ def verify(raw, planned, registration_sha, checkpoint, actors, history_field):
             and ending["registration_sha256"] == registration_sha, "Finished practice original does not belong to its signed held arm")
     stock = SCENARIOS[planned["scenario"]]
     physical = observed_practice(raw, ending, horizon=HORIZON, expected_stock=stock)
-    details = phase_timeline(raw, physical, planned["scenario"])
+    try:
+        details = dict(phase_timeline(raw, physical, planned["scenario"]), phase_scope_verified=True)
+    except ValueError as exc:
+        if str(exc) != "The initial playable native original is missing current/previous record slots":
+            raise
+        native = table(raw / "native-input.csv")
+        _, words = slot_words(raw, native, "practice")
+        incomplete = [t for t in range(1, min(120, physical["final_native_tick"])+1) if t not in words[1]]
+        require(incomplete, "Independent initial native slot failure is unexplained")
+        details = dict(phase_scope_verified=False, phase_missing_initial_native_slots=incomplete,
+                       independently_confirmed_phase_prefix=None)
     own = checkpoint == PPO
     result = dict(role="held", seed=planned["seed"], arm=ARMS[int(own)], source_arm=planned["arm"], host=planned["host"],
                   lane=planned["lane"], scenario=planned["scenario"], initial_stock=list(stock),
                   policy_sha256=checkpoint, arm_registration_sha256=registration_sha, **physical, **details)
     result["qualified"] = False
-    result["independently_verified_phases_reached"] = len(details["independently_confirmed_phase_prefix"])
-    result["ordinal_including_verified_practice_clear"] = result["independently_verified_phases_reached"] + int(physical["outcome"] == "practice_stage_clear")
+    phases = details["independently_confirmed_phase_prefix"]
+    result["independently_verified_phases_reached"] = len(phases) if phases is not None else None
+    result["ordinal_including_verified_practice_clear"] = len(phases) + int(physical["outcome"] == "practice_stage_clear") if phases is not None else None
     try:
         result["power_128_evidence"] = power_evidence(raw, planned)
         result["actor_replay"] = posture(raw, actors[int(own)], actors[int(not own)], history_field, own, physical)
-        result["qualified"] = (physical["first_nonexact_window"] is None
+        result["qualified"] = (result["phase_scope_verified"] and physical["first_nonexact_window"] is None
                                and result["actor_replay"]["prior_direction_all_consumed"] == physical["sampled_actions"] - 1)
     except (ValueError, OSError, KeyError, AssertionError) as exc:
         result["control_validation_error"] = type(exc).__name__
@@ -197,16 +208,20 @@ def compare(rows, seeds):
     for arm in ARMS:
         sample = [r for r in known if r["arm"] == arm]
         clear = sum(r["outcome"] == "practice_stage_clear" for r in sample)
+        phased = [r for r in sample if r["independently_confirmed_phase_prefix"] is not None]
+        coverage = {key: sum(key in r["independently_confirmed_phase_prefix"] for r in phased) for key in PHASE_ORDER}
         per_arm[arm] = dict(known=len(sample), assigned=len(seeds), verified_practice_clears=arm_clear(clear, len(sample)),
                             practice_clears_all_assigned_bounds=[clear, clear + len(seeds) - len(sample)],
-                            phase_reach={k: sum(k in r["independently_confirmed_phase_prefix"] for r in sample) for k in PHASE_ORDER},
+                            phase_scope_known=len(phased), phase_reach=coverage,
+                            phase_reach_all_assigned_bounds={k: [n, n+len(seeds)-len(phased)] for k, n in coverage.items()},
                             outcomes=dict(Counter(r["outcome"] for r in sample)),
                             final_stocks=dict(Counter(str(r["end_stock"]) for r in sample)))
     for label, transform in (("ordinal", lambda r: r["ordinal_including_verified_practice_clear"]),
                              ("practice_clear", lambda r: int(r["outcome"] == "practice_stage_clear"))):
-        values = np.array([transform(rank[seed, ARMS[1]])-transform(rank[seed, ARMS[0]]) for seed in pairs])
+        eligible = [seed for seed in pairs if all(transform(rank[seed, arm]) is not None for arm in ARMS)]
+        values = np.array([transform(rank[seed, ARMS[1]])-transform(rank[seed, ARMS[0]]) for seed in eligible])
         draws = np.random.default_rng(21753100).integers(0, len(values), (20000, len(values))) if len(values) else None
-        estimates[label] = dict(deltas=values.tolist(), mean=float(values.mean()) if len(values) else None,
+        estimates[label] = dict(paired_seeds=eligible, deltas=values.tolist(), mean=float(values.mean()) if len(values) else None,
                                 paired_95=np.quantile(values[draws].mean(1), [.025, .975]).tolist() if len(values) else None)
     return dict(per_arm=per_arm, complete_pairs=pairs, candidate_minus_parent=estimates)
 

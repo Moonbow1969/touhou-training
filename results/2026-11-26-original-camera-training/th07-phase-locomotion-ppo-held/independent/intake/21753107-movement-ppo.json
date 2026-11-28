@@ -1,0 +1,172 @@
+{
+  "actor_replay": {
+    "boundary_critic_max_absolute_error": null,
+    "camera_critic_max_absolute_error": 1.0728836059570312e-06,
+    "camera_logp_max_absolute_error": 2.6226043701171875e-06,
+    "checked_camera_decisions": 272,
+    "control_history": {
+      "challenged_first_batch_movement_logp_difference": 0.10291659832000732,
+      "dtype": "int64",
+      "history_scope": "Initial neutral. Subsequent values equal the previous own sampled movement, even across stage boundaries.",
+      "initial_direction": 4,
+      "other_arm_same_camera_history": {
+        "bit_identical_heads": [
+          "Focus",
+          "Shoot",
+          "Bomb"
+        ],
+        "checked_matched_original_cameras": 64,
+        "max_critic_delta": 1.2690658569335938,
+        "max_movement_logit_delta": 4.383988380432129
+      },
+      "prior_direction_sha256": "9c6c15a308b92e4a25ed258c0672b2c3e1cab29fdc6e971957ef62d12e06c297"
+    },
+    "first_nonpure_native_window": {
+      "action_index": 28,
+      "actual_native_words": [
+        5,
+        5,
+        -1,
+        -1,
+        -1,
+        -1,
+        5,
+        5
+      ],
+      "next_tick": 124,
+      "requested_native_word": 5,
+      "start_tick": 116
+    },
+    "full_duration_pure": false,
+    "matched_camera_head_parity": {
+      "bit_identical_heads": [
+        "Focus",
+        "Shoot",
+        "Bomb"
+      ],
+      "checked_matched_original_cameras": 64,
+      "max_critic_delta": 1.2690658569335938,
+      "max_movement_logit_delta": 4.383988380432129
+    },
+    "native_input_purity": {
+      "command_mismatch": 0,
+      "matching_slots": 1087,
+      "missing_slot": 1,
+      "native_ticks": 1091,
+      "pure": 271,
+      "pure_variable_duration": 1,
+      "recorded_slots": 1087,
+      "slots_in_pure_windows": 1083,
+      "variable_duration": 2,
+      "windows": 272
+    },
+    "observed_previous_direction_field": "previous_direction",
+    "policy_trace_sha256": "ed39ec816b15c48e50c300ea446b7a989b8bd598f487333c6deaa116be14c8f5",
+    "policy_uses_own_direction": true,
+    "previous_decisions_with_known_target": 271,
+    "prior_direction_all_consumed": 270
+  },
+  "actual_deaths": 1,
+  "arm": "phase-locomotion-ppo",
+  "arm_registration_sha256": "ee5c4ff69fd0e5234080949983169f06c9324b4aed7b894853d8d06a9a84a5eb",
+  "censor_at_first_nonexact": {
+    "actual_deaths": 0,
+    "death_events": [],
+    "end_stock": [
+      0,
+      1
+    ],
+    "final_native_tick": 116,
+    "first_loss_censor_reason": "native_control_nonexact",
+    "first_loss_elapsed_ticks": null,
+    "native_bomb_spend_events": [],
+    "native_bomb_units_spent": 0,
+    "original_bomb_word_ticks": 0,
+    "outcome": "native_control_nonexact",
+    "playable_native_ticks": 112,
+    "requested_bomb_decisions": 0
+  },
+  "death_events": [
+    {
+      "amount": 1,
+      "next_bombs": 0,
+      "next_spares": 0,
+      "prior_bombs": 0,
+      "prior_sample_tick": 1078,
+      "prior_spares": 0,
+      "tick": 1079
+    }
+  ],
+  "end_stock": [
+    0,
+    0
+  ],
+  "final_native_tick": 1095,
+  "first_loss_censor_reason": null,
+  "first_loss_elapsed_ticks": 1075,
+  "first_native_tick": 4,
+  "first_nonexact_window": {
+    "actual_word_slots": [
+      5,
+      5,
+      -1,
+      -1,
+      -1,
+      -1,
+      5,
+      5
+    ],
+    "camera_native_tick": 116,
+    "command_clock_match": true,
+    "decision": 28,
+    "next_native_tick": 124,
+    "requested_echo_match": true,
+    "requested_word": 5
+  },
+  "host": "Momentum",
+  "independently_confirmed_phase_prefix": null,
+  "independently_verified_phases_reached": null,
+  "initial_stock": [
+    0,
+    1
+  ],
+  "lane": "private-practice-momentum-phase",
+  "native_bomb_spend_events": [
+    {
+      "amount": 1,
+      "next_bombs": 0,
+      "next_spares": 0,
+      "prior_bombs": 1,
+      "prior_sample_tick": 325,
+      "prior_spares": 0,
+      "tick": 326
+    }
+  ],
+  "native_bomb_units_spent": 1,
+  "native_source_sha256": "4741320d8fd545aea128e52cba42787abf2aba35525be9ecc31e60a3e1af830b",
+  "observed_key_ticks": 1087,
+  "ordinal_including_verified_practice_clear": null,
+  "original_bomb_word_ticks": 20,
+  "outcome": "game_over",
+  "phase_missing_initial_native_slots": [
+    119,
+    120
+  ],
+  "phase_scope_verified": false,
+  "physical_endpoint_verified": true,
+  "playable_native_ticks": 1091,
+  "policy_sha256": "2823307dcc3516e8d924f3dafb05eb4743efc794cc8e2146e7ae77e34bc35b3c",
+  "power_128_evidence": {
+    "kind": "native_opening_register",
+    "native_power": 128,
+    "original_sha256": "04b9c6b3fdd1f93b1fea600cc8fdb4d7d2beb007f2a26bffcab31f655d661247"
+  },
+  "qualified": false,
+  "requested_bomb_decisions": 5,
+  "role": "held",
+  "sampled_actions": 272,
+  "scenario": "letty-0-1",
+  "seed": 21753107,
+  "source_arm": "movement-ppo",
+  "source_endpoint_sha256": "f59cf30587ad7fa4ef157ea622dcb469130d1883ecd44ce0ad3d82f68fce2e09"
+}
