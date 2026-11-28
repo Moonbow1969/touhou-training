@@ -17,7 +17,7 @@ from scripts.th07_retail_fragment_intake import (
 
 
 LINGERING_COLD = "letty-lingering-cold-2-3"
-SCENARIOS = {"letty-2-3": (2, 3), "letty-0-1": (0, 1), "letty-0-0": (0, 0), LINGERING_COLD: (2, 3)}
+SCENARIOS = {"letty-2-3": (2, 3), "letty-0-1": (0, 1), "letty-0-0": (0, 0), "letty-0-2": (0, 2), LINGERING_COLD: (2, 3)}
 PHASE_ORDER = ("nonspell1_sub38", "normal_spell1_id3", "nonspell2_sub39", "normal_final_spell_id7")
 REQUIRED = (*MARKERS, "spell-monitor-closure.csv", "spell-phase.csv")
 HELD_SEEDS = set(range(21750001, 21750029))
@@ -123,7 +123,8 @@ def phase_timeline(folder, measured, scenario):
     return result
 
 
-def verify(folder, actor, planned, registration_hash, normalized_output=None, *, expected_policy=PARENT, use_rgb_hud=False):
+def verify(folder, actor, planned, registration_hash, normalized_output=None, *, expected_policy=PARENT, use_rgb_hud=False,
+           full_letty_train=False):
     path = folder / "finished-game.json"
     original = load(path)
     fields = ("seed", "role", "arm", "host", "lane", "scenario", "decision_cap", "initial_spares", "initial_bombs")
@@ -131,7 +132,7 @@ def verify(folder, actor, planned, registration_hash, normalized_output=None, *,
             and original["policy_sha256"] == original["sha256"] == expected_policy
             and original["registration_sha256"] == registration_hash
             and (original["role"] in ("held", "engineering")
-                 or (original["role"] == "train" and original["scenario"] == LINGERING_COLD)),
+                 or (original["role"] == "train" and (original["scenario"] == LINGERING_COLD or full_letty_train))),
             "The full Letty original diverged from its prospective roster")
     scenario = original["scenario"]
     horizon = 4 * original["decision_cap"]
@@ -141,6 +142,10 @@ def verify(folder, actor, planned, registration_hash, normalized_output=None, *,
     if physical["outcome"] == "native_tick_cutoff":
         playable_boundary(folder, table(folder / "native-input.csv"), original)
     timeline = phase_timeline(folder, physical, scenario)
+    if full_letty_train:
+        require(original["role"] == "train" and scenario != LINGERING_COLD
+                and timeline["independently_confirmed_phase_prefix"][:1] == [PHASE_ORDER[0]],
+                "Full-Letty TRAIN requires an independent original Nonspell 1 opening witness")
     identity = {key: planned[key] for key in fields}
     try:
         policy = intake_fragment(folder, actor, normalized_output, horizon=horizon, expected_policy_sha=expected_policy,
