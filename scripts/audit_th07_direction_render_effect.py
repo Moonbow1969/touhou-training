@@ -33,12 +33,34 @@ def inspect(study):
                 note="Camera differences are measured at the recorded native decision times. This tape does not establish collision onset or prove full internal state identity.")
 
 
+def timings(study):
+    receipt = json.loads((study / "independent-result.json").read_bytes())
+    pivot = receipt["lookback_intervention"]["tick"]
+    branches = ["source", "natural", *receipt["arms"]]
+    ticks, prefix, ns = 0, 0, 0
+    for branch in branches:
+        tape = [json.loads(line) for line in (study / branch / "decisions.ndjson").read_bytes().splitlines()]
+        start, end = tape[0], tape[-1]
+        require(start["tick"] <= pivot < end["tick"] and end["camera_ns"] > start["camera_ns"],
+                "Incomplete original timing tape")
+        ticks += end["tick"] - start["tick"]
+        prefix += pivot - start["tick"]
+        ns += end["camera_ns"] - start["camera_ns"]
+    qmp = [study / "save.jsonl", *sorted(study.glob("*-restore.jsonl"))]
+    logged = sum(json.loads(path.read_bytes().splitlines()[0])["ms"] for path in qmp) / 1000
+    seconds = ns / 1e9
+    return dict(physical_tapes=len(branches), native_ticks=ticks, shared_prefix_ticks=prefix,
+                fraction_before_intervention=prefix/ticks, capture_seconds=seconds, native_ticks_per_capture_second=ticks/seconds,
+                logged_save_restore_count=len(qmp), logged_save_restore_seconds=logged,
+                acquisition_seconds_lower_bound=seconds + logged)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
     parser.add_argument("studies", nargs="+", type=Path)
     args = parser.parse_args()
-    report = [inspect(path) for path in args.studies]
+    report = [dict(inspect(path), capture_cost=timings(path)) for path in args.studies]
     args.output.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     for row in report:
         print(json.dumps({k: row[k] for k in ("seed", "original_shared_followup_observations", "earliest_camera_difference_ticks")}))
