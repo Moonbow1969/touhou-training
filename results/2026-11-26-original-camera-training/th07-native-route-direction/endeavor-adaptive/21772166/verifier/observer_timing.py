@@ -9,7 +9,7 @@ def quant(x):
 
 def evaluate(d):
     p=d/'native-full-route.tgz';reg=json.loads((d/'registration.json').read_bytes())
-    reports={};lat=[];pause=[]
+    reports={};lat=[];pause=[];first_acks=[];subsequent_acks=[]
     with tarfile.open(p) as z:
         idx={m.name.removeprefix('./'):m for m in z.getmembers() if m.isfile()}
         for arm in reg['branch_order']:
@@ -33,13 +33,15 @@ def evaluate(d):
                 require=len(act)==len(applied) and min(pkt)>=0 and min(holds)>=0
                 assert require
                 lat.extend(pkt);pause.extend(holds)
+                assert int(applied[0]["camera_tick"])==records[0]["tick"]
+                first_acks.append(pkt[0]);subsequent_acks.extend(pkt[1:])
                 reports[arm]=dict(original_gather_full_prefix_and_this_suffix=summary, distinct_observed_live_tick_count=len(observed),
                                   largest_distinct_live_tick_stride=max(u-t for t,u,_ in transitions),
                                   suffix_packet_to_ack=quant(pkt),suffix_frozen_to_resume=quant(holds))
     timing=json.loads((d/'physical-timing.json').read_bytes());aff=json.loads((d/'thread-lifecycle.json').read_bytes());closed=json.loads((d/'closed.json').read_bytes())
     info=json.loads((d/'private-snapshot-custody.json').read_bytes())
     return dict(seed=reg['seed'],scope='Original synchronous-native-read histogram measured separately at each true end; each restored suffix includes the same replayed prefix counters. Per-action latency below counts only the 21 distinct physical suffixes.',
-                registered_archive_sha256=hashlib.sha256(p.read_bytes()).hexdigest(),original_suffix_actions=len(lat),native_packet_timestamp_to_ack=quant(lat),frozen_to_resume=quant(pause),
+                registered_archive_sha256=hashlib.sha256(p.read_bytes()).hexdigest(),original_suffix_actions=len(lat),native_packet_timestamp_to_ack=quant(lat),first_restored_camera_to_ack=quant(first_acks),all_post_anchor_camera_to_ack=quant(subsequent_acks),frozen_to_resume=quant(pause),
                 observer_p999_upper_ms_range=[min(r['original_gather_full_prefix_and_this_suffix']['p999_upper_ns'] for r in reports.values())/1e6,max(r['original_gather_full_prefix_and_this_suffix']['p999_upper_ns'] for r in reports.values())/1e6],
                 max_observed_native_read_ms=max(r['original_gather_full_prefix_and_this_suffix']['max_ns'] for r in reports.values())/1e6,
                 physical_save_ms=timing['live_save_ms'],restore_median_ms=timing['restore_median_ms'],
