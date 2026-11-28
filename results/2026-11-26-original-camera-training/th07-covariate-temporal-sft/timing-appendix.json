@@ -1,0 +1,138 @@
+{
+  "role": "post-fit descriptive separation of source clock and rendering",
+  "paired_camera_audit": {
+    "file": "th07-live-replay-camera-alignment.json",
+    "sha256": "f942bcf825716b8a6f6ba7166bb2c292c7ed11e6032c4c2d2174456cea209099",
+    "source_count": 3,
+    "pairs": 208,
+    "offsets": [
+      -4,
+      -3,
+      -2,
+      -1,
+      0,
+      1,
+      2
+    ],
+    "average_mae": [
+      9.002644409626834,
+      8.055517399267396,
+      6.661988646119501,
+      4.286518697773581,
+      0.6337743067479392,
+      4.433571392799909,
+      6.775424607944142
+    ],
+    "unique_best": {
+      "-4": 0,
+      "-3": 0,
+      "-2": 0,
+      "-1": 12,
+      "0": 167,
+      "1": 12,
+      "2": 0
+    },
+    "any_exact": 0
+  },
+  "per_author": [
+    {
+      "author": "Green Spell",
+      "held_live": "21771251",
+      "clock_only": {
+        "human_n": 2042,
+        "live_n": 1761,
+        "auc": 0.706838253574426,
+        "balanced_nll": 0.5426131702476626
+      },
+      "full_gray_auc": 0.9238643233716041,
+      "clock_matched_gray_auc": 0.9655094053058371
+    },
+    {
+      "author": "lipers",
+      "held_live": "21771252",
+      "clock_only": {
+        "human_n": 2355,
+        "live_n": 1769,
+        "auc": 0.6925879651799871,
+        "balanced_nll": 0.5741058962823371
+      },
+      "full_gray_auc": 0.901533127140095,
+      "clock_matched_gray_auc": 0.8924454614260292
+    },
+    {
+      "author": "STL",
+      "held_live": "21771253",
+      "clock_only": {
+        "human_n": 2174,
+        "live_n": 1182,
+        "auc": 0.7574931858901617,
+        "balanced_nll": 0.5624425702887139
+      },
+      "full_gray_auc": 0.9377156893419695,
+      "clock_matched_gray_auc": 0.9514483908073297
+    },
+    {
+      "author": "SEO",
+      "held_live": "21771351",
+      "clock_only": {
+        "human_n": 2180,
+        "live_n": 1250,
+        "auc": 0.7504906422018349,
+        "balanced_nll": 0.5624644894535736
+      },
+      "full_gray_auc": 0.9288194495412844,
+      "clock_matched_gray_auc": 0.9123743910587625
+    },
+    {
+      "author": "Talaysen",
+      "held_live": "21771352",
+      "clock_only": {
+        "human_n": 2410,
+        "live_n": 1582,
+        "auc": 0.7084312100340447,
+        "balanced_nll": 0.5572010330792734
+      },
+      "full_gray_auc": 0.9151620145726561,
+      "clock_matched_gray_auc": 0.8959447410962358
+    },
+    {
+      "author": "SpanishInquiry",
+      "held_live": "21771353",
+      "clock_only": {
+        "human_n": 2173,
+        "live_n": 2159,
+        "auc": 0.6063132805727456,
+        "balanced_nll": 0.9612297776315153
+      },
+      "full_gray_auc": 0.8015313629501138,
+      "clock_matched_gray_auc": 0.9365742478885577
+    },
+    {
+      "author": "Sitha",
+      "held_live": "21771354",
+      "clock_only": {
+        "human_n": 2190,
+        "live_n": 1038,
+        "auc": 0.7124620582257767,
+        "balanced_nll": 0.5924962217164083
+      },
+      "full_gray_auc": 0.8871283905649254,
+      "clock_matched_gray_auc": 0.8671877093713032
+    },
+    {
+      "author": "GuppyForce",
+      "held_live": "21771251",
+      "clock_only": {
+        "human_n": 2490,
+        "live_n": 1761,
+        "auc": 0.6710361035282527,
+        "balanced_nll": 0.5880555988841323
+      },
+      "full_gray_auc": 0.9127353251734934,
+      "clock_matched_gray_auc": 0.942163439298931
+    }
+  ],
+  "method": "Equal prior, scalar native-time baseline only. 64 fixed 256-tick bins capped after t16128, +1 Laplace count per bin/domain. Both distinct source IDs excluded. Matching within shared clock bins was preregistered.",
+  "clock_only_macro_auc": 0.7007065874009037,
+  "conclusion": "Same-tick alignment usually matches native replay reproduction best; some sub-frame source rendering signal can persist. Clock matching removes coarse phase progression but cannot prove a causal occupancy ratio."
+}

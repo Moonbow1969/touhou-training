@@ -1,0 +1,45 @@
+{
+  "study": "TH07 retail 1.00b Normal Stage 1, source-held gray-only density ratios for imitation",
+  "domain_prior": [
+    0.5,
+    0.5
+  ],
+  "human_registry": "6f18a58d63b4943ea08653c2fabe9e0c3cce90c02c67e6da56f632a6a9679454",
+  "live_registry": "fb6691ecb2e6619a3661df8ac04d5131836c722a8c9aeac5ad37dd0e13972c25",
+  "human_list_sha256": "35a86e16d8ba23f2f7b58ee8aae255874450a60d186d20485ea713a4792cfb7d",
+  "parent_sha256": "a6e1dec1625af50e214f141a4e405795fbdae905d78c4b887e423de0bca6a77e",
+  "source_code_sha256": "be848e2c619762d5beed7e48f8e0718c91f3ef3b5e364e67a8b40899c3ab249e",
+  "legacy_sha256": "a51027560ffa65a6aa4f98af809e243c2fe160b472d2d016e64cdaed43818e2a",
+  "human_order": [
+    "Green Spell",
+    "lipers",
+    "STL",
+    "SEO",
+    "Talaysen",
+    "SpanishInquiry",
+    "Sitha",
+    "GuppyForce"
+  ],
+  "live_all": [
+    21771251,
+    21771252,
+    21771253,
+    21771254,
+    21771351,
+    21771352,
+    21771353,
+    21771354
+  ],
+  "native_excluded": 21771254,
+  "domain": "512 frozen gray coordinates: u0, u0-u4, u0-u12, u0-u24; RGB, tick, host, actions, stocks excluded",
+  "domain_fit": "equal row-weighted domain priors; train-only standardization floor .03; logistic .025*sum(w^2), LBFGS32",
+  "crossfit": "8 outer folds hold human i and sorted eligible live i%7; each training human's weights separately omit that author AND outer held human and held live; all classifier training exclusively uses other sources",
+  "weight": "clip exp(agent logit) [.1,10] then normalize by outer training mean",
+  "criterion": "primary wide, held-author highest unrounded-logit quartile, ceil(n/4), stable tie within source. Require >=3% reduction in joint movement+focus NLL on >=6/8 authors and minimum outer-training ESS/N>=.20.",
+  "controls": "current and wide; uniform and weighted identical RNG, init, optimizer. Report all, late native tick >=4000, shared early32..3999 and quartile intersections. Clock conditional domains equally weighted 256-tick bins in shared early interval.",
+  "updates": 350,
+  "batch": 192,
+  "seed": 21772020,
+  "learning_rate": 0.0007,
+  "timing": "Each raw current and each explicit lag uses exact camera at t and t-4. Human replay blocking vs policy original freeze may differ in presented render age. Native t is measurable; no shared identified presentation ordinal."
+}
