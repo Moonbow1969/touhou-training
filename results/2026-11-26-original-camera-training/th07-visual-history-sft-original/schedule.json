@@ -1,0 +1,47 @@
+{
+  "role": "train",
+  "purpose": "Two independently prospectively enrolled visual-only runtime and original-outcome witness pairs. No HELD or optimizer contribution.",
+  "native_rank": 1,
+  "shot": "Reimu A",
+  "spares": 2,
+  "bombs": 3,
+  "continues": 0,
+  "lanes": [
+    {
+      "seed": 21770911,
+      "host": "accelerator",
+      "physical_cpu_ids": [
+        2,
+        4,
+        6
+      ],
+      "role": "train",
+      "order": [
+        "current",
+        "wide"
+      ]
+    },
+    {
+      "seed": 21770912,
+      "host": "endeavor",
+      "physical_cpu_ids": [
+        4,
+        6,
+        8
+      ],
+      "role": "train",
+      "order": [
+        "wide",
+        "current"
+      ]
+    }
+  ],
+  "cached_token_lags": [
+    4,
+    12,
+    24
+  ],
+  "warmup": "Zero camera, excluded from actual token cache and RNG.",
+  "control": "Same original four stochastic heads; grayscale normalized; exact-age cached visual embeddings; missing token filled by actor with its current embedding. Original RNG uncontrolled.",
+  "admission": "Source-hashed native record, stock, original scorecard, full single-stage exposure or reached next stage, independent per-action log-prob, value and history proof. All physical disposals retained; no replacement or extra starts."
+}
