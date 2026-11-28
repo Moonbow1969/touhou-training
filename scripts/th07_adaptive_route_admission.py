@@ -1,0 +1,164 @@
+"""Admit only literal first-stable clocks from the keyed TH07 adaptive roster."""
+
+import hashlib
+import json
+import struct
+import tarfile
+from io import BytesIO
+
+import numpy as np
+
+from scripts.th07_retail_fragment_intake import PARENT, require, sha
+
+
+ADAPTIVE_PLAN_SHA = "d3c6b363182c798d21804d5f40582795f1c34e84f354784276cafae8757fc6a2"
+SELECTOR_SHA = "4762c72e276de9d0f9971097eb254d5b4746c885f2c68a0ee99b9900845099c6"
+POLICY_SHA = "f4b7268495980b1733614f201068658dbe9e0cab9fcdd9463e71da2177c4dcd6"
+VERIFIER_SHA = "5cfeaec275440fcf7b24aeb2c0481dc789daedbcb80c1f623ef7a891ecf73a98"
+REGISTRATIONS = {
+    21772161: "e87a239e67504ea48b7b50c7f3330ea4fd11a10ad4739f153ab9d244b8f46e43",
+    21772163: "f1803e9ce0ef97d82c2ee25f7ae1441a88d2b7da30054939e4074e8b29ab2cd4",
+    21772165: "04487a2b46451ad053ffc2cc3571c17b8f9c9304e8ede3a30509959870aeb66e",
+    21772167: "8ab7f561d52979eaec4e5b5484bb407848f39576f27b248b01c06497776b1cfb",
+}
+FIELDS = ("tick", "stageclock", "word", "previous", "slot_event", "lives", "bombs", "misses",
+          "power", "state", "respawn_countdown", "border", "bomb_active", "supervisor",
+          "boss_present", "active", "spell_index", "boss_sub", "lifetime_callback",
+          "timer_callback_tick", "timer_callback_sub", "x_bits", "y_bits")
+PHASE_WIRE = struct.Struct("<" + "i" * len(FIELDS))
+WIRE_BYTES = 46272
+COLOR_START = 13824
+COLOR_END = 46080
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def read_member(archive, name):
+    candidates = [item for item in archive.getmembers() if item.name.removeprefix("./") == name]
+    require(len(candidates) == 1 and candidates[0].isfile(), f"Missing or ambiguous physical member {name}")
+    with archive.extractfile(candidates[0]) as stream:
+        return stream.read()
+
+
+def add_adaptive_roster(roster, path, initial_sha):
+    require(sha(path) == ADAPTIVE_PLAN_SHA, "Adaptive source roster is not the prospectively keyed document")
+    document = json.loads(path.read_bytes())
+    require(document["initial_cohort_plan_sha256"] == initial_sha and document["parent_sha256"] == PARENT,
+            "Adaptive plan fact does not bind the initial cohort and parent")
+    ids = [row["credit_id"] for row in document["sources"]]
+    prior = {row["credit_id"] for row in roster["anchors"]}
+    require(len(ids) == len(set(ids)) and not prior.intersection(ids), "Adaptive credit overlaps another source")
+    registered = [dict(row, adaptive_scientific_plan_sha256=ADAPTIVE_PLAN_SHA)
+                  for row in document["sources"] if row["credit_id"] in REGISTRATIONS]
+    require(len(registered) == len(REGISTRATIONS), "Keyed adaptive row missing from the prospective roster")
+    roster["anchors"].extend(registered)
+
+
+def window_binding(registration, enrolled, registration_sha):
+    """Validate the nominal source nomination before reading treatment results."""
+    low, high = enrolled["anchor_window"]
+    code = registration["policy_code_sha256"]
+    require(registration_sha == REGISTRATIONS.get(registration["seed"])
+            and registration["adaptive_scientific_plan_sha256"] == ADAPTIVE_PLAN_SHA
+            and registration["credit_id"] == registration["seed"] == registration["controller_seed"]
+            and registration["host"].lower() == enrolled["host"]
+            and registration["selection_method"] == "first-known-native-stable-in-predeclared-band"
+            and registration["tick"] == low == registration["nominal_band_lower"]
+            and registration["nominal_band_upper"] == high
+            and registration["anchor_ticks"] == registration["prospective_band"] == [low, high]
+            and code["policy.py"] == POLICY_SHA and code["phase_clock.py"] == registration["selector_sha256"] == SELECTOR_SHA
+            and registration["portable_verifier_sha256"] == VERIFIER_SHA
+            and 4 <= low <= high and low % 4 == high % 4 == 0,
+            "Adaptive original registration, host, selector or nominal band differs")
+    return low, high
+
+
+def rejected(row):
+    """Independently mirror the registered selector's fixed native predicate."""
+    pair = row["phase_pair"]
+    require(len(pair) == 2, "Malformed original state pair")
+    before, current = pair
+    for expected, item in zip((row["tick"] - 1, row["tick"]), pair, strict=True):
+        if (item["tick"], item["stageclock"]) != (expected, expected) or expected <= 0:
+            return "native tick gap"
+        if any(item[k] for k in ("state", "border", "bomb_active")):
+            return "pivot has an active player state, border, bomb or prior miss"
+    if current["previous"] != before["word"] or current["word"] != row["word"]:
+        return "source/restore action slot seam"
+    stock = ("lives", "bombs", "power", "misses", "respawn_countdown")
+    if any(current[key] != before[key] for key in stock) or (current["lives"], current["bombs"]) != (row["spares"], row["bombs"]):
+        return "unverified current/previous stock or original HUD"
+    if not 0 <= current["power"] <= 128 or min(current["lives"], current["bombs"]) < 0:
+        return "out-of-range original inventory"
+    if row["gui_pointer"] <= 0 or row["message"] >= 0 or row["message"] == -2 or any(item["slot_event"] & 6 for item in pair):
+        return "dialogue or contact seam"
+    return None
+
+
+def camera_witness(row, packet):
+    pair = list(dict(zip(FIELDS, values, strict=True)) for values in PHASE_WIRE.iter_unpack(packet[COLOR_END + 8:]))
+    require(digest(packet[:COLOR_START]) == row["camera_sha256"]
+            and digest(packet[COLOR_START:COLOR_END]) == row["rgb_sha256"]
+            and struct.unpack_from("<Ii", packet, COLOR_END) == (row["gui_pointer"], row["message"])
+            and pair == row["phase_pair"], f"Camera and two original-state cells differ at tick {row['tick']}")
+
+
+def candidate_receipt(row):
+    reason = rejected(row)
+    return dict(tick=row["tick"], gray_hud_sha256=row["camera_sha256"], rgb_sha256=row["rgb_sha256"],
+                gui_pointer=row["gui_pointer"], message=row["message"], spares=row["spares"], bombs=row["bombs"],
+                native_pair=row["phase_pair"], disposition="ineligible" if reason else "selected",
+                reason=reason or "first verified predicate success inside prospective band")
+
+
+def verify_candidate_prefix(archive, band, pivot):
+    source = read_member(archive, "prefix/decisions.ndjson")
+    history = read_member(archive, "prefix/cameras.bin")
+    pre = [json.loads(line) for line in source.splitlines()]
+    cameras = [row for row in pre if "camera_sha256" in row]
+    require(bool(pre) and len(history) == len(cameras) * WIRE_BYTES, "Original camera journal is incomplete")
+    expected, actual_tick = [], None
+    for index, row in enumerate(cameras):
+        camera_witness(row, history[index * WIRE_BYTES:(index + 1) * WIRE_BYTES])
+        if row["kind"] == 1 and band[0] <= row["tick"] <= band[1]:
+            decision = candidate_receipt(row)
+            expected.append(decision)
+            if decision["disposition"] == "selected":
+                actual_tick = row["tick"]
+                break
+    names = {m.name.removeprefix("./") for m in archive.getmembers()}
+    log_raw = (read_member(archive, "prefix/candidate-eligibility.ndjson")
+               if "prefix/candidate-eligibility.ndjson" in names else b"")
+    require([json.loads(line) for line in log_raw.splitlines()] == expected, "Adaptive candidate order or evidence was rewritten")
+    if pivot is not None:
+        require(pre[-1] == pivot and actual_tick == pivot["tick"] and len(cameras) == len(pre)
+                and [row["tick"] for row in pre] == list(range(4, actual_tick + 1, 4))
+                and all(row["kind"] == 1 for row in pre)
+                and [item["tick"] for item in expected] == list(range(band[0], actual_tick + 1, 4)),
+                "Literal pivot is not the first fully witnessed native boundary")
+    else:
+        require(actual_tick is None and "pivot.json" not in names, "A signed no-anchor result concealed an eligible pivot")
+    return pre, dict(anchor_selection="first-stable-in-window", anchor_window=list(band),
+                     candidate_count=len(expected), candidate_log_sha256=digest(log_raw),
+                     original_prefix_sha256=digest(source), original_prefix_camera_sha256=digest(history))
+
+
+def proved_inherited_words(archive, prefix, pivot, arm):
+    """Read all prior original consumed words from each physical continuation's inherited journal."""
+    with tarfile.open(fileobj=BytesIO(read_member(archive, f"{arm}/raw.tgz"))) as native:
+        buffer = read_member(native, "practice-record-prefix.bin")
+    require(len(buffer) >= 44 and (len(buffer) - 44) % 4 == 0, "Malformed retail recording prefix")
+    records = np.frombuffer(buffer[44:], dtype="<u2").reshape(-1, 2)
+    tick = pivot["tick"]
+    require(len(records) > tick, "Retail recording does not reach its claimed anchor")
+    for row in prefix[:-1]:
+        at = row["tick"]
+        require("applied_mask" in row and np.all(records[at + 1:at + 5, 0] == row["applied_mask"]),
+                f"Verified original prefix word mismatch at tick {at}")
+    slots = records[tick-3:tick+1]
+    require([tuple(map(int, column)) for column in slots[-2:]] ==
+            [(v["word"], v["slot_event"]) for v in pivot["phase_pair"]],
+            "Original recorded key/event pairs differ from the selected control interval")
+    return digest(records[:tick+1].tobytes())

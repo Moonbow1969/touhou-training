@@ -12,6 +12,10 @@ import torch
 
 from scripts.fit_th07_focus_only import write
 from scripts.fit_th07_relative_move_advantage import SCHEMA
+from scripts.th07_adaptive_route_admission import (
+    ADAPTIVE_PLAN_SHA, add_adaptive_roster, proved_inherited_words, verify_candidate_prefix,
+    window_binding,
+)
 from scripts.th07_relative_move_advantage import DIRECTIONS, FORCED_TICKS, SURVIVAL_HORIZON
 from scripts.th07_retail_fragment_intake import FRAME, PARENT, require, sha
 
@@ -127,8 +131,7 @@ def anchor(archive,registration,central,witness,rgb,actor,host_forward):
                 largest_local_logit_residual=float(np.max(np.abs(claimed-local))),rng_replay_checks=sampler_checks)
 
 
-def endpoints(registration,central,witness):
-    t=registration["tick"]
+def endpoints(registration,central,witness,t):
     s=registration["streams"]
     life=np.full((DIRECTIONS+1,2),MISSING,np.int16)
     contact=np.full_like(life,MISSING)
@@ -164,8 +167,8 @@ def endpoints(registration,central,witness):
 def enrolled_match(plan, registration):
     enrolled = next((row for row in plan["anchors"] if row["credit_id"] == registration["seed"]), None)
     require(enrolled is not None, "Original credit outside the frozen roster")
-    require(registration.get("supplemental_plan_sha256") == enrolled.get("supplemental_plan_sha256")
-            and registration.get("clock_amendment_sha256") == enrolled.get("clock_amendment_sha256"),
+    require(all(registration.get(key) == enrolled.get(key) for key in ("supplemental_plan_sha256",
+                "clock_amendment_sha256", "adaptive_scientific_plan_sha256")),
             "Original replenishment or clock amendment is not bound to this source")
     return enrolled
 
@@ -185,8 +188,17 @@ def intake(path,plan,actor):
             and reg["parent_plan_sha256"]==closure["central_sha256"]==PLAN_SHA and reg["pure_visual_parent_sha256"]==PARENT,
             "Independent source registration, branch authority or original archive differs")
     match=enrolled_match(plan,reg)
-    require(match is not None and reg["host"].lower()==central["host"].lower()==match["host"].lower()
-            and reg["tick"]==central["registered_anchor_tick"]==independent["anchor_tick"]==match["tick"]
+    adaptive="anchor_window" in match
+    t=independent["anchor_tick"]
+    if adaptive:
+        band=window_binding(reg,match,reg_digest)
+        require(independent["prospective_band"]==list(band) and band[0]<=t<=band[1],
+                "Selected literal anchor does not match the independent adaptive window")
+    else:
+        require(t==reg["tick"]==match["tick"],"Fixed enrollment clock changed")
+    require(reg["host"].lower()==central["host"].lower()==match["host"].lower()
+            and t==central["registered_anchor_tick"]
+            and central.get("anchor_tick",t)==t
             and reg["streams"]==[2*n,2*n+1] and reg["intervention_ticks"]==FORCED_TICKS
             and reg["horizon_ticks"]==SURVIVAL_HORIZON and independent["complete_anchor"],"Original did not reach a registered exact anchor")
     rgb=(path/"anchor-rgb96.bin").read_bytes()
@@ -197,11 +209,20 @@ def intake(path,plan,actor):
     require(logit_path.is_file(),"Original runtime movement-logit proof has not sealed")
     with tarfile.open(arch) as raw:
         xy,logits,phase,proof=anchor(raw,reg,central,independent,rgb,actor,load(logit_path))
-    life,contact,valid=endpoints(reg,central,independent)
+        if adaptive:
+            pivot=json.loads(member(raw,"pivot.json"))
+            prefix,selector=verify_candidate_prefix(raw,band,pivot)
+            require(pivot["tick"]==t and selector["candidate_count"]==independent["checked_candidate_count"]
+                    and independent["exact_native_gate"],"Physical adaptive verifier and signed selector replay disagree")
+            inherited={arm:proved_inherited_words(raw,prefix,pivot,arm) for arm in ("s0-free","s0-fixed-tape")}
+            require(len(set(inherited.values()))==1,"Retained physical prefix differs between root and fixed duplicate")
+            proof.update(**selector,inherited_native_input_prefix_sha256=inherited,
+                         adaptive_scientific_plan_sha256=ADAPTIVE_PLAN_SHA)
+    life,contact,valid=endpoints(reg,central,independent,t)
     qualified=bool(central["all_physical_controls_qualified"] and independent["qualified"] and central["duplicate"]["physical_duplicate_admitted"])
-    arr=dict(rgb=np.frombuffer(rgb,np.uint8).reshape(3,*FRAME),root_move_logits=logits,credit_id=np.int64(n),anchor_tick=np.int64(reg["tick"]),
+    arr=dict(rgb=np.frombuffer(rgb,np.uint8).reshape(3,*FRAME),root_move_logits=logits,credit_id=np.int64(n),anchor_tick=np.int64(t),
              native_arrival_xy=xy,survival_ticks=life,first_contact_lead=contact,valid=valid)
-    row=dict(credit_id=n,anchor_tick=reg["tick"],phase=phase,original_receipt_sha256=sha(files["physical-native-check.json"]),qualified=qualified,
+    row=dict(credit_id=n,anchor_tick=t,phase=phase,original_receipt_sha256=sha(files["physical-native-check.json"]),qualified=qualified,
              case_receipt_sha256=sha(files["case-directions.json"]),native_archive_sha256=archival_digest,registration_sha256=reg_digest,
              root_runtime_forward_sha256=sha(logit_path),streams=reg["streams"],**proof)
     return arr,row
@@ -211,39 +232,79 @@ def skipped_source(path,plan):
     reg,disposition=[load(path/name) for name in ("registration.json","disposition.json")]
     n=reg["seed"]
     match=enrolled_match(plan,reg)
-    require(match is not None and reg["parent_plan_sha256"]==PLAN_SHA and reg["pure_visual_parent_sha256"]==PARENT
+    adaptive="anchor_window" in match
+    require(reg["parent_plan_sha256"]==PLAN_SHA and reg["pure_visual_parent_sha256"]==PARENT
             and reg["role"]=="train" and disposition["role"]=="TRAIN" and disposition["credit_id"]==n
-            and reg["tick"]==match["tick"] and reg["host"].lower()==match["host"].lower()
+            and (adaptive or reg["tick"]==match["tick"]) and reg["host"].lower()==match["host"].lower()
             and disposition["anchored"] is False and disposition["eligible"] is False and disposition["no_replacement"] is True,
             "Unanchored original not bound to the unchanged recorded prospective slot")
     evidence=path/"no-anchor-source.tgz"
     require(sha(evidence)==disposition["archive_sha256"],"Physical no-anchor archive changed")
-    return dict(credit_id=n,anchor_tick=reg["tick"],host=reg["host"],original_disposition=disposition["source_disposition"],
+    timing={}
+    if adaptive:
+        band=window_binding(reg,match,sha(path/"registration.json"))
+        with tarfile.open(evidence) as raw:
+            prefix,timing=verify_candidate_prefix(raw,band,None)
+        require(prefix[-1]==disposition["last_observation"],"Adaptive no-anchor endpoint disagrees with the original prefix")
+    return dict(credit_id=n,anchor_tick=None if adaptive else reg["tick"],host=reg["host"],original_disposition=disposition["source_disposition"],
                 gameover=disposition["gameover"],last_observation=disposition["last_observation"],
                 registration_sha256=sha(path/"registration.json"),physical_source_sha256=disposition["archive_sha256"],
-                disposition_sha256=sha(path/"disposition.json"),policy_label_rows=0)
+                disposition_sha256=sha(path/"disposition.json"),policy_label_rows=0,**timing)
 
 
 def excluded_source(path,plan):
-    names=("registration.json","physical-source.json","case-directions.json","independent-native-check.json")
+    registration_path=path/"registration.json"
+    reg=load(registration_path)
+    if reg.get("adaptive_scientific_plan_sha256"):
+        return excluded_adaptive(path,plan,reg)
+    names=("physical-source.json","case-directions.json","independent-native-check.json")
     files=[path/name for name in names]
-    reg,transfer,central,checked=[load(p) for p in files]
+    transfer,central,checked=[load(p) for p in files]
     arch=path/"native-full-route.tgz"
     n=reg["seed"]
     match=enrolled_match(plan,reg)
     require(match is not None and reg["parent_plan_sha256"]==PLAN_SHA and reg["pure_visual_parent_sha256"]==PARENT
             and reg["role"]==checked["role"]=="train" and central["role"]=="TRAIN"
             and reg["tick"]==match["tick"]==central["registered_anchor_tick"] and reg["host"].lower()==match["host"].lower()
-            and sha(files[0])==central["registration_sha256"]==checked["registration_sha256"]
+            and sha(registration_path)==central["registration_sha256"]==checked["registration_sha256"]
             and n==transfer["seed"]==central["credit_id"]==checked["seed"] and not checked["qualified"]
             and not central["all_physical_controls_qualified"] and sha(arch)==transfer["archive_sha256"]==central["case_sha256"]
-            and arch.stat().st_size==transfer["size"] and sha(files[3])==central["independent_native_sha256"],
+            and arch.stat().st_size==transfer["size"] and sha(files[2])==central["independent_native_sha256"],
             "Host-specific technical exclusion is not backed by original and independent custody")
     return dict(credit_id=n,anchor_tick=reg["tick"],host=reg["host"],original_disposition=central["source_physical_disposition"],
                 registered_anchor_observed=central["registered_anchor_observed"],physical_source_sha256=transfer["archive_sha256"],
-                central_receipt_sha256=sha(files[2]),independent_receipt_sha256=sha(files[3]),
+                central_receipt_sha256=sha(files[1]),independent_receipt_sha256=sha(files[2]),
                 physical_prefix_observed=checked["physical_prefix_observed"],branch_receipts=central["branch_receipts"],
                 independent_branches=checked["branches"],technical_issues=central["technical_issues"],policy_label_rows=0)
+
+
+def excluded_adaptive(path,plan,reg):
+    n=reg["seed"]
+    match=enrolled_match(plan,reg)
+    reg_sha=sha(path/"registration.json")
+    band=window_binding(reg,match,reg_sha)
+    receipt=path/"physical-native-check.json"
+    checked=load(receipt)
+    closure=load(path/"raw-closure.json")
+    archive=path/"native-full-route.tgz"
+    archive_sha=sha(archive)
+    require(path.name==str(n) and reg["role"]==checked["role"]=="train" and closure["role"]=="TRAIN"
+            and reg["parent_plan_sha256"]==closure["central_sha256"]==PLAN_SHA and reg["pure_visual_parent_sha256"]==PARENT
+            and n==checked["seed"]==closure["credit_id"] and reg_sha==closure["registration_sha256"]==checked["registration_sha256"]
+            and archive_sha==closure["archive_sha256"] and archive.stat().st_size==closure["archive_bytes"]
+            and checked["prospective_band"]==list(band) and not checked["qualified"],
+            "Unqualified adaptive source does not bind original or independent evidence")
+    with tarfile.open(archive) as raw:
+        require(digest(member(raw,"registration.json"))==reg_sha,"Adaptive native archive enrollment differs")
+        pivot=json.loads(member(raw,"pivot.json")) if checked["complete_anchor"] else None
+        prefix,timing=verify_candidate_prefix(raw,band,pivot)
+    t=checked.get("anchor_tick")
+    require(t==(pivot["tick"] if pivot is not None else None) and len(prefix)==checked["physical_prefix_observed"]
+            and timing["candidate_count"]==checked["checked_candidate_count"],"Adaptive exclusion timing/receipt disagrees")
+    return dict(credit_id=n,anchor_tick=t,host=reg["host"],original_disposition="incomplete native adaptive branches",
+                registered_anchor_observed=checked["complete_anchor"],physical_source_sha256=archive_sha,
+                independent_receipt_sha256=sha(receipt),physical_prefix_observed=len(prefix),
+                independent_branches=checked["branches"],technical_issues=checked["issues"],policy_label_rows=0,**timing)
 
 
 def run(args):
@@ -263,6 +324,9 @@ def run(args):
                 require(prior["tick"]==amend["old_clock"], "Prospective amended clock differs")
                 new.update(tick=amend["new_clock"], clock_amendment_sha256=CLOCK_AMENDMENT_SHA)
             roster["anchors"].append(new)
+    adaptive_path=getattr(args,"adaptive_plan",None)
+    if adaptive_path:
+        add_adaptive_roster(roster,adaptive_path,PLAN_SHA)
     torch.set_num_threads(1)
     actor=torch.jit.load(str(args.parent),map_location="cpu").eval()
     paths=sorted(args.case,key=lambda p:int(p.name))
@@ -280,6 +344,10 @@ def run(args):
                  excluded_physical_sources=excluded,packer_sha256=sha(Path(__file__)))
     if args.replenishment_plan:
         binding.update(supplemental_plan_sha256=REPLENISHMENT_SHA, clock_amendment_sha256=CLOCK_AMENDMENT_SHA)
+    if adaptive_path:
+        adaptive_count=sum("anchor_window" in item for item in receipts)
+        binding.update(adaptive_scientific_plan_sha256=ADAPTIVE_PLAN_SHA,
+                       source_timing_counts={"fixed":len(receipts)-adaptive_count,"adaptive":adaptive_count})
     write(args.output/"admission.json",binding)
     print(json.dumps(dict(npz_sha256=binding["npz_sha256"],admission_sha256=sha(args.output/"admission.json"),anchors=list(receipts))),flush=True)
 
@@ -293,4 +361,5 @@ if __name__=="__main__":
     cli.add_argument("--excluded-case",type=Path,action="append",default=[])
     cli.add_argument("--replenishment-plan",type=Path)
     cli.add_argument("--clock-amendment",type=Path)
+    cli.add_argument("--adaptive-plan",type=Path)
     run(cli.parse_args())

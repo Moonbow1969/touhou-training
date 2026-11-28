@@ -18,6 +18,7 @@ import numpy as np
 import torch
 
 from scripts.fit_th07_focus_only import write
+from scripts.th07_adaptive_route_admission import ADAPTIVE_PLAN_SHA
 from scripts.th07_relative_move_advantage import (
     ADVANTAGE_SCALE_FLOOR, DIRECTIONS, FORCED_TICKS, MIXTURE_SCALE, POSE_PIXELS, SURVIVAL_HORIZON,
     RelativeMoveAdvantage, movement_logits, supervised_loss,
@@ -57,6 +58,25 @@ def read_admission(npz_path,admission_path,expected_sha256):
     admitted["unanchored_physical_sources"]=void
     admitted["excluded_physical_sources"]=excluded
     admitted["all_credit_ids"].update(void_credits)
+    if "adaptive_scientific_plan_sha256" in verified:
+        require(verified["adaptive_scientific_plan_sha256"]==ADAPTIVE_PLAN_SHA,"Unknown adaptive acquisition")
+        selected=0
+        for row,entry in zip(admitted["quality_rows"],verified["anchors"],strict=True):
+            if "anchor_window" not in entry:
+                row["anchor_selection"]="fixed-clock"
+                continue
+            low,high=entry["anchor_window"]
+            tick=entry["anchor_tick"]
+            require(entry["anchor_selection"]=="first-stable-in-window"
+                    and entry["adaptive_scientific_plan_sha256"]==ADAPTIVE_PLAN_SHA
+                    and low<=tick<=high and (tick-low)%4==0
+                    and entry["candidate_count"]==1+(tick-low)//4 and HEX.fullmatch(entry["candidate_log_sha256"]),
+                    "Adaptive timing proof is inconsistent with the literal fitted clock")
+            row.update({key:entry[key] for key in ("anchor_selection","anchor_window","candidate_count","candidate_log_sha256")})
+            selected+=1
+        counts={"fixed":len(verified["anchors"])-selected,"adaptive":selected}
+        require(counts==verified["source_timing_counts"],"Fitted timing metadata does not match the admitted rows")
+        admitted["admission"]["source_timing_counts"]=counts
     return admitted
 
 
@@ -320,6 +340,43 @@ def cross_clock(config,device,initial_pose,pose_x,clocks=NATIVE_CLOCKS):
     return outputs
 
 
+def acquisition_strata(config,estimates):
+    """Describe existing whole-credit held predictions by acquisition regime and clock."""
+    groups={}
+    for i,source_row in enumerate(config["row"]):
+        row=config["quality_rows"][source_row]
+        if "anchor_window" in row:
+            low,high=row["anchor_window"]
+            labels=("adaptive",f"adaptive_{low}_{high}",f"adaptive_literal_{row['anchor_tick']}")
+        else:
+            labels=("fixed",f"fixed_literal_{row['anchor_tick']}")
+        for label in labels:
+            groups.setdefault(label,[]).append(i)
+    root=config["parent"].numpy()
+    report={}
+    for label,positions in sorted(groups.items()):
+        idx=np.asarray(positions)
+        credits=np.unique(config["credit"][idx])
+        metrics={}
+        for name,values in estimates.items():
+            held=[]
+            for credit in credits:
+                scoped=idx[config["credit"][idx]==credit]
+                held.append(describe(values[scoped],root[scoped],config["outcomes"][scoped],config["strong"][scoped],
+                                     config["baseline_ticks"][scoped],config["baseline_valid"][scoped]))
+            metrics[name]={}
+            for horizon in ("64",str(SURVIVAL_HORIZON)):
+                horizon_rows=[item["supported_by_horizon"][horizon] for item in held]
+                vs_free=[item["learned_minus_measured_free_ticks"] for item in horizon_rows
+                         if item["learned_minus_measured_free_ticks"] is not None]
+                metrics[name][horizon]=dict(credit_macro_gain_ticks=float(np.mean([item["gain_ticks"] for item in horizon_rows])),
+                                             credit_macro_minus_measured_free_ticks=float(np.mean(vs_free)) if vs_free else None,
+                                             credits_with_free_measurement=len(vs_free))
+        report[label]=dict(credits=credits.tolist(),anchors=len(idx),
+                           literal_tick_counts=dict(sorted(Counter(config["tick"][idx].tolist()).items())),metrics=metrics)
+    return report
+
+
 def run(args):
     start=time.monotonic()
     config=read_admission(args.npz,args.admission,args.admission_sha256)
@@ -396,6 +453,8 @@ def run(args):
                  clock_pose_prior_available=initial_pose is not None,
                  folds_archive_sha256=sha(storage),out_of_credit_checkpoints_sha256=sha(fold_weights),
                  runtime_seconds=time.monotonic()-start,policy_deployments=0)
+    if "source_timing_counts" in config["admission"]:
+        report["held_acquisition_strata"]=acquisition_strata(config,held_estimates)
     write(args.output/"report.json",report)
 
 
