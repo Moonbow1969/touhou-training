@@ -7,6 +7,7 @@ from pathlib import Path
 import numpy as np
 
 from scripts.audit_th07_normal_letty_reach import features, load, match, related
+from scripts.score_th07_held_practice import event_rows
 from scripts.score_th07_letty_full_horizon import phase_signatures
 from scripts.th07_native_duration import actor_eligible
 from scripts.th07_retail_fragment_intake import (
@@ -64,7 +65,7 @@ def seal(folder, row, original_registration_sha, actor, glyphs, output):
     with np.load(path, allow_pickle=False) as source:
         arrays = {key: source[key] for key in ("native_tick", "camera_ns", "frames", "hud_rgb", "action", "logp", "value")}
     camera = camera_rows(native, controls, applied, arrays)
-    _, slots = slot_words(folder, native, "practice")
+    live, slots = slot_words(folder, native, "practice")
     ticks = arrays["native_tick"]
     require(len(camera) == len(ticks) and arrays["hud_rgb"].shape == (len(ticks), 3, 16, 64)
             and arrays["frames"].dtype == arrays["hud_rgb"].dtype == np.uint8, "Incomplete same-clock original HUD")
@@ -103,9 +104,11 @@ def seal(folder, row, original_registration_sha, actor, glyphs, output):
                         native_tick=np.r_[ticks[:n], end["tick"]], actor_mask=actor_mask,
                         boundary_frame=arrays["frames"][boundary_index], boundary_hud=arrays["hud_rgb"][boundary_index])
     stock = (int(end["lives"]), int(end["bombs"]))
+    physical_states = live[(live["ns"] >= camera[0]["ns"]) & (live["ns"] <= end["ns"])]
     return dict(row, target=target, handoff=handoff, admitted=True, original_endpoint_sha256=sha(ref),
                 decisions=n, actual_key_matched_decisions=int(actor_mask.sum()), observed_elapsed=int(duration.sum()),
                 original_initial_stock=list(reset["native_observed"]), remaining_stock=list(stock),
+                native_spends=event_rows(physical_states, "bombs_used"), native_misses=event_rows(physical_states, "misses"),
                 healthy_arrival=bool(handoff and any(stock)), proof=physical,
                 path=out.name, sha256=sha(out), original_registration_sha256=original_registration_sha)
 

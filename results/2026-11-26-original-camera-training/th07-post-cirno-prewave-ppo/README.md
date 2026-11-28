@@ -1,0 +1,7 @@
+# TH07 Normal post-Cirno Bomb rollout ablation
+
+Sixteen fresh original parent routes reached the visible Letty handoff without a miss. All eight from 2 spares and 3 Bombs arrived at 2 spares and 0 Bombs. All eight from 0 spares and 1 Bomb arrived at 0 and 0. Five of sixteen credits spent a Bomb before the first ordinary enemy appeared at native tick 60 (verified ECL timestamp 3167). The parent credit boundaries reflect its actual observations. They exclude later boss combat, including all later native timing faults. All 9,656 used decision windows independently matched the original's consumed native key words.
+
+The registered healthy-arrival thresholds for the previous objective missed in both stock strata. In this exploratory run, each native Bomb spend before the first wave added a 0.2 training cost. The arrival reward values unused Bombs at 0.2 each and each remaining life at 1. The runtime takes the normal playfield and original RGB HUD. Only the learned four-action and value fusion can change during this PPO update. The event clock and native stock measurements enter the learner and the audit. The visual encoder stays frozen.
+
+The RTX 4070 accepted 202 updates across two epochs. Its final joint KL was 0.001434. On the training cameras, the pre-wave Bomb probability moved from 1.1781% to 1.1585%. The change is a policy forecast on existing states. The independent eight-pair original check measures actual Bomb spend, true losses and arrival stock using fresh policy seeds and both starting stocks. Original game RNG is uncontrolled.

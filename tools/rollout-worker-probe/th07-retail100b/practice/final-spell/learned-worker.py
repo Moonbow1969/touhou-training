@@ -21,9 +21,14 @@ def main():
     p.add_argument("policy",type=Path)
     p.add_argument("registration",type=Path)
     p.add_argument("seed",type=int)
+    p.add_argument("--arm")
     args=p.parse_args()
     registration=json.loads(args.registration.read_bytes())
-    plan=next(row for row in registration["rows"] if row["seed"]==args.seed)
+    selected = [row for row in registration["rows"] if row["seed"] == args.seed
+                and (args.arm is None or row["arm"] == args.arm)]
+    if len(selected) != 1:
+        raise ValueError("The requested original must identify one registered seed and arm")
+    plan = selected[0]
     observation = registration.get("policy_observation", "playfield")
     if observation not in ("playfield", "capture-rgb-stock-hud", "playfield-rgb-stock-hud"):
         raise ValueError(f"Unexpected registered camera protocol {observation}")
@@ -31,7 +36,10 @@ def main():
     use_hud = observation == "playfield-rgb-stock-hud"
     if collect_hud and digest(Path(os.environ["TH07_PRACTICE_ACTOR_FILE"])) != registration["actor_sha256"]:
         raise ValueError("The RGB HUD packet must use the registered native producer")
-    assert digest(args.policy)==registration["policy_sha256"]
+    registered_policy = registration["policy_sha256"]
+    policy_sha = registered_policy[plan["arm"]] if isinstance(registered_policy, dict) else registered_policy
+    if digest(args.policy) != policy_sha:
+        raise ValueError("The physical sampler must use its registered policy")
     assert plan["scenario"]==os.environ["TH07_SCENARIO"]
     spares,bombs=map(int,os.environ["TH07_STOCK"].split(","))
     out=Path(os.environ["TH07_EVIDENCE"])
@@ -104,7 +112,7 @@ def main():
             additional = {"hud_rgb": np.asarray(hud_frames, dtype=np.uint8).reshape(-1, *HUD_SHAPE)} if collect_hud else {}
             np.savez_compressed(out/"policy-trace.npz",frames=np.asarray(frames),action=np.asarray(actions),logp=np.asarray(logps),value=np.asarray(values),native_tick=np.asarray(ticks),camera_ns=np.asarray(times), **additional)
             err.close()
-    endpoint=dict(plan,sha256=registration["policy_sha256"],policy_sha256=registration["policy_sha256"],
+    endpoint=dict(plan,sha256=policy_sha,policy_sha256=policy_sha,
                   registration_sha256=digest(args.registration),actions=len(actions),source_kind="practice",
                   native_rank=1,initial_spares=spares,initial_bombs=bombs,continues=0,last_tick=ticks[-1],
                   terminal_observed_tick=tick,wall_seconds=time.monotonic()-start)

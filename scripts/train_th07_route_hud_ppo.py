@@ -24,6 +24,7 @@ from scripts.train_th08_normal_current_ppo import optimize
 SEED = 21750200
 FIELD = (2, 112, 96)
 BOMB_VALUE = .2
+FIRST_ORDINARY_WAVE = 60
 STAGE_LENGTH = 10694
 KL_CAP = .01
 
@@ -38,7 +39,7 @@ class PackedPolicy(nn.Module):
         return self.actor(field.reshape(-1, *FIELD), hud.reshape(-1, *HUD_SHAPE))
 
 
-def load_credit(folder, row, actor, device):
+def load_credit(folder, row, actor, device, *, prewave_cost=False):
     path = folder / row["path"]
     require(sha(path) == row["sha256"], "Sealed route data changed")
     with np.load(path, allow_pickle=False) as data:
@@ -72,6 +73,15 @@ def load_credit(folder, row, actor, device):
     v_err = float(np.max(np.abs(np.concatenate(measured_v) - behavior_v)))
     require(lp_err < 8e-4 and v_err < 3e-4, "HUD warm start does not replay the original behavior")
     base = 4 * (1 - discounts) / ((1 - GAMMA) * STAGE_LENGTH)
+    early_bombs = 0
+    if prewave_cost:
+        for event in row["native_spends"]:
+            tick = event["tick"]
+            if ticks[0] < tick < FIRST_ORDINARY_WAVE:
+                step = int(np.searchsorted(ticks[1:], tick, side="left"))
+                within_step = tick - ticks[step] - 1
+                base[step] -= BOMB_VALUE * event["amount"] * GAMMA ** (within_step / 4)
+                early_bombs += event["amount"]
     potential = spares.astype(np.float64) + 1
     if row["target"] == "letty_handoff":
         base[-1] += GAMMA ** (max(int(delta[-1]) - 4, 0) / 4) * (1 + BOMB_VALUE * int(bombs[-1]))
@@ -83,12 +93,14 @@ def load_credit(folder, row, actor, device):
     status = torch.from_numpy(valid)
     return dict(seed=row["seed"], scene=row["scenario"], boundary=None, discounts=discounts, active=status,
                 y=returns(shaped, 0., discounts), reward=shaped, vision=visual,
+                prewave=torch.from_numpy((ticks[:-1] < FIRST_ORDINARY_WAVE) & valid),
                 conditioned=np.column_stack((visual, spares[:-1], bombs[:-1], ticks[:-1]/STAGE_LENGTH,
                                              np.full(n, row["initial_spares"]))),
                 tensors=(inputs, act, torch.from_numpy(behavior.astype(np.float32).sum(1)), torch.cat(heads)),
                 audit=dict(seed=row["seed"], target=row["target"], scope=row["scenario"], decisions=n,
                            pure_actions=int(valid.sum()), initial_stock=row["original_initial_stock"],
-                           final_stock=row["remaining_stock"], max_recomputed_logp_error=lp_err, max_recomputed_value_error=v_err))
+                           final_stock=row["remaining_stock"], max_recomputed_logp_error=lp_err, max_recomputed_value_error=v_err,
+                           penalized_original_prewave_bomb_units=early_bombs))
 
 
 def swap_diagnostic(model, inputs, last_heads, device):
@@ -106,7 +118,7 @@ def swap_diagnostic(model, inputs, last_heads, device):
         for before, after in zip(last_heads, alternative, strict=True)))
 
 
-def train(manifest_path, warm, parent_path, output):
+def train(manifest_path, warm, parent_path, output, *, prewave_cost=False):
     plan, warm_report = load(manifest_path), load(warm / "report.json")
     require(plan["purpose"] == PURPOSE and plan["role"] == "train" and plan["behavior_sha256"] == sha(parent_path) == PARENT,
             "Expected independent TRAIN-only original route credits")
@@ -116,9 +128,14 @@ def train(manifest_path, warm, parent_path, output):
             "The signed two-stratum original roster is still collecting")
     cohort = [[r for r in rows if r["seed"] in expected] for expected in SEED_RANGES]
     healthy = [sum(r.get("healthy_arrival", False) for r in group) for group in cohort]
-    require(any(2 <= count <= 6 for count in healthy), "The prospective healthy-arrival route frontier gate did not pass")
     accepted = [r for r in rows if r["admitted"]]
     require(len(accepted) >= 8 and any(r["target"] == "letty_handoff" for r in accepted), "Insufficient authentic goal evidence")
+    if prewave_cost:
+        require(len(accepted) == len(rows) and any(event["tick"] < FIRST_ORDINARY_WAVE
+                 for row in accepted for event in row["native_spends"]),
+                "This exploratory reward requires known endpoints on the whole train roster and real pre-wave Bomb events")
+    else:
+        require(any(2 <= count <= 6 for count in healthy), "The prospective healthy-arrival route frontier gate did not pass")
     require(warm_report["parent_sha256"] == PARENT and warm_report["validation_observed_class_gate_passed"]
             and warm_report["checkpoint_sha256"] == sha(warm / "hud-initialized.ts"), "Unexpected RGB warm start")
     torch.set_num_threads(2)
@@ -139,7 +156,7 @@ def train(manifest_path, warm, parent_path, output):
     actor.hud.requires_grad_(False)
     actor.stock_classifier.requires_grad_(False)
     actor.to(device).eval()
-    cases = [load_credit(manifest_path.parent, row, actor, device) for row in accepted]
+    cases = [load_credit(manifest_path.parent, row, actor, device, prewave_cost=prewave_cost) for row in accepted]
     audit = crossfit(cases)
     packed = tuple(torch.cat(parts) for parts in zip(*(case["packed"] for case in cases), strict=True))
     eligible = torch.cat([case["active"] for case in cases])
@@ -149,11 +166,26 @@ def train(manifest_path, warm, parent_path, output):
                     native_gamma=GAMMA, lambda_gae=.985, healthy_arrivals=healthy, spare_value=1., terminal_bomb_value=BOMB_VALUE,
                     potential="Unspent lives + the active life; zero at true exhaustion; retained as explicit terminal handoff credit.",
                     eligible_decisions=int(eligible.sum()), credits=[case["audit"] for case in cases],
+                    reward_design=("Exploratory one-event penalty: native actual Bomb units used before the first enemy spawn. "
+                                   "The policy receives only pixels; the frame cutoff is specific to this registered reset."
+                                   if prewave_cost else "Prospective healthy-handoff frontier"),
+                    prewave_cost_cutoff_native_tick=FIRST_ORDINARY_WAVE if prewave_cost else None,
+                    prewave_cost_per_spent_bomb=BOMB_VALUE if prewave_cost else None,
                     joint_kl_cap=KL_CAP, seed=SEED, critic_crossfit=audit)
     (output / "protocol.json").write_text(json.dumps(protocol, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     epochs = optimize(wrapped, packed, device, kl_cap=KL_CAP, actor_mask=eligible)
     *logits, _ = logits_on(wrapped, packed[0], device)
     swaps = swap_diagnostic(wrapped, packed[0], logits, device)
+    prewave = torch.cat([case["prewave"] for case in cases])
+    old_bomb = packed[-1][:, -2:].softmax(1)[:, 1]
+    new_bomb = logits[-1].softmax(1)[:, 1]
+    bomb_diagnostic = dict(
+        prewave_actor_decisions=int(prewave.sum()),
+        prewave_parent_probability=float(old_bomb[prewave].mean()),
+        prewave_fitted_probability=float(new_bomb[prewave].mean()),
+        later_parent_probability=float(old_bomb[eligible & ~prewave].mean()),
+        later_fitted_probability=float(new_bomb[eligible & ~prewave].mean()),
+    )
     actor.cpu().eval()
     shots = packed[0][:4].float() / 255
     field, hud = shots.split((int(np.prod(FIELD)), int(np.prod(HUD_SHAPE))), 1)
@@ -166,7 +198,8 @@ def train(manifest_path, warm, parent_path, output):
     torch.save(actor.state_dict(), output / "policy.pt")
     report = dict(policy_sha256=sha(export), protocol_sha256=sha(output / "protocol.json"), device=device,
                   updates=sum(row["optimizer_steps"] for row in epochs if row["accepted"]), epochs=epochs,
-                  stock_swapped_action_kl=swaps, decisions=len(packed[0]), scope="Route PPO candidate pending independent original validation")
+                  stock_swapped_action_kl=swaps, training_camera_bomb_probabilities=bomb_diagnostic,
+                  decisions=len(packed[0]), scope="Route PPO candidate pending independent original validation")
     (output / "report.json").write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
 
@@ -174,5 +207,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("manifest_path", "warm", "parent_path", "output"):
         parser.add_argument(name, type=Path)
+    parser.add_argument("--prewave-cost", action="store_true")
     args = parser.parse_args()
-    train(args.manifest_path, args.warm, args.parent_path, args.output)
+    train(args.manifest_path, args.warm, args.parent_path, args.output, prewave_cost=args.prewave_cost)
