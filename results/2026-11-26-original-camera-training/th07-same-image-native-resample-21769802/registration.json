@@ -1,0 +1,31 @@
+{
+  "role": "engineering",
+  "source_seed": 21769802,
+  "new_originals": 0,
+  "restore_count": 2,
+  "arms": [
+    "fence1",
+    "fence2"
+  ],
+  "prior_physical_evidence_sha256": "b0f61c68b494eb418b74d16f8293f41c58a6546cbe362b0f863800d7ed31a479",
+  "action_window": [
+    128,
+    248
+  ],
+  "word_tape_sha256": "05c544ae282d918519fef582bf33baf90e002cad15b8ef3fc3064b049e2422de",
+  "ordinal": "j=t-130, zero from first real framebuffer write following our X-server-confirmed 2x1 marker on the qualified original window at verified frozen t128. Controller waits for marker ACK before sending any original word. No fixed absolute X sequence and no search by reference image.",
+  "gate": "Live proof of exact target ordinal at the server's subsequent 640x464 read on the original window, native Stage1 tick before/after within [t-2,t], no future image, signed on guest before release/apply. Allow at most 60 ms after the native packet for the recorded write to be acknowledged. Preserve every failure and both physical releases.",
+  "verified_outputs": "Original four-tick native tape and player state, preselected scene/HUD images, source age and lag, extra latency, raw observed camera equivalence separately from causal matched image.",
+  "native_after_probe": "Only when initial after-read fails and before-read was qualified, bounded read-only rechecks on this identical in-memory XImage (12 at most, up to 1.5 ms, 40 us nominal spacing). Signed native clock follows by at most one tick and previous-word continuity required if it moves by one. Independently server-certified ordinal and pre-input timing still required. Log every initial and repeated clock/cursor/key observation.",
+  "training_rows": 0,
+  "held_rows": 0,
+  "parent_unchanged": true,
+  "scope": "preserved paused 802 base, private engineering file namespace",
+  "sources": {
+    "render_fence.c": "cca26ec0f2f12ea289388acd45fe502dee8171b76c43f1c9ffa665b3b9437756",
+    "fence.h": "656f0befb0d0e8fe71d905c3b810fcb0bb616405d4fa644a0813ba963edf5691",
+    "render-fence": "e7a1847a7d54b0665b4a5d044d15afa9c61c28fb6ae5cd25592b609565b41e0c",
+    "causal_relay.py": "12c4fbc898a2912f1aecf77d95a5e54d42db4176d5d7ef2d7bbf1e8ea66adf77",
+    "fence_run.sh": "33a4b849492c03808f9f1b5994383c18a9baa1092feddf3925d27f5dbe788bf1"
+  }
+}

@@ -1,0 +1,9 @@
+# Same-image native-state check in the original TH07 renderer
+
+Two recoveries of the same paused original Normal practice state consumed every one of 240 registered native input slots. All 30 predetermined display images matched from tick 132 to 248. The ordinary camera matched in 14 of those 30 windows. One decision, at tick 164, sampled a clock transition after the image had been obtained. The recorder manager read 162 while the stage clock already read 163. A single reread of the native fields verified both at 163 and both input slots matched the original recording. The same stored image was used throughout.
+
+Across 60 accepted images, 25 were current at the decision tick, 28 were one tick old and seven were two ticks old. One action waited 0.965 ms for the registered image. The maximum complete freeze-to-input time per restore was 12.27 and 12.31 ms. The two 120-tick releases took 2.309 and 2.350 seconds. This engineering sample contributes zero independent game outcomes or optimizer rows.
+
+The raw package contains the frame slots, actual present and read ordering, native input records, decisions, state observations, timing, prospective protocol and pause receipts. SHA-256 is `7884d9522e5aa72fd6fb1077c6f213157a91f3e09828dc226c5ef9e7096d9b72` for 1,226,724 bytes. [Raw original evidence](https://github.com/Moonbow1969/touhou-training/releases/download/camera-training-2026-11-26/original-21769802-same-image-resample.tar.gz)
+
+Run `resample/score_fence.py RAW PRIOR_TAPE PASSIVE_PARENT independent.json` and `resample/audit_native_resamples.py RAW native-race-audit.json` from the presentation-witness tool directory. The 30 words are also present in the separate original 21769802 guest-tape release. The previous absolute-marker and armed-native failures remain linked in the parent presentation-witness documentation.

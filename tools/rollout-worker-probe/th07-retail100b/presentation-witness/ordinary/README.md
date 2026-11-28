@@ -1,0 +1,13 @@
+# Passive ordinary Stage 1 display witness
+
+Build in the target ABI with `cc -std=c11 -O2 ordinary_shadow.c -o ordinary-shadow -lX11 -lXtst -lxcb -lxcb-present -ldl`. Capture in an empty, private source directory. Set DISPLAY to the qualified local Xvfb and run the observer once the authentic original process and its mapped 640×480 main window at root coordinate (0,0) exist. Supply the precise window id, bounded milliseconds (up to 12,000), log name, original Wine process PID, run mode and registered native arm tick. This early-start probe is scoped to Stage 1 and 30 observations.
+
+```sh
+./ordinary-shadow "$WINDOW_ID" 12000 traffic.csv "$GAME_PID" ordinary 128
+```
+
+At the real frozen tick 128, the ordinary controller copies its original 32-byte little-endian packet (`<6IQ`) to an atomic `arm.native` file. It immediately continues its normal inference and input path. The observer never sends game keys, suspends Wine, or instructs the parent to delay. It records the original recorder slots, stage clock and verified current/previous words. The arm marker and camera read must belong to the observer's own X connection. The first qualifying server-ordered full framebuffer write after that marker supplies the renderer client, child drawable and shared-memory segment identity. A different subsequent binding invalidates that sequence. All X selection occurs within the supplied original window tree.
+
+The sampled ticks are 132, 136 through 248, registered ordinal `j=t−130`. A slot has 88 bytes of little-endian `<16I3Q` metadata, 10,752 bytes of grayscale, then 3,072 original HUD color bytes. Native-clock reads bracket that single image. Ordinal and X ordering must independently agree. The auxiliary `slot-NNN.published` clock is observed after the payload file has been atomically renamed. The reference action deadline is the actual guest CLOCK_MONOTONIC value immediately before sending each existing command. Pass that deadline, original 10,752 grayscale bytes and `verify_file_publication=True` to `shadow_camera.take_shadow` in a separate postprocessor. It compares only like-sized grayscale and exposes a separate HUD digest. A missing, uncertain or late original slot yields an unavailable record. The policy always receives its original old image.
+
+Seal the build, original PID/window/episode identity, signed original input journal, marker, drawable-binding CSV, actual capture/ready/publication times, independent originals' raw camera and direction histories together. A replay-learning input requires the same original replay source and exact accepted `t−4` predecessor. Snapshot repeatability and an ordinary Game Start shadow pilot have distinct denominators.
