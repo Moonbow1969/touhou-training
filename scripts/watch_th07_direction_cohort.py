@@ -156,6 +156,33 @@ def summarize(checked, enrollment, status, latest):
                 receipts=checked, latest_diagnostic=latest)
 
 
+def ordered_technical_closure(path, expected_sha, registration, registration_sha, roster, seeds, followup_sha, followup):
+    require(sha(path) == expected_sha, "Technical closure authorization bytes changed")
+    closure = load(path)
+    seed = closure["seed"]
+    require(followup and seed == seeds[-2] and closure["next_seed"] == seeds[-1] and
+            closure["registration_sha256"] == registration_sha and closure["status"] == "closed-with-exclusions" and
+            closure["original_fit_sources"] == closure["original_fit_rows"] == 0 and
+            closure["stop_and_exclude"] is True and closure["re_enroll_607"] is False and
+            closure["unchanged_deploy_sha256"] == followup["deployment_source_sha256"] and
+            closure["previously_signed_menu_amendment_sha256"] == followup_sha,
+            "Closure does not authorize only the still-unused next original in this roster")
+    ledger = registration.with_name("dispositions.jsonl")
+    prefix_rows = seeds.index(seed) + 1
+    raw_prefix = b"".join(ledger.read_bytes().splitlines(keepends=True)[:prefix_rows])
+    require(raw_prefix.endswith(b"\n") and hashlib.sha256(raw_prefix).hexdigest() == closure["prior_dispositions_sha256"],
+            "Previously recorded original dispositions changed before the technical closure")
+    named = f"th07-original-direction-technical-{seed}.zip"
+    asset = registration.parents[1] / f"th07-direction-rolling-{seed}" / named
+    cap = roster["resource_budget"]["per_case_bytes"]
+    release = f"th07-direction-{seed % 1000}-technical-{closure['next_seed'] % 1000}-continuation"
+    require(closure["evidence_archive"] == named and sha(asset) == closure["evidence_sha256"] and asset.stat().st_size <= cap and
+            closure["remote_release_url"] ==
+                f"https://github.com/Moonbow1969/touhou-training/releases/tag/{release}",
+            "Technical archive bytes or released asset do not match the fixed closure")
+    return closure
+
+
 def watch(args):
     registration, baseline, output = args.registration.resolve(), args.baseline.resolve(), args.output.resolve()
     require(sha(registration) == args.registration_sha256 and sha(baseline) == args.baseline_sha256 and sha(args.parent) == PARENT,
@@ -181,6 +208,21 @@ def watch(args):
                 followup["original_game_dispatched_for_these_seeds"] is False and
                 followup["deployment_source_sha256"] == repair["deploy_sha256"],
                 "Follow-up repair does not preserve the already-approved menu-only implementation")
+    closure = None
+    if args.technical_closure:
+        require(args.continuation and sha(args.continuation) == args.continuation_sha256,
+                "Technical closure requires the exact signed next-start authorization")
+        closure = ordered_technical_closure(args.technical_closure, args.technical_closure_sha256, registration,
+                                           args.registration_sha256, roster, seeds, args.followup_menu_repair_sha256, followup)
+        continuation = load(args.continuation)
+        require(continuation["original_roster_sha256"] == args.registration_sha256 and
+                continuation["original_dispositions_before_launch_sha256"] == closure["prior_dispositions_sha256"] and
+                continuation["technical_closure_sha256"] == args.technical_closure_sha256 and
+                continuation["unstarted_seed"] == closure["next_seed"] and continuation["unchanged_acceptance"] is True and
+                continuation["no_reenrollments"] is True and continuation["physical_host"] == roster["host"] and
+                continuation["already_signed_menu_amendment_sha256"] == args.followup_menu_repair_sha256 and
+                continuation["required_prior_deploy_sha256"] == closure["unchanged_deploy_sha256"],
+                "Next-start authorization does not preserve the original roster and technical exclusion")
     output.mkdir(parents=True, exist_ok=True)
     prior = load(baseline)
     parent_rows = []
@@ -202,9 +244,19 @@ def watch(args):
         for ledger, assignment in zip(rows[len(seen):], enrollment[len(seen):]):
             seed = assignment["seed"]
             if ledger["status"] not in ("sealed", "no-anchor"):
-                checked.append(dict(seed=seed, disposition=ledger["status"], admitted=False, mixed=False))
-                write(status_path, summarize(checked, enrollment, "technical-stop", latest))
-                return
+                receipt = dict(seed=seed, disposition=ledger["status"], admitted=False, mixed=False)
+                if not closure or any(ledger[k] != closure[k] for k in ("seed", "status", "original_fit_sources")):
+                    checked.append(receipt)
+                    write(status_path, summarize(checked, enrollment, "technical-stop", latest))
+                    return
+                receipt.update(technical_closure_sha256=args.technical_closure_sha256,
+                               continuation_sha256=args.continuation_sha256,
+                               technical_release_sha256=closure["evidence_sha256"], next_seed=closure["next_seed"])
+                checked.append(receipt)
+                seen.append(ledger)
+                write(output / f"{seed}.json", receipt)
+                print(json.dumps(receipt, sort_keys=True), flush=True)
+                continue
             try:
                 study = registration.parents[1] / f"th07-direction-rolling-{seed}"
                 receipt, frozen = intake(study, assignment, ledger, roster, args.registration_sha256, output, repair, followup)
@@ -230,6 +282,10 @@ def watch(args):
                                             minimum_mixed_source_groups=MIN_MIXED, compare_direction_prior=True,
                                             roster_sha256=args.registration_sha256, base_cohort_sha256=args.baseline_sha256,
                                             rows=parent_rows)
+                    if closure and seed == closure["next_seed"]:
+                        enrollment_proof.update(excluded_original=closure["seed"],
+                                                technical_closure_sha256=args.technical_closure_sha256,
+                                                continuation_sha256=args.continuation_sha256)
                     if cohort.is_file():
                         require(load(cohort) == enrollment_proof, "Frozen development cohort changed after intake")
                     else:
@@ -261,6 +317,10 @@ if __name__ == "__main__":
     cli.add_argument("--menu-repair-sha256")
     cli.add_argument("--followup-menu-repair", type=Path)
     cli.add_argument("--followup-menu-repair-sha256")
+    cli.add_argument("--technical-closure", type=Path)
+    cli.add_argument("--technical-closure-sha256")
+    cli.add_argument("--continuation", type=Path)
+    cli.add_argument("--continuation-sha256")
     cli.add_argument("--poll-seconds", type=float, default=10)
     cli.add_argument("--timeout-seconds", type=float, default=7200)
     cli.add_argument("--once", action="store_true")
