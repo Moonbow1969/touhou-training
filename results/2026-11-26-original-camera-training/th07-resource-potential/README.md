@@ -1,0 +1,9 @@
+# TH07 Stage 1 resources as training reward signals
+
+An independent original Normal Game Start observed a Power increase from 0 to 1 at tick 1,002 and a true point item at tick 1,719. The original pickup bit identified both events. The point count reached 6 against the first life extend threshold of 50. The run had exact native actions and exceeded its separate observer latency budget, so it serves as engineering evidence for pickup detection. [Original recording and item audit](https://github.com/Moonbow1969/touhou-training/releases/tag/th07-ordinary-stock-resource-evidence-21751202)
+
+The proposed ablation adds a bounded point and power potential to the existing Stage 1 progress and life objective. The coefficients are 0.25 times current point progress toward the next extend and 0.15 times current shot Power divided by 128. At each original decision use the observed native discount times the next potential minus the current potential. Terminal item potential is zero. An observed nonterminal cutoff keeps the current potential and requires the corresponding critic bootstrap adjustment. Ordinary life extends already enter the life objective. [Ng, Harada and Russell’s original policy-invariance paper](https://people.eecs.berkeley.edu/~pabbeel/cs287-fa09/readings/NgHaradaRussell-shaping-ICML1999.pdf)
+
+The engineering trace independently generated a positive local signal for both verified pickups, while the discounted sum of added rewards was −6.29×10⁻¹⁶. Its 56 missing native slots were counted explicitly and the check used measured elapsed time. Production fitting requires verified actual action-boundary telemetry. The detector distinguishes requests from physical Bomb consumption and the item objective assigns no blanket Bomb cost.
+
+[Value check on original data](engineering-check.json) · [Reward implementation](../../../scripts/th07_resource_reward.py)
