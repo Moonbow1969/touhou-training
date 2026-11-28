@@ -336,14 +336,17 @@ def optimize(sources, arm, scale, device, protected):
     return layer.cpu().eval(), log
 
 
-def policy_gradient(sources, arm, scale, device):
+def policy_gradient(sources, arm, scale, device, region=None):
     x, logits, action = (torch.cat([e[key] for e in sources]).to(device) for key in ("x", "old", "action"))
     dummy = nn.Linear(x.shape[1], sum(HEADS), device=device)
     nn.init.zeros_(dummy.weight)
     nn.init.zeros_(dummy.bias)
     adv, mask = actor_batches(sources, arm, scale, device, True)
     lp = chosen((logits + dummy(x)).split(HEADS, dim=1), action)
-    gradient = torch.autograd.grad((lp * adv * mask).mean(0).sum(), tuple(dummy.parameters()))
+    terms = lp * adv * mask
+    if region is not None:
+        terms = terms[region.to(device)]
+    gradient = torch.autograd.grad(terms.mean(0).sum(), tuple(dummy.parameters()))
     return torch.cat((gradient[0], gradient[1][:, None]), 1)
 
 
@@ -364,9 +367,11 @@ def add_boss_damage(sources, labels, scale, device):
     ordinary_gradient = policy_gradient(sources, "contact", scale, device)
     ordinary_advantage = torch.cat([e["adv"]["contact"] for e in sources])
     changed = set()
+    masks = []
     for e in sources:
         seed = e["seed"]
         if seed not in labels:
+            masks.append(torch.zeros(len(e["tick"]), dtype=torch.bool))
             continue
         signed = labels[seed]
         require(signed["source_transfer_sha256"] == e["audit"]["source_sha256"],
@@ -377,12 +382,23 @@ def add_boss_damage(sources, labels, scale, device):
             e["r"][arm] += reward
         e["audit"]["letty_damage_reward"] = details
         changed.add(seed)
+        first = min(row["first_witnessed_tick"] for row in signed["events"])
+        last = max(row["native_tick"] for row in signed["events"])
+        masks.append(torch.from_numpy((e["tick"] >= first) & (e["tick"] <= last)))
     require(changed == labels.keys(), "Damage labels do not match the admitted original credit roster")
+    observed = torch.cat(masks)
+    require(observed.any(), "No original decisions within a qualified phase-progress interval")
+    old_local = policy_gradient(sources, "contact", scale, device, observed)
     add_advantages(sources, protected=True, bomb_spend_cost=0.)
     new_gradient = policy_gradient(sources, "contact", scale, device)
+    new_local = policy_gradient(sources, "contact", scale, device, observed)
     after = torch.cat([e["adv"]["contact"] for e in sources])
+    deltas = ordinary_advantage - after
     return dict(admitted_sourced_boss_traces=len(changed), unchanged_reward_without_witness=len(sources) - len(changed),
-                matched_advantage_rms=float((ordinary_advantage - after).square().mean().sqrt()),
+                decisions_between_first_and_last_witnessed_damage=int(observed.sum()),
+                matched_advantage_rms=float(deltas.square().mean().sqrt()),
+                matched_local_advantage_rms=float(deltas[observed].square().mean().sqrt()),
+                local_gradient_cosine=float(F.cosine_similarity(old_local.flatten(), new_local.flatten(), dim=0)),
                 paired_initial_gradient_cosine=float(F.cosine_similarity(ordinary_gradient.flatten(), new_gradient.flatten(), dim=0)))
 
 
