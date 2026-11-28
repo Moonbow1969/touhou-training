@@ -81,7 +81,7 @@ def admit(source,item):
     return archive,normalized,reg,color,phys
 
 
-def load_source(data, item, *, with_images=True):
+def load_source(data, item, *, with_images=True, include_history_custody=False):
     source = data/item["study"]
     seed = item["seed"]
     archive,normalized,reg,color,phys=admit(source,item)
@@ -166,6 +166,10 @@ def load_source(data, item, *, with_images=True):
     sample = dict(seed=seed,role=role,audit=audit,tick=tick[ix],event=np.array(event_ids),y=torch.from_numpy(y),xy=player_xy[ix])
     if with_images:
         sample.update(rgb=pairs(rgb,ix),gray=pairs(gray[:,None],ix))
+    if include_history_custody:
+        sample["history_custody"]=dict(rgb=rgb,gray=gray,clock=clock,native_playable_ticks=active,
+            capture_tick=tick,capture_ns=stamp,stage=stage,capture_playable=known_anchor,
+            capture_reference=aligned.relative_to(data).as_posix(),capture_reference_sha256=color["outputs_sha256"][aligned.name])
     return sample
 
 
