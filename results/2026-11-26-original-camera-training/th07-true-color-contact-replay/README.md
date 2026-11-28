@@ -21,3 +21,19 @@ python "$TOOL/audit_native.py" CASE CASE/ordinary
 The physical reader brackets a single XGetImage with matching original state, clock, input cursor, previous/current words and positions. The first 961 ticks of the alignment check are independent of the later target windows. Game Start player state aligns at the same replay tick. The current and previous playback input words align one tick earlier in the ordinary original journal. All 318 accepted camera gates and all 3,919 unfiltered replay state records match the ordinary source under this mapping. Source readouts with ambiguous player state stay outside the state-comparison denominator.
 
 Four deterministic within-source representations are available in the verifier. They retain native RGB, convert to gray, reduce gray to 96 × 112, and retain one small gray image per four original ticks. The included motion statistic describes local pixel change before each contact or control. One original cannot establish predictive accuracy.
+
+## Two follow-up originals
+
+Sources 21770622 and 21770626 were ordinary TRAIN credits recorded on Endeavor. Their official replays were measured sequentially on the same isolated Accelerator lane. Original player state, consumed keys and resource changes were verified independently for each replay. All nine registered contacts across three sources reproduced the native 0→2 transition, followed 15 native ticks later by a committed loss.
+
+| Original TRAIN seed | Contact and control images | Distinct RGB / acquired with guard frames | Wall seconds | Native ticks/s | Exact saved gate input matches |
+|---|---:|---:|---:|---:|---:|
+| 21770621 | 294/294 | 297/318 | 68.32 | 57.27 | 318/318 |
+| 21770622 | 293/294 | 289/317 | 136.15 | 62.26 | 317/317 |
+| 21770626 | 293/294 | 295/316 | 69.04 | 56.03 | 316/316 |
+
+The two unknown images were 21770622 at tick 5076, six ticks after contact, and 21770626 at tick 3300, six ticks before contact. The first two captures have all pre-contact frames. The last has 71 of its 72. Across all captures, 215 of the 216 registered pre-contact ticks have verified images. Sixty-Hz native clock progression sometimes displayed consecutive identical frames. The record gives per-source timing and exact duplicate counts.
+
+The 21770626 original had 0, 1 and 3 Bombs at the three separate contacts. All nine contacts in the full sample committed a miss. Data from these three ordinary sources retain their original TRAIN role. Replaying them adds image evidence for the same original events.
+
+Each ZIP preserves original source and replay evidence and can be passed to the same verifier commands above. [Original case 21770622](https://github.com/Moonbow1969/touhou-training/releases/download/camera-training-2026-11-26/th07-contact-rgb-21770622.zip) · [Original case 21770626](https://github.com/Moonbow1969/touhou-training/releases/download/camera-training-2026-11-26/th07-contact-rgb-21770626.zip) · [Three-original summary](three-originals.json)
