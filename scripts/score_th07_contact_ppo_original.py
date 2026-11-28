@@ -17,6 +17,8 @@ ARMS = ("parent", "contact")
 SEEDS = (21770811, 21770812, 21770813, 21770814)
 CONFIRMATION_SEEDS = tuple(range(21770831, 21770839))
 GENERATION_TWO_SEEDS = tuple(range(21770841, 21770845))
+ROOT_EXPANDED_SEEDS = tuple(range(21770871, 21770875))
+THREE_HOST_SEEDS = tuple(range(21770875, 21770879))
 
 
 def load(path):
@@ -33,14 +35,18 @@ def save(path, value):
 def report(rows, seeds):
     known = [e for e in rows if e["physical_endpoint_verified"]]
     exact = [e for e in known if e["qualified"]]
+    pure = [e for e in exact if not e["skipped_decisions"]
+            and e["pure_complete_windows"] == e["full_four_tick_windows"]]
     metrics = {}
     for arm in ARMS:
         group = [r for r in known if r["arm"] == arm]
         group_exact = [r for r in exact if r["arm"] == arm]
+        pure_count = sum(r["arm"] == arm for r in pure)
         letty = [dict(seed=r["seed"], tick=r["letty_name_witness"]["native_tick"],
                       spares=r["letty_name_witness"]["native_spares"], bombs=r["letty_name_witness"]["native_bombs"])
                  for r in group_exact if r.get("letty_name_witness")]
         metrics[arm] = dict(assigned=len(seeds), verified_original_endpoints=len(group), exact_controls=len(group_exact),
+                            pure_four_tick_controls=pure_count,
                             stage2=sum(r["stage2_reached"] for r in group), endings=sum(r["ending"] for r in group),
                             letty_visible=len(letty), letty_visible_with_spare=sum(e["spares"] > 0 for e in letty),
                             letty_entry=letty,
@@ -62,7 +68,10 @@ def report(rows, seeds):
                      candidate_to_parent=observed[1] / observed[0] if observed[0] > 0 else None,
                      ratio_bootstrap_95=np.quantile(samples[valid, 1] / samples[valid, 0], [.025, .975]).tolist() if valid.any() else None)
     return dict(arms=metrics, physical_pairs=paired(known, arms=ARMS, seeds=seeds), exact_pairs=paired(exact, arms=ARMS, seeds=seeds),
-                paired_stage1_death_rate=rates)
+                pure_four_tick_pairs=paired(pure, arms=ARMS, seeds=seeds),
+                paired_stage1_death_rate=rates,
+                control_note="The original qualified threshold permits up to 0.5% imperfect control windows. "
+                             "The separate four-tick sensitivity requires zero such windows and zero skipped decisions.")
 
 
 def run(study, calibration, parent, contact, registration):
@@ -76,7 +85,9 @@ def run(study, calibration, parent, contact, registration):
             and {k: sha(p) for k, p in paths.items()} == plan["models"],
             "Original held actor hashes differ")
     lanes = plan["lanes"]
-    seeds = GENERATION_TWO_SEEDS if generation_two else CONFIRMATION_SEEDS if plan.get("independent_confirmation") else SEEDS
+    comparisons = {"expanded-root": ROOT_EXPANDED_SEEDS, "larger-gen2": THREE_HOST_SEEDS}
+    default = GENERATION_TWO_SEEDS if generation_two else CONFIRMATION_SEEDS if plan.get("independent_confirmation") else SEEDS
+    seeds = comparisons.get(plan.get("comparison"), default)
     require(len(lanes) == 2 * len(seeds) and {(r["seed"], r["arm"]) for r in lanes} == {(s, a) for s in seeds for a in ARMS}
             and all(r["role"] == "held" and r["sha256"] == plan["models"][r["arm"]] for r in lanes),
             "Original held roster differs")

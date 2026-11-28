@@ -23,6 +23,11 @@ ROSTERS = (
     ("th07-ordinary-contact-train", "5dfa48899491d612fc2f46a6f5928b04ef92baeaffd85c65c40930b121b81ffb"),
     ("th07-ordinary-contact-expansion", "82331bea0673bc26004b5c9deb4afa298cf3738716080941869162d9194e64c4"),
 )
+ROOT_EXPANSION = (
+    ("th07-ordinary-contact-ack-pilot", "77eebf40602438fdffe6fd7238d82af680382a65e7621f920fd8c298dd0de18d"),
+    ("th07-ordinary-contact-fast-read-pilot", "716f1e3f0611696742124a4bf8890750a588196933dba5097cacd3e1b6b24b47"),
+    ("th07-ordinary-contact-fast-read-extension", "0ca41ffe1969c27606e7fb6c710e8228bf65811acfdd410a428b5d5fd1d058a3"),
+)
 SEED = 21770800
 GAMMA, LAMBDA = .999, .99
 LENGTH, COST = 10694, 1.
@@ -194,15 +199,29 @@ def intake(study, registration, lane, certified, base, root, device, behavior_sh
     fully_locked = np.asarray([all(clock.get(i, {}).get("state") == 2 for i in range(t, t + dt))
                               for t, dt in zip(tick, duration, strict=True)])
     pre = np.asarray([any(8 <= event["contact_tick"] - t <= 48 for event in onsets) for t in tick])
+    native_cast_changes = np.diff(native["bombs_used"])
+    require((native_cast_changes >= 0).all(), "Native spent Bomb counter went backwards")
+    cast_ticks = native["tick"][1:][native_cast_changes > 0]
+    cast_units = native_cast_changes[native_cast_changes > 0]
+    saved_ticks = {e["subsequent_tick"] for e in onsets if e["disposition"] == "deathbomb"}
+    require(saved_ticks.issubset(set(cast_ticks)), "Witnessed decision-window rescue had no actual native consumption")
+    spend = np.zeros(len(tick))
+    for native_tick, amount in zip(cast_ticks, cast_units, strict=True):
+        if native_tick in saved_ticks:
+            continue
+        slot = np.searchsorted(np.r_[tick[1:], end], native_tick, side="left")
+        require(slot < len(tick) and tick[slot] < native_tick, "Native Bomb spend does not map to the acted interval")
+        spend[slot] += amount * GAMMA ** ((native_tick - tick[slot] - 1) / 4.)
     discounted = np.r_[1., np.cumprod(discount[:-1])]
     require(abs(discounted @ (r0 - r1)) < 1e-10, "Retiming changed the starting discounted payoff")
     return dict(seed=seed, x=x, old=logits, action=action, lp=lp.float(), locked=torch.from_numpy(fully_locked),
-                pre=torch.from_numpy(pre),
+                pre=torch.from_numpy(pre), spend=spend,
                 r={"miss": r0, "contact": r1}, discount=discount, duration=duration,
                 audit=dict(seed=seed, decisions=len(x), stage1_end_tick=end, native_bombs=int(native[-1]["bombs_used"]),
                            native_stage2=reached_stage_two,
                            stage2_stock=[int(after[0][k]) for k in ("lives", "bombs")] if reached_stage_two else None,
                            terminal_stock=[int(native_all[-1]["lives"]), int(native_all[-1]["bombs"])], onsets=onsets,
+                           costable_nonrescue_casts=int(cast_units.sum() - len(saved_ticks)), rescued_casts=len(saved_ticks),
                            discounted_start_return=float(discounted @ r0), maximum_logp_error=lp_error,
                            maximum_value_error=v_error, raw_stage_sha256=sha(folder / "record-stage1.bin"),
                            source_sha256=sha(transfer_path)))
@@ -217,9 +236,13 @@ def backward(signal, discount):
     return result
 
 
-def add_advantages(sources, *, protected):
+def add_advantages(sources, *, protected, bomb_spend_cost):
     features = [np.column_stack((e["x"].numpy(), np.ones(len(e["x"])))) for e in sources]
-    targets = {arm: [backward(e["r"][arm if protected else "miss"], e["discount"]) for e in sources] for arm in ARMS}
+    reward = {arm: [e["r"][arm] for e in sources] for arm in ARMS}
+    if bomb_spend_cost:
+        reward["bomb_conservation"] = [e["r"]["miss"] - bomb_spend_cost * e["spend"] for e in sources]
+    targets = {arm: [backward(r, e["discount"]) for r, e in zip(reward[arm if protected else "miss"], sources, strict=True)]
+               for arm in reward}
     for i, e in enumerate(sources):
         x = np.concatenate([z for j, z in enumerate(features) if j != i])
         ridge = np.diag(np.r_[np.full(x.shape[1] - 1, 5.), 0.])
@@ -229,7 +252,7 @@ def add_advantages(sources, *, protected):
             y = np.concatenate([z for j, z in enumerate(returns) if j != i])
             value = features[i] @ np.linalg.solve(x.T @ x + ridge, x.T @ y)
             tail = np.r_[value[1:], 0.]
-            e["adv"][arm] = torch.from_numpy(backward(e["r"][arm] + e["discount"] * tail - value, trace_decay)).float()
+            e["adv"][arm] = torch.from_numpy(backward(reward[arm][i] + e["discount"] * tail - value, trace_decay)).float()
             e["audit"]["value_rmse"][arm] = float(np.sqrt(np.mean((value - returns[i])**2)))
 
 
@@ -237,7 +260,7 @@ def actor_batches(sources, arm, scale, device, protected):
     advantage = torch.cat([e["adv"][arm] for e in sources]).to(device) / scale
     if not protected:
         return advantage - advantage.mean(), None
-    bomb = torch.cat([e["adv"]["miss"] for e in sources]).to(device) / scale
+    bomb = torch.cat([e["adv"].get("bomb_conservation", e["adv"]["miss"]) for e in sources]).to(device) / scale
     unlocked = ~torch.cat([e["locked"] for e in sources]).to(device)
     advantage = advantage - advantage[unlocked].mean()
     bomb = bomb - bomb.mean()
@@ -334,10 +357,44 @@ def mechanism(sources, scale, device):
                                          for a, b in zip(*parts, strict=True)])
 
 
-def run(study, parent, output, device, protected, next_registration, extra_registration):
+def run(study, parent, output, device, protected, next_registration, extra_registration,
+        momentum_registration, child_registration, bomb_spend_cost, root_expanded,
+        root_momentum_registration, root_entropy_registration):
+    require(0 <= bomb_spend_cost <= .1 and (protected or not bomb_spend_cost),
+            "The Bomb-only cost requires protected factorized PPO and the small registered range")
     behavior_sha = sha(parent)
     rosters = ROSTERS
-    if next_registration:
+    require(root_expanded or not any((root_momentum_registration, root_entropy_registration)),
+            "Only the original behavior root uses the root-specific original rosters")
+    if root_expanded:
+        require(protected and behavior_sha == PARENT
+                and not any((next_registration, extra_registration, momentum_registration, child_registration)),
+                "Root expansion requires one exact protected source behavior")
+        rosters += ROOT_EXPANSION
+        for name, digest in (("th07-contact-ppo-root-momentum", root_momentum_registration),
+                             ("th07-contact-ppo-root-entropy", root_entropy_registration)):
+            if not digest:
+                continue
+            registry = study / name / "protocol.json"
+            plan = load(registry)
+            require(sha(registry) == digest and plan["role"] == "train" and plan["actor_sha256"] == PARENT,
+                    "Additional physical root enrollment changed")
+            rosters += ((name, digest),)
+    elif child_registration:
+        require(protected and not any((next_registration, extra_registration, momentum_registration)),
+                "A new behavior cannot mix with an earlier PPO rollout generation")
+        name = "th07-contact-ppo-generation-three-train"
+        roster = study / name / "protocol.json"
+        behavior_report = study / "th07-contact-timed-ppo-generation-two" / "report.json"
+        parent_report = load(behavior_report)
+        enrolled = load(roster)
+        require(sha(roster) == child_registration and enrolled["role"] == "train"
+                and enrolled["actor_sha256"] == behavior_sha == parent_report["arms"]["contact"]["policy_sha256"]
+                and enrolled["fit_sha256"] == sha(behavior_report)
+                and enrolled["parent_generation"] == parent_report["parent_sha256"],
+                "Latest original TRAIN data does not match its exact behavior checkpoint")
+        rosters = ((name, child_registration),)
+    elif next_registration:
         name = "th07-contact-ppo-next-train"
         next_protocol = study / name / "protocol.json"
         require(protected and sha(next_protocol) == next_registration, "Follow-up update requires an unchanged TRAIN registration")
@@ -346,14 +403,17 @@ def run(study, parent, output, device, protected, next_registration, extra_regis
                 and research["actor_sha256"] == behavior_sha
                 and behavior_sha != PARENT, "Follow-up training behavior was not independently enrolled")
         rosters = [(name, next_registration)]
-        if extra_registration:
-            extra = "th07-contact-ppo-train-scale-pilot"
+        for extra, digest in (("th07-contact-ppo-train-scale-pilot", extra_registration),
+                              ("th07-contact-ppo-train-momentum", momentum_registration)):
+            if not digest:
+                continue
             extra_path = study / extra / "protocol.json"
-            require(sha(extra_path) == extra_registration and load(extra_path)["actor_sha256"] == behavior_sha
+            require(sha(extra_path) == digest and load(extra_path)["actor_sha256"] == behavior_sha
                     and load(extra_path)["role"] == "train", "Additional original observations did not use the exact training actor")
-            rosters.append((extra, extra_registration))
+            rosters.append((extra, digest))
     else:
-        require(behavior_sha == PARENT and not extra_registration, "Wrong original camera parent")
+        require(behavior_sha == PARENT and not extra_registration and not momentum_registration,
+                "Wrong original camera parent")
     started = time.monotonic()
     torch.set_num_threads(2)
     torch.manual_seed(SEED)
@@ -365,6 +425,7 @@ def run(study, parent, output, device, protected, next_registration, extra_regis
     plan = dict(role="train", parent_sha256=behavior_sha, rosters=dict(rosters), arms=ARMS, epochs=EPOCHS, batch=BATCH,
                 lr=RATE, gamma_per_four_native_ticks=GAMMA, lambda_per_four_native_ticks=LAMBDA, miss_cost=COST,
                 joint_kl_cap=KL_CAP, bomb_kl_cap=BOMB_KL_CAP, device=str(device), protected=protected,
+                bomb_spend_cost=bomb_spend_cost,
                 reward="Four-tick native progress integrated over actual duration, one unit at a verified physical Stage 2 entry, "
                        "and one loss for every committed miss. An original Stage 2 entry is an absorbing success for the Stage 1 objective. "
                        "The contact arm assigns that loss to the first witnessed vulnerable contact decision, preserving earlier discounted payoff. "
@@ -376,6 +437,10 @@ def run(study, parent, output, device, protected, next_registration, extra_regis
                     bomb="Both arms use the exact same miss-clock values and advantages for Bomb. PPO clips each factor "
                          "independently. Other action likelihood terms are excluded only through fully certified contact-lock "
                          "intervals. Their critics use the corresponding reward chronology.")
+    if bomb_spend_cost:
+        plan["conservation"] = ("Only the Bomb advantage includes a cost per verified original Bomb expenditure. "
+                                "Official deathbomb rescues and sampled inputs that spend no item carry zero cost. "
+                                "The other heads and the shared updated-actor KL anchors use unchanged targets.")
     write(output / "protocol.json", plan)
     sources = []
     exclusions = []
@@ -386,7 +451,7 @@ def run(study, parent, output, device, protected, next_registration, extra_regis
         require(summary["parent_sha256"] == behavior_sha and summary["protocol_sha256"] == digest, "Contact report has wrong provenance")
         for lane, proof in zip(load(dataset / "protocol.json")["lanes"], summary["originals"], strict=True):
             require(lane["seed"] == proof["seed"] and proof["contact_input_qualified"], "Original role or contact admission differs")
-            if next_registration:
+            if next_registration or child_registration or root_expanded:
                 case = dataset / "raw" / f"{lane['seed']}-parent"
                 receipt_path = case / "verified.json"
                 receipt = load(receipt_path)
@@ -404,7 +469,7 @@ def run(study, parent, output, device, protected, next_registration, extra_regis
             sources.append(s)
             print_row(s["audit"])
     require(len(sources) >= 3, "Insufficient complete exact original TRAIN credits")
-    add_advantages(sources, protected=protected)
+    add_advantages(sources, protected=protected, bomb_spend_cost=bomb_spend_cost)
     a, b = (torch.cat([e["adv"][arm] for e in sources]) for arm in ARMS)
     scale = torch.cat((a, b)).std()
     layers, arms = {}, {}
@@ -423,16 +488,17 @@ def run(study, parent, output, device, protected, next_registration, extra_regis
     base.cpu()
     sample = torch.rand(3, 2, 112, 96)
     for arm, layer in layers.items():
-        actor = (FusedOriginalPolicyUpdate(root, upstream, layer) if next_registration else OriginalPolicyUpdate(base, layer)).eval()
+        fused = bool(next_registration or child_registration or root_expanded)
+        actor = (FusedOriginalPolicyUpdate(root, upstream, layer) if fused else OriginalPolicyUpdate(base, layer)).eval()
         path = output / f"{arm}.ts"
         with torch.no_grad():
-            export = (fuse_linear_export(root, upstream, layer) if next_registration
+            export = (fuse_linear_export(root, upstream, layer) if fused
                       else torch.jit.trace(actor, sample[:1]))
             export.save(str(path))
             native = torch.jit.load(str(path))(sample)
             require(all(torch.allclose(u, v, atol=3e-5, rtol=3e-5) for u, v in zip(actor(sample), native, strict=True)),
                     "Export changes the original actor ABI")
-            if next_registration:
+            if fused:
                 reference = OriginalPolicyUpdate(root, layer).eval()
                 z = hidden(root, sample)
                 current = base(sample)
@@ -463,4 +529,10 @@ if __name__ == "__main__":
     parser.add_argument("--protected", action="store_true")
     parser.add_argument("--next-registration")
     parser.add_argument("--extra-registration")
+    parser.add_argument("--momentum-registration")
+    parser.add_argument("--child-registration")
+    parser.add_argument("--bomb-spend-cost", type=float, default=0.)
+    parser.add_argument("--root-expanded", action="store_true")
+    parser.add_argument("--root-momentum-registration")
+    parser.add_argument("--root-entropy-registration")
     run(**vars(parser.parse_args()))

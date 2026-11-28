@@ -40,4 +40,25 @@ Four new held pairs compare this update to the actual rollout parent. Eight addi
 
 [Second update checkpoint and results](generation-two/report.json) · [Complete original contact ledger](next-train/direct-contact-summary.json) · [TRAIN original archive on Accelerator](https://github.com/Moonbow1969/touhou-training/releases/download/camera-training-2026-11-26/th07-original-contact-ppo-next-train-accelerator.zip) · [TRAIN original archive on Endeavor](https://github.com/Moonbow1969/touhou-training/releases/download/camera-training-2026-11-26/th07-original-contact-ppo-next-train-endeavor.zip) · [Second generation native protocol](generation-two-original/protocol.json) · [Additional TRAIN protocol](scale-train/protocol.json)
 
+## Independent original follow-up
+
+| Verified Normal Game Start comparison | Visible Letty | Arrived with a spare | Stage 2 | Real ending | Raw Bombs | Mean paired final Stage 1 ticks |
+| --- | --- | --- | --- | --- | --- | --- |
+| First PPO versus behavior parent, 8 new pairs | 6/8 versus 4/8 | 2/8 versus 0/8 | 0/8 each | 0/8 each | 66 versus 63 | +1,069 [−552, +2,544] |
+| Second PPO versus its first PPO parent, 4 new pairs | 3/4 versus 1/4 | 1/4 versus 0/4 | 0/4 each | 0/4 each | 32 versus 27 | +1,455 [−1,243, +3,384] |
+
+Intervals are 95% original-pair bootstraps. Each arm lost every starting life. The first PPO's independent death-density ratio was 0.839 [0.655, 1.091]. Seven completely exact control pairs, excluding the independently verified credit that skipped a decision, gave +1,356 [−430, +2,862]. Both intervals span zero. The second PPO's death-density ratio was 0.773 [0.550, 1.258]. The progress and resource outcomes remain too uncertain for promotion.
+
+The independent four-credit Bomb-cost shadow keeps the other logits and value exactly identical. The −0.03 cost on confirmed non-rescue spends reduced mean Bomb action probability from 1.7541% to 1.7433% on 1,161 controllable and physically stocked camera decisions. That is a 0.0109 percentage-point shift. We reserved this actor for offline comparison.
+
+[Eight-pair outcomes and strict timing sensitivity](independent-confirmation/expanded-resource-summary.json) · [Eight-pair figure](independent-confirmation/pairs.png) · [First PPO independent Accelerator archive](https://github.com/Moonbow1969/touhou-training/releases/download/camera-training-2026-11-26/th07-original-contact-ppo-confirmation-accelerator.zip) · [First PPO independent Endeavor archive](https://github.com/Moonbow1969/touhou-training/releases/download/camera-training-2026-11-26/th07-original-contact-ppo-confirmation-endeavor.zip) · [Second PPO four-pair outcomes](generation-two-original/expanded-resource-summary.json) · [Second PPO first registered pair video](https://github.com/Moonbow1969/touhou-training/releases/download/camera-training-2026-11-26/th07-original-normal-ppo-generation-two-first-pair.mp4) · [Bomb-cost logits comparison](budget-pilot/independent-certified-shadow.json)
+
+## More originals with a fixed update
+
+The larger second-generation fit uses 20,770 verified decisions and 43 direct contacts from 14 strict original credits across Accelerator, Endeavor and Momentum. Two additional physical credits remain in the archive but missed the strict action-timing criterion. The same fit without Momentum used 16,819 verified decisions. We froze the larger output and registered a direct original comparison to the smaller second-generation policy.
+
+The independent retry from the original behavior checkpoint admits 14 different strict normal credits, 21,542 decisions and 42 direct contacts. We kept the training rule and observation unchanged when increasing the cohort, and registered a separate four-pair comparison against the same original checkpoint. Both are material training runs with independent held matches. Evaluation of this retry does not mix in either earlier held roster.
+
+[Large second-generation optimizer](three-host/report.json) · [Momentum original TRAIN archive](https://github.com/Moonbow1969/touhou-training/releases/download/camera-training-2026-11-26/th07-original-contact-ppo-momentum-train-momentum.zip) · [Larger model native registration](three-host-original/protocol.json) · [Original-root retry optimizer](root-expanded/report.json) · [Root retry native registration](root-expanded-original/protocol.json) · [Third generation original TRAIN registration](generation-three-train/protocol.json)
+
 [Joint-ratio protocol and optimizer results](ablation/report.json) · [Protected protocol and optimizer results](protected/report.json) · [Held registration](original/protocol.json) · [Original data and hashes](../th07-ordinary-contact-expansion) · [Claude design review](https://claude.ai/chat/7bf1d0e4-51c9-4d43-94d2-81d6c510dda9)

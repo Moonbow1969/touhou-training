@@ -1,0 +1,35 @@
+{
+  "arms": [
+    "miss",
+    "contact"
+  ],
+  "batch": 256,
+  "bomb": "Both arms use the exact same miss-clock values and advantages for Bomb. PPO clips each factor independently. Other action likelihood terms are excluded only through fully certified contact-lock intervals. Their critics use the corresponding reward chronology.",
+  "bomb_kl_cap": 0.0005,
+  "bomb_spend_cost": 0.0,
+  "device": "cuda",
+  "epochs": 3,
+  "gamma_per_four_native_ticks": 0.999,
+  "head_kl_caps": [
+    0.0011,
+    0.0002,
+    0.0002,
+    0.0005
+  ],
+  "joint_kl_cap": 0.002,
+  "lambda_per_four_native_ticks": 0.99,
+  "lr": 0.0003,
+  "miss_cost": 1.0,
+  "model": "Frozen legacy camera and value. Zero-initialized linear logit residual on all four sampled action heads; leave-one-original-out ridge value nuisance is used only during actor fitting.",
+  "parent_sha256": "a6e1dec1625af50e214f141a4e405795fbdae905d78c4b887e423de0bca6a77e",
+  "protected": true,
+  "reward": "Four-tick native progress integrated over actual duration, one unit at a verified physical Stage 2 entry, and one loss for every committed miss. An original Stage 2 entry is an absorbing success for the Stage 1 objective. The contact arm assigns that loss to the first witnessed vulnerable contact decision, preserving earlier discounted payoff. There is no penalty for a rescued contact, no generic Bomb penalty, and zero terminal bootstrap.",
+  "role": "train",
+  "rosters": {
+    "th07-ordinary-contact-ack-pilot": "77eebf40602438fdffe6fd7238d82af680382a65e7621f920fd8c298dd0de18d",
+    "th07-ordinary-contact-expansion": "82331bea0673bc26004b5c9deb4afa298cf3738716080941869162d9194e64c4",
+    "th07-ordinary-contact-fast-read-extension": "0ca41ffe1969c27606e7fb6c710e8228bf65811acfdd410a428b5d5fd1d058a3",
+    "th07-ordinary-contact-fast-read-pilot": "716f1e3f0611696742124a4bf8890750a588196933dba5097cacd3e1b6b24b47",
+    "th07-ordinary-contact-train": "5dfa48899491d612fc2f46a6f5928b04ef92baeaffd85c65c40930b121b81ffb"
+  }
+}

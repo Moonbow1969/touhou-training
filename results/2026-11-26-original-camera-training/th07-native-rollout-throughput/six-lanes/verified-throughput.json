@@ -1,0 +1,2820 @@
+{
+  "role": "Read-only timing across independent ordinary source cohorts.",
+  "registered": 32,
+  "verified": 32,
+  "awaiting": [],
+  "earlier_four_lane_comparison": {
+    "shared_seconds": 105.657,
+    "native_ticks": 21234,
+    "windows": 2,
+    "native_ticks_per_second": 200.97106675374087,
+    "note": "Earlier four-lane, two-host sources and timing method. This is a historical throughput comparison across different originals, host loads, lane placement and overlap duration."
+  },
+  "physical_cpu_placement": {
+    "accelerator": {
+      "placement": [
+        {
+          "study": "th07-contact-ppo-confirmation",
+          "logical_cpus": [
+            2,
+            4,
+            6
+          ],
+          "package_and_core": [
+            [
+              "0",
+              "4"
+            ],
+            [
+              "0",
+              "8"
+            ],
+            [
+              "0",
+              "12"
+            ]
+          ],
+          "siblings": [
+            "2-3",
+            "4-5",
+            "6-7"
+          ]
+        },
+        {
+          "study": "th07-contact-ppo-generation-two-original",
+          "logical_cpus": [
+            16,
+            18,
+            20
+          ],
+          "package_and_core": [
+            [
+              "0",
+              "32"
+            ],
+            [
+              "0",
+              "34"
+            ],
+            [
+              "0",
+              "36"
+            ]
+          ],
+          "siblings": [
+            "16",
+            "18",
+            "20"
+          ]
+        },
+        {
+          "study": "th07-contact-ppo-train-scale-pilot",
+          "logical_cpus": [
+            8,
+            17,
+            19
+          ],
+          "package_and_core": [
+            [
+              "0",
+              "16"
+            ],
+            [
+              "0",
+              "33"
+            ],
+            [
+              "0",
+              "35"
+            ]
+          ],
+          "siblings": [
+            "8-9",
+            "17",
+            "19"
+          ]
+        }
+      ],
+      "separate_physical_cores": true,
+      "boot_sha256": "ad52608ecf9903755c8d8e74aa9cbefed761411030b28a6a4336c34333761bef"
+    },
+    "endeavor": {
+      "placement": [
+        {
+          "study": "th07-contact-ppo-confirmation",
+          "logical_cpus": [
+            4,
+            6,
+            8
+          ],
+          "package_and_core": [
+            [
+              "0",
+              "4"
+            ],
+            [
+              "0",
+              "6"
+            ],
+            [
+              "0",
+              "8"
+            ]
+          ],
+          "siblings": [
+            "4,20",
+            "6,22",
+            "8,24"
+          ]
+        },
+        {
+          "study": "th07-contact-ppo-generation-two-original",
+          "logical_cpus": [
+            10,
+            12,
+            14
+          ],
+          "package_and_core": [
+            [
+              "0",
+              "10"
+            ],
+            [
+              "0",
+              "12"
+            ],
+            [
+              "0",
+              "14"
+            ]
+          ],
+          "siblings": [
+            "10,26",
+            "12,28",
+            "14,30"
+          ]
+        },
+        {
+          "study": "th07-contact-ppo-train-scale-pilot",
+          "logical_cpus": [
+            1,
+            3,
+            5
+          ],
+          "package_and_core": [
+            [
+              "0",
+              "1"
+            ],
+            [
+              "0",
+              "3"
+            ],
+            [
+              "0",
+              "5"
+            ]
+          ],
+          "siblings": [
+            "1,17",
+            "3,19",
+            "5,21"
+          ]
+        }
+      ],
+      "separate_physical_cores": true,
+      "boot_sha256": "de025534672b6165ffd7d9d0836c7361f642e436608728e6065d54136af86afe"
+    }
+  },
+  "method": "Use original native application of the first policy command through first observed native terminal tick. Form intersections of complete intervals only. Native transitions require both adjacent tick rows to lie within the shared time. Actual applied commands are counted directly. One-source policy windows count two within-interval command boundaries. Individual observer poll timestamps are absent. Only whole-credit poll and rejection totals are available.",
+  "clock_method": "For each remote observation in a fresh bounded SSH round trip, its mapping lies between the Windows QueryPerformanceCounter send and return. Expand each calibration offset interval by an explicit relative frequency-drift allowance of 1000 ppm back to the credit, then intersect all applicable clock bounds. Erode both endpoints and count only events robust to the remaining interval. Within-host results use a single native monotonic clock. UTC is an approximate label only.",
+  "clock_samples": {
+    "clocks-highres-checkpoint.json": "5ffccf5a543bfaf1683948cb2203cdd5bd7eb63da9d486bb18e0da30a5615bfb",
+    "clocks-highres-final.json": "887c6a26056db63ee8c9b7f8ada9b6a0becbc0f8f3e729df339371bf26d94b07",
+    "clocks-highres-initial.json": "7871229cc99304d5069d971deed19f4be79f7ade475e7abf0d2f01b1e133a2d0",
+    "clocks-highres-mid.json": "525d5ae31aedf8b3d118019914e000ef118ab47ee2308170ed796920b9a30948"
+  },
+  "clock_drift_allowance_ppm": 1000,
+  "local_clock": "Windows perf_counter_ns",
+  "source_protocols": {
+    "th07-contact-ppo-confirmation": "2558de36da2f3d56118071bf3f30b15c12694b3a2bcd058ad6f0a7e295c93284",
+    "th07-contact-ppo-generation-two-original": "e025afcde08ceded78aae9eba38797e031cfa0dd76435b43d86f0e70f970d167",
+    "th07-contact-ppo-train-scale-pilot": "c71503d9feb6f2dde72c54255b31a017705431d34924a25dd56be2613bf6c70d"
+  },
+  "native_credit_sources": [
+    {
+      "host": "accelerator",
+      "seed": 21770831,
+      "arm": "parent",
+      "physical_cpu_ids": [
+        2,
+        4,
+        6
+      ],
+      "role": "held",
+      "study": "th07-contact-ppo-confirmation",
+      "receipt_sha256": "98456866cf2898476b088ece7d9977eead8a240769d381bf4c78b97e7cc59d33",
+      "transfer_sha256": "b330773ea2ef75cb5c101598dcac194e9acd50b82e526801f5713eb59ef6d9c7",
+      "native_sha256": "ac6510c7ac96baab7a9f42789f92fbe15cea0cf1782643ffd74e8bfaa122efdd",
+      "applied_sha256": "372686274a4938cabe5ff9744828c2fb90fb05dbf54a7edf5f9e26d2916325aa",
+      "poll_distribution_sha256": "beb4b638d7ba6f9a7da486529221235b37b8b1a337582fd9a1745cbc60b19606",
+      "full_observer_polls": 143067,
+      "full_observer_rejected": 372,
+      "full_native_csv_rows": 6154,
+      "full_unique_native_ticks": 4924,
+      "full_duplicate_native_rows": 1230,
+      "missing_direct_tick_observations": 1,
+      "full_sampled_policy_actions": 1230,
+      "full_complete_policy_windows": 1230,
+      "full_strict_four_tick_windows": 1230,
+      "full_partial_policy_windows": 0,
+      "full_nonexact_policy_windows": 0,
+      "full_skipped_policy_decisions": 0,
+      "full_stale_policy_windows": 0,
+      "nonexact_sequences": [],
+      "native_interval_ns": [
+        65519109396109,
+        65601100517810
+      ],
+      "terminal_tick": 4924,
+      "first_action_tick": 4,
+      "local_minus_native_offset_ns": [
+        1478727099277750,
+        1478728856273643
+      ],
+      "active_wall_seconds": 81.991121701
+    },
+    {
+      "host": "accelerator",
+      "seed": 21770831,
+      "arm": "contact",
+      "physical_cpu_ids": [
+        2,
+        4,
+        6
+      ],
+      "role": "held",
+      "study": "th07-contact-ppo-confirmation",
+      "receipt_sha256": "1a21a6849c9daefad2a40d1fc29ce91ba8b9ecb2096efc31d9a06e06e6b0a09f",
+      "transfer_sha256": "d0d05d01b40f900d26f1bd27d58abe9f3df453efe9bb78e1ffe0dfd5c1f76457",
+      "native_sha256": "47455f6df0fc8cf0afef09e3467c797ae138c325a57e9ced7a737de66b5ae5dc",
+      "applied_sha256": "007a08f8ea4777ac1fb8d30030d000a1da667ca7e364b92e494e8edef032f916",
+      "poll_distribution_sha256": "b03269b55c2e670f00b6a61fe1db06134277ae6b9acf36ad97cd57b1265f737d",
+      "full_observer_polls": 258334,
+      "full_observer_rejected": 728,
+      "full_native_csv_rows": 11087,
+      "full_unique_native_ticks": 8870,
+      "full_duplicate_native_rows": 2217,
+      "missing_direct_tick_observations": 0,
+      "full_sampled_policy_actions": 2217,
+      "full_complete_policy_windows": 2216,
+      "full_strict_four_tick_windows": 2216,
+      "full_partial_policy_windows": 1,
+      "full_nonexact_policy_windows": 0,
+      "full_skipped_policy_decisions": 0,
+      "full_stale_policy_windows": 0,
+      "nonexact_sequences": [],
+      "native_interval_ns": [
+        65627801566409,
+        65775569064530
+      ],
+      "terminal_tick": 8869,
+      "first_action_tick": 4,
+      "local_minus_native_offset_ns": [
+        1478727207969920,
+        1478728747581472
+      ],
+      "active_wall_seconds": 147.767498121
+    },
+    {
+      "host": "accelerator",
+      "seed": 21770832,
+      "arm": "contact",
+      "physical_cpu_ids": [
+        2,
+        4,
+        6
+      ],
+      "role": "held",
+      "study": "th07-contact-ppo-confirmation",
+      "receipt_sha256": "b5596ed1de7ec3300578e4d705e08823df18ee6b5c52df36d8c46a312a631418",
+      "transfer_sha256": "266679750849442b112a0dc77ba05f9d695c3a709b1fde7892c8c60301653e30",
+      "native_sha256": "c4f3229117c46c7d61b57f81909be7c8aa5f7c47c02313c30475b220e60f2623",
+      "applied_sha256": "10cb4a2fbeb7562fd25b3de96a61d619f77a3faf6938868932e8f7fd19e7b6bf",
+      "poll_distribution_sha256": "4ccefbe91f66e2bcba6fb88e7c804d9fed89181bd3196704ae7bf28404e4a64f",
+      "full_observer_polls": 236116,
+      "full_observer_rejected": 776,
+      "full_native_csv_rows": 10196,
+      "full_unique_native_ticks": 8157,
+      "full_duplicate_native_rows": 2039,
+      "missing_direct_tick_observations": 1,
+      "full_sampled_policy_actions": 2039,
+      "full_complete_policy_windows": 2038,
+      "full_strict_four_tick_windows": 2038,
+      "full_partial_policy_windows": 1,
+      "full_nonexact_policy_windows": 0,
+      "full_skipped_policy_decisions": 0,
+      "full_stale_policy_windows": 0,
+      "nonexact_sequences": [],
+      "native_interval_ns": [
+        65802079285794,
+        65938002505428
+      ],
+      "terminal_tick": 8157,
+      "first_action_tick": 4,
+      "local_minus_native_offset_ns": [
+        1478727382247639,
+        1478728573303753
+      ],
+      "active_wall_seconds": 135.923219634
+    },
+    {
+      "host": "accelerator",
+      "seed": 21770832,
+      "arm": "parent",
+      "physical_cpu_ids": [
+        2,
+        4,
+        6
+      ],
+      "role": "held",
+      "study": "th07-contact-ppo-confirmation",
+      "receipt_sha256": "4b25d2617923fb8ed8cf99388db086a73465f21442fe60475da66b1a976d3b84",
+      "transfer_sha256": "0685aa59f4e2e756874acb2a87f9008d69d62be6b3e2941ef954d9f25e138977",
+      "native_sha256": "362fbc6dcef3136585e43552f14b9d22415894ecd64f8d6a99c164c7d87d61cc",
+      "applied_sha256": "18c26a645eb893b91e2a10b7ebf296aa6a7595feb5652c1b5ff874d519ef372c",
+      "poll_distribution_sha256": "60dc7e89de31e565604574c148bb4dff47a620b62d50ce8a49fde27e4fb0a015",
+      "full_observer_polls": 179417,
+      "full_observer_rejected": 686,
+      "full_native_csv_rows": 7806,
+      "full_unique_native_ticks": 6245,
+      "full_duplicate_native_rows": 1561,
+      "missing_direct_tick_observations": 1,
+      "full_sampled_policy_actions": 1561,
+      "full_complete_policy_windows": 1560,
+      "full_strict_four_tick_windows": 1560,
+      "full_partial_policy_windows": 1,
+      "full_nonexact_policy_windows": 0,
+      "full_skipped_policy_decisions": 0,
+      "full_stale_policy_windows": 0,
+      "nonexact_sequences": [],
+      "native_interval_ns": [
+        65966086636876,
+        66070120518135
+      ],
+      "terminal_tick": 6245,
+      "first_action_tick": 4,
+      "local_minus_native_offset_ns": [
+        1478727546254991,
+        1478728409296402
+      ],
+      "active_wall_seconds": 104.033881259
+    },
+    {
+      "host": "accelerator",
+      "seed": 21770833,
+      "arm": "parent",
+      "physical_cpu_ids": [
+        2,
+        4,
+        6
+      ],
+      "role": "held",
+      "study": "th07-contact-ppo-confirmation",
+      "receipt_sha256": "209dc36224988bd5d48e35c04355b0b58940397229e423ec96c9a97cd8fddedf",
+      "transfer_sha256": "125fc99c466f7fcaa1a9617c6aa24cdde10dcbe336a528b03e15ce8c62c71bf8",
+      "native_sha256": "075580a92eb5452e66130da4ce15aba1c8bc98b59acc67ccbaadc892995ab3aa",
+      "applied_sha256": "7b5d6eb54a1029e52081a5b2fafa5ffbb1abfbdfba1195dd3a2fdd3655ef3e99",
+      "poll_distribution_sha256": "6f962c18bb69a6977e43bcc290059651aa344abc8873ef32e1f0ad88b1bfeec5",
+      "full_observer_polls": 154355,
+      "full_observer_rejected": 565,
+      "full_native_csv_rows": 6679,
+      "full_unique_native_ticks": 5344,
+      "full_duplicate_native_rows": 1335,
+      "missing_direct_tick_observations": 1,
+      "full_sampled_policy_actions": 1335,
+      "full_complete_policy_windows": 1335,
+      "full_strict_four_tick_windows": 1335,
+      "full_partial_policy_windows": 0,
+      "full_nonexact_policy_windows": 0,
+      "full_skipped_policy_decisions": 0,
+      "full_stale_policy_windows": 0,
+      "nonexact_sequences": [],
+      "native_interval_ns": [
+        66097595248042,
+        66186771518583
+      ],
+      "terminal_tick": 5344,
+      "first_action_tick": 4,
+      "local_minus_native_offset_ns": [
+        1478727677763602,
+        1478728277787791
+      ],
+      "active_wall_seconds": 89.176270541
+    },
+    {
+      "host": "accelerator",
+      "seed": 21770833,
+      "arm": "contact",
+      "physical_cpu_ids": [
+        2,
+        4,
+        6
+      ],
+      "role": "held",
+      "study": "th07-contact-ppo-confirmation",
+      "receipt_sha256": "3be7dfd5c402cea7b0d3c309812850319a0026255f992e1ab7a09376937a50e8",
+      "transfer_sha256": "3774751b660b0361f571570c1dc799c66547ad2ccf0e018e8962c2636fae2c82",
+      "native_sha256": "36c9024f1ccd94bb9b8f396cff8bc4326ba0df759a2a7cf7990a2a6c28c3293d",
+      "applied_sha256": "5c7869cae578bf99289e40851580655f1a5f109c33012188940e2bb26f3f2b7c",
+      "poll_distribution_sha256": "296f2c42337a2115d496273c5216d9f854e4807c59af8f5edf4d14c69e15d4aa",
+      "full_observer_polls": 209803,
+      "full_observer_rejected": 710,
+      "full_native_csv_rows": 9050,
+      "full_unique_native_ticks": 7241,
+      "full_duplicate_native_rows": 1809,
+      "missing_direct_tick_observations": 0,
+      "full_sampled_policy_actions": 1809,
+      "full_complete_policy_windows": 1809,
+      "full_strict_four_tick_windows": 1809,
+      "full_partial_policy_windows": 0,
+      "full_nonexact_policy_windows": 0,
+      "full_skipped_policy_decisions": 0,
+      "full_stale_policy_windows": 0,
+      "nonexact_sequences": [],
+      "native_interval_ns": [
+        66213984497142,
+        66334571520843
+      ],
+      "terminal_tick": 7240,
+      "first_action_tick": 4,
+      "local_minus_native_offset_ns": [
+        1478727794152851,
+        1478728161398542
+      ],
+      "active_wall_seconds": 120.587023701
+    },
+    {
+      "host": "accelerator",
+      "seed": 21770834,
+      "arm": "contact",
+      "physical_cpu_ids": [
+        2,
+        4,
+        6
+      ],
+      "role": "held",
+      "study": "th07-contact-ppo-confirmation",
+      "receipt_sha256": "17a503644e29b2c3b3bacd0fdc376ee9077df8bed789a7b3369060b05082ee2d",
+      "transfer_sha256": "d47e57f8c2e1f1b34ade7eb9aab1a93a63e285225922733317c18054975be9d0",
+      "native_sha256": "6180edbd916b4f21482c10655997381d33890c9919923518eaba65da76d4f7a7",
+      "applied_sha256": "495d9fc75eeab022ad9712c524c4bc37c672eeb50d050a54b7231dfe22bc528f",
+      "poll_distribution_sha256": "c47bdde44a9771cdf969bfb6ce67fcbd5df919094bd8913fb9941a8bbf8227e8",
+      "full_observer_polls": 119811,
+      "full_observer_rejected": 356,
+      "full_native_csv_rows": 5167,
+      "full_unique_native_ticks": 4134,
+      "full_duplicate_native_rows": 1033,
+      "missing_direct_tick_observations": 0,
+      "full_sampled_policy_actions": 1033,
+      "full_complete_policy_windows": 1032,
+      "full_strict_four_tick_windows": 1032,
+      "full_partial_policy_windows": 1,
+      "full_nonexact_policy_windows": 0,
+      "full_skipped_policy_decisions": 0,
+      "full_stale_policy_windows": 0,
+      "nonexact_sequences": [],
+      "native_interval_ns": [
+        66361305145583,
+        66430122501039
+      ],
+      "terminal_tick": 4133,
+      "first_action_tick": 4,
+      "local_minus_native_offset_ns": [
+        1478727941473499,
+        1478728014077893
+      ],
+      "active_wall_seconds": 68.817355456
+    },
+    {
+      "host": "accelerator",
+      "seed": 21770834,
+      "arm": "parent",
+      "physical_cpu_ids": [
+        2,
+        4,
+        6
+      ],
+      "role": "held",
+      "study": "th07-contact-ppo-confirmation",
+      "receipt_sha256": "401615cf37138a31047609c4948280d7c91079c433e8055bd28ba636ffbea309",
+      "transfer_sha256": "48da0b6e7a387f874053a0341469f834e44a9acb603e4829774f3a29ba12871c",
+      "native_sha256": "e6bd75cfd60ff050584dff1214f1608f353ceb86dd0f7b3c68b6711030ed3b03",
+      "applied_sha256": "0858d8860891952c5ef3e3d1a75e6c354fb523a16afd4d3c2364aa23c401cbb1",
+      "poll_distribution_sha256": "5cfb57e6935c8d3c5751f8f8dc51c5c5eabeaa6ca959261ea4a566cc60206d79",
+      "full_observer_polls": 198837,
+      "full_observer_rejected": 502,
+      "full_native_csv_rows": 8523,
+      "full_unique_native_ticks": 6819,
+      "full_duplicate_native_rows": 1704,
+      "missing_direct_tick_observations": 0,
+      "full_sampled_policy_actions": 1704,
+      "full_complete_policy_windows": 1703,
+      "full_strict_four_tick_windows": 1703,
+      "full_partial_policy_windows": 1,
+      "full_nonexact_policy_windows": 0,
+      "full_skipped_policy_decisions": 0,
+      "full_stale_policy_windows": 0,
+      "nonexact_sequences": [],
+      "native_interval_ns": [
+        66456234026705,
+        66569807513560
+      ],
+      "terminal_tick": 6818,
+      "first_action_tick": 4,
+      "local_minus_native_offset_ns": [
+        1478727857618355,
+        1478728095057446
+      ],
+      "active_wall_seconds": 113.573486855
+    },
+    {
+      "host": "endeavor",
+      "seed": 21770835,
+      "arm": "contact",
+      "physical_cpu_ids": [
+        4,
+        6,
+        8
+      ],
+      "role": "held",
+      "study": "th07-contact-ppo-confirmation",
+      "receipt_sha256": "e813a3208659cfc99b60336868e7d8e8366fdad47a49c3e80e580b5c8ed1fb1f",
+      "transfer_sha256": "389f72579b94348833a757027ff6f039a8b6c8ff36dc525714878cbcd14edcee",
+      "native_sha256": "fcbf781ba877a758fe936d6c69f09482fee7a8da0562c203bc6f7d62620b678e",
+      "applied_sha256": "a80d0dcb4eb1d3bd5ca3c338856ac334289a9fbe37982036e40ee4fa45560efa",
+      "poll_distribution_sha256": "c916e7c593b3190b21fe670f3473ec5424fb2c1270319f95ddee126e92573e43",
+      "full_observer_polls": 257910,
+      "full_observer_rejected": 1337,
+      "full_native_csv_rows": 8475,
+      "full_unique_native_ticks": 6781,
+      "full_duplicate_native_rows": 1694,
+      "missing_direct_tick_observations": 0,
+      "full_sampled_policy_actions": 1694,
+      "full_complete_policy_windows": 1694,
+      "full_strict_four_tick_windows": 1694,
+      "full_partial_policy_windows": 0,
+      "full_nonexact_policy_windows": 0,
+      "full_skipped_policy_decisions": 0,
+      "full_stale_policy_windows": 0,
+      "nonexact_sequences": [],
+      "native_interval_ns": [
+        8623824121538541,
+        8623988571220122
+      ],
+      "terminal_tick": 6780,
+      "first_action_tick": 4,
+      "local_minus_native_offset_ns": [
+        -7079568486526977,
+        -7079566748944880
+      ],
+      "active_wall_seconds": 164.449681581
+    },
+    {
+      "host": "endeavor",
+      "seed": 21770835,
+      "arm": "parent",
+      "physical_cpu_ids": [
+        4,
+        6,
+        8
+      ],
+      "role": "held",
+      "study": "th07-contact-ppo-confirmation",
+      "receipt_sha256": "2b4b4d82c53e11c277fa5f127de6be63d599e99308d60ba3b5ddb945ec567019",
+      "transfer_sha256": "bedb7d2e51c221aefacfac8e4236efd74a8e27d205cc93bf5bfc912c35538763",
+      "native_sha256": "84376a7976a11bd680bcd5e21de13db36bf4152caa85260cb6055ba3fd0afca0",
+      "applied_sha256": "f06ca2bf6537ae10d5815b8afff27053b0abb36b25abf51274786dcb1c471e4c",
+      "poll_distribution_sha256": "2047939a6cce1af9f3f4f5ab9193eb4053b60b036523226b4377f189e21af705",
+      "full_observer_polls": 141819,
+      "full_observer_rejected": 777,
+      "full_native_csv_rows": 4493,
+      "full_unique_native_ticks": 3595,
+      "full_duplicate_native_rows": 898,
+      "missing_direct_tick_observations": 1,
+      "full_sampled_policy_actions": 898,
+      "full_complete_policy_windows": 897,
+      "full_strict_four_tick_windows": 897,
+      "full_partial_policy_windows": 1,
+      "full_nonexact_policy_windows": 0,
+      "full_skipped_policy_decisions": 0,
+      "full_stale_policy_windows": 0,
+      "nonexact_sequences": [],
+      "native_interval_ns": [
+        8624031760434198,
+        8624121141369284
+      ],
+      "terminal_tick": 3595,
+      "first_action_tick": 4,
+      "local_minus_native_offset_ns": [
+        -7079568278888081,
+        -7079566956583776
+      ],
+      "active_wall_seconds": 89.380935086
+    },
+    {
+      "host": "endeavor",
+      "seed": 21770836,
+      "arm": "parent",
+      "physical_cpu_ids": [
+        4,
+        6,
+        8
+      ],
+      "role": "held",
+      "study": "th07-contact-ppo-confirmation",
+      "receipt_sha256": "2ea82f07f86f6441ea024074c98739d491e72ba31636e67bbc0af2d5f7c751fe",
+      "transfer_sha256": "948ad079a5dec70f919f4817a804db1635854156aed84bef3b5417df626c5876",
+      "native_sha256": "023562d9d6715ac2bf3cdb1203289cc0258f06af09551fd9253be1deaf6a5846",
+      "applied_sha256": "dd057938429df65485aa3d3ead5784712543f86b0a70c30ec1fa3ddec51cd9d7",
+      "poll_distribution_sha256": "eb1ac8d77485bab7002828bc8f9354d15369fe0371ec206158ffc82bb0ba8dd2",
+      "full_observer_polls": 161049,
+      "full_observer_rejected": 793,
+      "full_native_csv_rows": 5167,
+      "full_unique_native_ticks": 4134,
+      "full_duplicate_native_rows": 1033,
+      "missing_direct_tick_observations": 1,
+      "full_sampled_policy_actions": 1033,
+      "full_complete_policy_windows": 1032,
+      "full_strict_four_tick_windows": 1032,
+      "full_partial_policy_windows": 1,
+      "full_nonexact_policy_windows": 0,
+      "full_skipped_policy_decisions": 0,
+      "full_stale_policy_windows": 0,
+      "nonexact_sequences": [],
+      "native_interval_ns": [
+        8624156928775176,
+        8624258449512285
+      ],
+      "terminal_tick": 4134,
+      "first_action_tick": 4,
+      "local_minus_native_offset_ns": [
+        -7079568153719740,
+        -7079567081752117
+      ],
+      "active_wall_seconds": 101.520737109
+    },
+    {
+      "host": "endeavor",
+      "seed": 21770836,
+      "arm": "contact",
+      "physical_cpu_ids": [
+        4,
+        6,
+        8
+      ],
+      "role": "held",
+      "study": "th07-contact-ppo-confirmation",
+      "receipt_sha256": "0cfec349b6e8a98370da82ac0a1dff56403db13b380c325d1639790312892d5a",
+      "transfer_sha256": "0d18b38e3676ee74fcddc6ff400b20021faad149668c619e907b74c945c9c6db",
+      "native_sha256": "7dc9c9ad710c4ea95503cab10f84cf3036af779009c4a7bbfc1e212181e097f5",
+      "applied_sha256": "a2b8cc32d60ef5c14e56787abb47fab45e110430926fc7db2d967326859aee01",
+      "poll_distribution_sha256": "7f93ba2d6c01109b588519d381d2ae50e5edd9ca3b800ec58da572e79585b626",
+      "full_observer_polls": 252143,
+      "full_observer_rejected": 1451,
+      "full_native_csv_rows": 8363,
+      "full_unique_native_ticks": 6691,
+      "full_duplicate_native_rows": 1672,
+      "missing_direct_tick_observations": 2,
+      "full_sampled_policy_actions": 1672,
+      "full_complete_policy_windows": 1672,
+      "full_strict_four_tick_windows": 1672,
+      "full_partial_policy_windows": 0,
+      "full_nonexact_policy_windows": 0,
+      "full_skipped_policy_decisions": 0,
+      "full_stale_policy_windows": 0,
+      "nonexact_sequences": [],
+      "native_interval_ns": [
+        8624295891584441,
+        8624455267473566
+      ],
+      "terminal_tick": 6692,
+      "first_action_tick": 4,
+      "local_minus_native_offset_ns": [
+        -7079568014756931,
+        -7079567220714926
+      ],
+      "active_wall_seconds": 159.375889125
+    },
+    {
+      "host": "endeavor",
+      "seed": 21770837,
+      "arm": "contact",
+      "physical_cpu_ids": [
+        4,
+        6,
+        8
+      ],
+      "role": "held",
+      "study": "th07-contact-ppo-confirmation",
+      "receipt_sha256": "94349aac48fe6d8ed1576850b0bf3c37659a0743974ea8768b8855f893bf03de",
+      "transfer_sha256": "7ccd0da3a83c302dfef1113b0c7be16a3f456bb5dfeb23d52e436d601e5fe637",
+      "native_sha256": "61262c637cc4a5568e9ff987b99fce2ecd162be726a492437435b48d3d35203b",
+      "applied_sha256": "974721ef2692f41303e31ff63c41a12550c136f72926bd003b0b324bdea3c137",
+      "poll_distribution_sha256": "04259a6309ed5e1ebf908d8d87b941ae5aa7453b47ac92ed58cd6531859b8c1f",
+      "full_observer_polls": 239583,
+      "full_observer_rejected": 1843,
+      "full_native_csv_rows": 7762,
+      "full_unique_native_ticks": 6210,
+      "full_duplicate_native_rows": 1552,
+      "missing_direct_tick_observations": 0,
+      "full_sampled_policy_actions": 1552,
+      "full_complete_policy_windows": 1551,
+      "full_strict_four_tick_windows": 1551,
+      "full_partial_policy_windows": 1,
+      "full_nonexact_policy_windows": 0,
+      "full_skipped_policy_decisions": 0,
+      "full_stale_policy_windows": 0,
+      "nonexact_sequences": [],
+      "native_interval_ns": [
+        8624496367568713,
+        8624649590016189
+      ],
+      "terminal_tick": 6209,
+      "first_action_tick": 4,
+      "local_minus_native_offset_ns": [
+        -7079567814280947,
+        -7079567421190910
+      ],
+      "active_wall_seconds": 153.222447476
+    },
+    {
+      "host": "endeavor",
+      "seed": 21770837,
+      "arm": "parent",
+      "physical_cpu_ids": [
+        4,
+        6,
+        8
+      ],
+      "role": "held",
+      "study": "th07-contact-ppo-confirmation",
+      "receipt_sha256": "a10fc3bdb1d5f069c04375733a58346a9205174e3de62090e75674c72e235123",
+      "transfer_sha256": "7337238cc89ccd2eab308bdb68cd3436b59aac578dbbf2e2307908cc1698b709",
+      "native_sha256": "79d97c26636ae342a6d836155453a9aeb99825c1a8ce8843dccffa9015b0b4c8",
+      "applied_sha256": "76a57bf180354cb84ad425162016b146d628c026d233153a81740290a3e41e1e",
+      "poll_distribution_sha256": "87944642029dbe53a05413740ab60f8e19d9a9f73334ffc4e297a902bde9f854",
+      "full_observer_polls": 271889,
+      "full_observer_rejected": 1703,
+      "full_native_csv_rows": 8928,
+      "full_unique_native_ticks": 7144,
+      "full_duplicate_native_rows": 1784,
+      "missing_direct_tick_observations": 1,
+      "full_sampled_policy_actions": 1784,
+      "full_complete_policy_windows": 1784,
+      "full_strict_four_tick_windows": 1783,
+      "full_partial_policy_windows": 0,
+      "full_nonexact_policy_windows": 1,
+      "full_skipped_policy_decisions": 1,
+      "full_stale_policy_windows": 0,
+      "nonexact_sequences": [
+        67
+      ],
+      "native_interval_ns": [
+        8624689051416752,
+        8624860924828678
+      ],
+      "terminal_tick": 7144,
+      "first_action_tick": 4,
+      "local_minus_native_offset_ns": [
+        -7079567786361580,
+        -7079567449110277
+      ],
+      "active_wall_seconds": 171.873411926
+    },
+    {
+      "host": "endeavor",
+      "seed": 21770838,
+      "arm": "parent",
+      "physical_cpu_ids": [
+        4,
+        6,
+        8
+      ],
+      "role": "held",
+      "study": "th07-contact-ppo-confirmation",
+      "receipt_sha256": "1a59f0dbac52ca511e1724be16f96f2aadc479a56f551f08424a1db8a80c8c0e",
+      "transfer_sha256": "7302e0df157e37f15b1989e839bba103b62f3cd4566d9ac5dd2c877a71af79e3",
+      "native_sha256": "dbf9baf87acff5af0c3c18332292b622e2f6f33855d2a909b1cdf4bc58d61d9e",
+      "applied_sha256": "95361b61c3a061a8fe2f0bc477dde791b150af81bc8c7e98ce61c012fc16f7cd",
+      "poll_distribution_sha256": "292cfe8151a07aa9fe6130594db16d255503eac170f21a1ee959091207903ff8",
+      "full_observer_polls": 230194,
+      "full_observer_rejected": 1420,
+      "full_native_csv_rows": 7852,
+      "full_unique_native_ticks": 6282,
+      "full_duplicate_native_rows": 1570,
+      "missing_direct_tick_observations": 1,
+      "full_sampled_policy_actions": 1570,
+      "full_complete_policy_windows": 1569,
+      "full_strict_four_tick_windows": 1569,
+      "full_partial_policy_windows": 1,
+      "full_nonexact_policy_windows": 0,
+      "full_skipped_policy_decisions": 0,
+      "full_stale_policy_windows": 0,
+      "nonexact_sequences": [],
+      "native_interval_ns": [
+        8624896925378913,
+        8625041401854460
+      ],
+      "terminal_tick": 6282,
+      "first_action_tick": 4,
+      "local_minus_native_offset_ns": [
+        -7079567741261822,
+        -7079567498897636
+      ],
+      "active_wall_seconds": 144.476475547
+    },
+    {
+      "host": "endeavor",
+      "seed": 21770838,
+      "arm": "contact",
+      "physical_cpu_ids": [
+        4,
+        6,
+        8
+      ],
+      "role": "held",
+      "study": "th07-contact-ppo-confirmation",
+      "receipt_sha256": "6b2ab4b494a95129d5ae97b2b92abfb1b321c44fe3676efb34364b51d69e6845",
+      "transfer_sha256": "741d154b183c6b91c13e9946cce21facff21137d66d108cfc07c719ce841271a",
+      "native_sha256": "0f54cbecb84bd5f4942275a0a50d1eeac235c9d82f0df928be62c1bfd66cf42d",
+      "applied_sha256": "15c646adf3e20575d740ca4529fc23abe4a06b064906401e823e3eda772eba81",
+      "poll_distribution_sha256": "34043278d4b02a45e10665fbf3a56c50a6f291ca642ed3f967c4b84161add906",
+      "full_observer_polls": 184764,
+      "full_observer_rejected": 1022,
+      "full_native_csv_rows": 6199,
+      "full_unique_native_ticks": 4960,
+      "full_duplicate_native_rows": 1239,
+      "missing_direct_tick_observations": 1,
+      "full_sampled_policy_actions": 1239,
+      "full_complete_policy_windows": 1239,
+      "full_strict_four_tick_windows": 1239,
+      "full_partial_policy_windows": 0,
+      "full_nonexact_policy_windows": 0,
+      "full_skipped_policy_decisions": 0,
+      "full_stale_policy_windows": 0,
+      "nonexact_sequences": [],
+      "native_interval_ns": [
+        8625077140398152,
+        8625192003528885
+      ],
+      "terminal_tick": 4960,
+      "first_action_tick": 4,
+      "local_minus_native_offset_ns": [
+        -7079567760895652,
+        -7079567482110699
+      ],
+      "active_wall_seconds": 114.863130733
+    },
+    {
+      "host": "accelerator",
+      "seed": 21770841,
+      "arm": "parent",
+      "physical_cpu_ids": [
+        16,
+        18,
+        20
+      ],
+      "role": "held",
+      "study": "th07-contact-ppo-generation-two-original",
+      "receipt_sha256": "9bd6143c8a2d1f4e69cab5f943649312cec5927a11a44721a51f6a55786326e0",
+      "transfer_sha256": "43fcf309ab2c200888f2b3417720a7f51c970a2b9d1e64d692a3246ddc3a7ff0",
+      "native_sha256": "d104bcbfc3d9addef9f04a88a031ab3f8465c3fe34bf51c0576a279cf58c5f04",
+      "applied_sha256": "ce9fc72b3bf6a6b282e3e65d7d84380f66f703f43008d0a652f15eea5917d411",
+      "poll_distribution_sha256": "199e145c321618d73987874b327f1a729587d93119f4569641c4793ddc1c5dd3",
+      "full_observer_polls": 198879,
+      "full_observer_rejected": 918,
+      "full_native_csv_rows": 8278,
+      "full_unique_native_ticks": 6623,
+      "full_duplicate_native_rows": 1655,
+      "missing_direct_tick_observations": 2,
+      "full_sampled_policy_actions": 1655,
+      "full_complete_policy_windows": 1655,
+      "full_strict_four_tick_windows": 1655,
+      "full_partial_policy_windows": 0,
+      "full_nonexact_policy_windows": 0,
+      "full_skipped_policy_decisions": 0,
+      "full_stale_policy_windows": 0,
+      "nonexact_sequences": [],
+      "native_interval_ns": [
+        65807620915765,
+        65925687544436
+      ],
+      "terminal_tick": 6624,
+      "first_action_tick": 4,
+      "local_minus_native_offset_ns": [
+        1478727387789269,
+        1478728567762123
+      ],
+      "active_wall_seconds": 118.066628671
+    },
+    {
+      "host": "accelerator",
+      "seed": 21770841,
+      "arm": "contact",
+      "physical_cpu_ids": [
+        16,
+        18,
+        20
+      ],
+      "role": "held",
+      "study": "th07-contact-ppo-generation-two-original",
+      "receipt_sha256": "e3b7549d6b984a0fd65a58650f20ad1593d4db00a188e19c77073c5a52490711",
+      "transfer_sha256": "5acc5075fa605d5ccb5b8c34ee7f7beb4e3936504e81b2dcec83fe368d6a0172",
+      "native_sha256": "20e590d431a1a8d277eb9323949d170be85de96270c41ab4d6842e31d4b0ced8",
+      "applied_sha256": "b4bdbcd67f8735ed62d736965eb3a24f011cb0b2ac9e9e33379b357668f312e8",
+      "poll_distribution_sha256": "a201365700044f73d9d3ebc1d81154e78f22cb1437e401b56bdb9870d50ee141",
+      "full_observer_polls": 136839,
+      "full_observer_rejected": 623,
+      "full_native_csv_rows": 5199,
+      "full_unique_native_ticks": 4160,
+      "full_duplicate_native_rows": 1039,
+      "missing_direct_tick_observations": 1,
+      "full_sampled_policy_actions": 1039,
+      "full_complete_policy_windows": 1039,
+      "full_strict_four_tick_windows": 1039,
+      "full_partial_policy_windows": 0,
+      "full_nonexact_policy_windows": 0,
+      "full_skipped_policy_decisions": 0,
+      "full_stale_policy_windows": 0,
+      "nonexact_sequences": [],
+      "native_interval_ns": [
+        65959035611369,
+        66040253541366
+      ],
+      "terminal_tick": 4160,
+      "first_action_tick": 4,
+      "local_minus_native_offset_ns": [
+        1478727539203965,
+        1478728416347427
+      ],
+      "active_wall_seconds": 81.217929997
+    },
+    {
+      "host": "accelerator",
+      "seed": 21770842,
+      "arm": "contact",
+      "physical_cpu_ids": [
+        16,
+        18,
+        20
+      ],
+      "role": "held",
+      "study": "th07-contact-ppo-generation-two-original",
+      "receipt_sha256": "25e01a6481de8136ecf3d251abcc66e356efe2e8e86bd96de7d24258ed7fbc16",
+      "transfer_sha256": "db3dbca210164a7fce941260fd705490a2fb888412995a0649cac5866fbe20b8",
+      "native_sha256": "92217af329dfd5593ab3b6f10775791ec21f789e34bbcfe4c55434b9b1c0f13e",
+      "applied_sha256": "1daaab3c4734a5ed6b09854b17d36666da656bd9621b9acca5353a9ee61d80e7",
+      "poll_distribution_sha256": "334370c8081d9a595d42b75be2cc7787386f2f68ebf87841476b891635a3064e",
+      "full_observer_polls": 224535,
+      "full_observer_rejected": 1118,
+      "full_native_csv_rows": 8726,
+      "full_unique_native_ticks": 6981,
+      "full_duplicate_native_rows": 1745,
+      "missing_direct_tick_observations": 2,
+      "full_sampled_policy_actions": 1745,
+      "full_complete_policy_windows": 1744,
+      "full_strict_four_tick_windows": 1744,
+      "full_partial_policy_windows": 1,
+      "full_nonexact_policy_windows": 0,
+      "full_skipped_policy_decisions": 0,
+      "full_stale_policy_windows": 0,
+      "nonexact_sequences": [],
+      "native_interval_ns": [
+        66072001780283,
+        66205124011332
+      ],
+      "terminal_tick": 6982,
+      "first_action_tick": 4,
+      "local_minus_native_offset_ns": [
+        1478727652170134,
+        1478728303381259
+      ],
+      "active_wall_seconds": 133.122231049
+    },
+    {
+      "host": "accelerator",
+      "seed": 21770842,
+      "arm": "parent",
+      "physical_cpu_ids": [
+        16,
+        18,
+        20
+      ],
+      "role": "held",
+      "study": "th07-contact-ppo-generation-two-original",
+      "receipt_sha256": "30597dddbfff10d8b8323ca8b23babe32194872664130d6f986debce0e637aa3",
+      "transfer_sha256": "10b644d85de9c2a26a5818fbc4cedf315e3cf272c2489f4702947d93669639e1",
+      "native_sha256": "18db0b4a2c771fa28dd8caf1076d724e06ad0b489f5f4ae230c258414ac19856",
+      "applied_sha256": "4624dc360d9652f305c83b166294e0843444350a54c06193e9421f5b143d7476",
+      "poll_distribution_sha256": "a81de54bf8fd790ec2a3edfbff380784f6496a3fe3e6d4ae074b0d8d45bc678a",
+      "full_observer_polls": 154758,
+      "full_observer_rejected": 587,
+      "full_native_csv_rows": 6197,
+      "full_unique_native_ticks": 4958,
+      "full_duplicate_native_rows": 1239,
+      "missing_direct_tick_observations": 0,
+      "full_sampled_policy_actions": 1239,
+      "full_complete_policy_windows": 1238,
+      "full_strict_four_tick_windows": 1238,
+      "full_partial_policy_windows": 1,
+      "full_nonexact_policy_windows": 0,
+      "full_skipped_policy_decisions": 0,
+      "full_stale_policy_windows": 0,
+      "nonexact_sequences": [],
+      "native_interval_ns": [
+        66236921132346,
+        66328438336881
+      ],
+      "terminal_tick": 4957,
+      "first_action_tick": 4,
+      "local_minus_native_offset_ns": [
+        1478727817089486,
+        1478728138461906
+      ],
+      "active_wall_seconds": 91.517204535
+    },
+    {
+      "host": "endeavor",
+      "seed": 21770843,
+      "arm": "contact",
+      "physical_cpu_ids": [
+        10,
+        12,
+        14
+      ],
+      "role": "held",
+      "study": "th07-contact-ppo-generation-two-original",
+      "receipt_sha256": "6e199c40497e77d688bf28d623f82137ab4e46737e36ab66f730200522a7430c",
+      "transfer_sha256": "bdc10573e5448ad45a7540529d9343489be874865a237a96be2649b70264b0e2",
+      "native_sha256": "1f74612427de6e73026a1d5d1048effc96dd6263a0935a264c9736355cc23d44",
+      "applied_sha256": "190941e59f220993396cdb41b2172eab46716047a34bf4c643f0f9ae77d7643d",
+      "poll_distribution_sha256": "f22201b0bbeaa39414b2c0b6439c27c7a2072ab56a281e7bddf96a972ea5119d",
+      "full_observer_polls": 255686,
+      "full_observer_rejected": 1671,
+      "full_native_csv_rows": 8487,
+      "full_unique_native_ticks": 6790,
+      "full_duplicate_native_rows": 1697,
+      "missing_direct_tick_observations": 2,
+      "full_sampled_policy_actions": 1697,
+      "full_complete_policy_windows": 1696,
+      "full_strict_four_tick_windows": 1696,
+      "full_partial_policy_windows": 1,
+      "full_nonexact_policy_windows": 0,
+      "full_skipped_policy_decisions": 0,
+      "full_stale_policy_windows": 0,
+      "nonexact_sequences": [],
+      "native_interval_ns": [
+        8624105914564430,
+        8624273418367455
+      ],
+      "terminal_tick": 6791,
+      "first_action_tick": 4,
+      "local_minus_native_offset_ns": [
+        -7079568204733951,
+        -7079567030737906
+      ],
+      "active_wall_seconds": 167.503803025
+    },
+    {
+      "host": "endeavor",
+      "seed": 21770843,
+      "arm": "parent",
+      "physical_cpu_ids": [
+        10,
+        12,
+        14
+      ],
+      "role": "held",
+      "study": "th07-contact-ppo-generation-two-original",
+      "receipt_sha256": "ab53dd82170170f3980951372cc2db5a08cf3f6b5fa24642c386d282f7c28ba5",
+      "transfer_sha256": "d0f8da8ae88843bcdf9c47fb456bcc26f39d0d07b0691d1bc273fe23fd3423a6",
+      "native_sha256": "efcd8397168f1be56f16d9b8931c71811809bb9c84e5146bf71bd42166e98f75",
+      "applied_sha256": "99ff8a143497c010e56655a86a32408849e83fc03db1075b91717784667ac345",
+      "poll_distribution_sha256": "0e8e1e81dad636a70d9cd7e717fe40274af460eb4ddd2704cde9248970040b0c",
+      "full_observer_polls": 166086,
+      "full_observer_rejected": 1005,
+      "full_native_csv_rows": 5462,
+      "full_unique_native_ticks": 4370,
+      "full_duplicate_native_rows": 1092,
+      "missing_direct_tick_observations": 1,
+      "full_sampled_policy_actions": 1092,
+      "full_complete_policy_windows": 1091,
+      "full_strict_four_tick_windows": 1091,
+      "full_partial_policy_windows": 1,
+      "full_nonexact_policy_windows": 0,
+      "full_skipped_policy_decisions": 0,
+      "full_stale_policy_windows": 0,
+      "nonexact_sequences": [],
+      "native_interval_ns": [
+        8624313272779236,
+        8624421933021306
+      ],
+      "terminal_tick": 4370,
+      "first_action_tick": 4,
+      "local_minus_native_offset_ns": [
+        -7079567997375736,
+        -7079567238096121
+      ],
+      "active_wall_seconds": 108.66024207
+    },
+    {
+      "host": "endeavor",
+      "seed": 21770844,
+      "arm": "parent",
+      "physical_cpu_ids": [
+        10,
+        12,
+        14
+      ],
+      "role": "held",
+      "study": "th07-contact-ppo-generation-two-original",
+      "receipt_sha256": "1f1ccb9fae4acbd938f57300779aaec6f84111d7c1ddb4bcd08ceaafe8698ec9",
+      "transfer_sha256": "fe516f42b859c42993f98946f463f1992ce4f64791b9caa968f68906421bbd19",
+      "native_sha256": "cb566234bf5ab048b9bfe041b429389e89b9011b6ed69eb002214f7e1d799565",
+      "applied_sha256": "d367fd3ce231d39176498d1ca9c971158ce88cc2bd9c4ea52281cf3e1a349069",
+      "poll_distribution_sha256": "78f362c23d400ce20e292a972689d839287866fd52a9d512b45030c4d1085b30",
+      "full_observer_polls": 152455,
+      "full_observer_rejected": 840,
+      "full_native_csv_rows": 4830,
+      "full_unique_native_ticks": 3865,
+      "full_duplicate_native_rows": 965,
+      "missing_direct_tick_observations": 0,
+      "full_sampled_policy_actions": 965,
+      "full_complete_policy_windows": 965,
+      "full_strict_four_tick_windows": 965,
+      "full_partial_policy_windows": 0,
+      "full_nonexact_policy_windows": 0,
+      "full_skipped_policy_decisions": 0,
+      "full_stale_policy_windows": 0,
+      "nonexact_sequences": [],
+      "native_interval_ns": [
+        8624459957296652,
+        8624559378834866
+      ],
+      "terminal_tick": 3864,
+      "first_action_tick": 4,
+      "local_minus_native_offset_ns": [
+        -7079567850691219,
+        -7079567384780638
+      ],
+      "active_wall_seconds": 99.421538214
+    },
+    {
+      "host": "endeavor",
+      "seed": 21770844,
+      "arm": "contact",
+      "physical_cpu_ids": [
+        10,
+        12,
+        14
+      ],
+      "role": "held",
+      "study": "th07-contact-ppo-generation-two-original",
+      "receipt_sha256": "da81456b61da82b1fa755fd5fceeb0e5b09cf684213ad8a303831cebd919b3e1",
+      "transfer_sha256": "048bfc3fac36738f9ece9308e630a6857bb05e2c173300336f77bfff07fc7699",
+      "native_sha256": "acb7313dcf14e5c9e3790173e7cf27edddb21c1b76d9004fd41643ecc96462eb",
+      "applied_sha256": "1925b4de19794a9b85739d16a1460a5365c6eec6f4dbf0bc652f1c91d6d1a010",
+      "poll_distribution_sha256": "8a9e6c4330674fdcc1ff028a8f2d3f3e7c4762c25d6ded0a776d5b55ab86bd8b",
+      "full_observer_polls": 294559,
+      "full_observer_rejected": 1981,
+      "full_native_csv_rows": 9625,
+      "full_unique_native_ticks": 7700,
+      "full_duplicate_native_rows": 1925,
+      "missing_direct_tick_observations": 2,
+      "full_sampled_policy_actions": 1925,
+      "full_complete_policy_windows": 1924,
+      "full_strict_four_tick_windows": 1924,
+      "full_partial_policy_windows": 1,
+      "full_nonexact_policy_windows": 0,
+      "full_skipped_policy_decisions": 0,
+      "full_stale_policy_windows": 0,
+      "nonexact_sequences": [],
+      "native_interval_ns": [
+        8624601492537381,
+        8624795452983837
+      ],
+      "terminal_tick": 7701,
+      "first_action_tick": 4,
+      "local_minus_native_offset_ns": [
+        -7079567720889735,
+        -7079567514582122
+      ],
+      "active_wall_seconds": 193.960446456
+    },
+    {
+      "host": "accelerator",
+      "seed": 21770851,
+      "arm": "parent",
+      "physical_cpu_ids": [
+        8,
+        17,
+        19
+      ],
+      "role": "train",
+      "study": "th07-contact-ppo-train-scale-pilot",
+      "receipt_sha256": "5134f43a0577cb5781fc81b2fb4ede8c8654b34d75d2c532d716ebec8c350822",
+      "transfer_sha256": "9ff26b3195cf44e64ae0c352433cd999a036015a32b3148a97d930bb9cacb60e",
+      "native_sha256": "725297033f6569bfdfdcb6e86e994d4f97b7e5deb77977d77e155b364b111171",
+      "applied_sha256": "ba3abbe27047637a5f381c3d6e99ebbcfc35773c4a00753503573b242fe48ccf",
+      "poll_distribution_sha256": "efb637d3b297a8ca2162bcd377defcebd712bde14bcd7039927e8de6e008d0de",
+      "full_observer_polls": 136580,
+      "full_observer_rejected": 638,
+      "full_native_csv_rows": 6019,
+      "full_unique_native_ticks": 4816,
+      "full_duplicate_native_rows": 1203,
+      "missing_direct_tick_observations": 0,
+      "full_sampled_policy_actions": 1203,
+      "full_complete_policy_windows": 1202,
+      "full_strict_four_tick_windows": 1202,
+      "full_partial_policy_windows": 1,
+      "full_nonexact_policy_windows": 0,
+      "full_skipped_policy_decisions": 0,
+      "full_stale_policy_windows": 0,
+      "nonexact_sequences": [],
+      "native_interval_ns": [
+        65997218290068,
+        66080304009729
+      ],
+      "terminal_tick": 4815,
+      "first_action_tick": 4,
+      "local_minus_native_offset_ns": [
+        1478727577386644,
+        1478728378164749
+      ],
+      "active_wall_seconds": 83.085719661
+    },
+    {
+      "host": "accelerator",
+      "seed": 21770852,
+      "arm": "parent",
+      "physical_cpu_ids": [
+        8,
+        17,
+        19
+      ],
+      "role": "train",
+      "study": "th07-contact-ppo-train-scale-pilot",
+      "receipt_sha256": "4a91eda9e8c3e1b30af2a93c9175eff192ba8e68d96ecc9da7444a62ec3a5df9",
+      "transfer_sha256": "7b6c20bd7642c1e94fca84961c5ed1dcb5b11b337131f4fef13cd8ac9e31e71a",
+      "native_sha256": "b94e31c3064fce353483df2690bb9469019a2352a7948e02bc9e064b4f4ba9af",
+      "applied_sha256": "0c2ebbab1bee69f8b90f9147526726546dcb796cc809440cc2bed3e23971f8c5",
+      "poll_distribution_sha256": "9a93839f09d4246680f493ef1e73e68dcc84623ae744e90928dd896d5e7ee6cf",
+      "full_observer_polls": 126266,
+      "full_observer_rejected": 675,
+      "full_native_csv_rows": 5467,
+      "full_unique_native_ticks": 4374,
+      "full_duplicate_native_rows": 1093,
+      "missing_direct_tick_observations": 1,
+      "full_sampled_policy_actions": 1093,
+      "full_complete_policy_windows": 1092,
+      "full_strict_four_tick_windows": 1092,
+      "full_partial_policy_windows": 1,
+      "full_nonexact_policy_windows": 0,
+      "full_skipped_policy_decisions": 0,
+      "full_stale_policy_windows": 0,
+      "nonexact_sequences": [],
+      "native_interval_ns": [
+        66111588437491,
+        66187821504158
+      ],
+      "terminal_tick": 4374,
+      "first_action_tick": 4,
+      "local_minus_native_offset_ns": [
+        1478727691756791,
+        1478728263794601
+      ],
+      "active_wall_seconds": 76.233066667
+    },
+    {
+      "host": "accelerator",
+      "seed": 21770853,
+      "arm": "parent",
+      "physical_cpu_ids": [
+        8,
+        17,
+        19
+      ],
+      "role": "train",
+      "study": "th07-contact-ppo-train-scale-pilot",
+      "receipt_sha256": "0e328938d27653805ba3824dd1d28ec8e665e87ce27c0ca571996e99645f45cc",
+      "transfer_sha256": "b998f7a5348c426abc204b0c0722bbe89559219554b3c4a70f1b4617ad84927a",
+      "native_sha256": "60b8682997dbc8d411c680f33680df94e3b8534b48d80f4516e38e2ad1516de5",
+      "applied_sha256": "85a247c5a1a12383c7151d94d3170c1bbb108d390400ee6bb077c6f78d4796ad",
+      "poll_distribution_sha256": "ac10ae17ae5041a9fda5f59183dac4b58de458f1d37c05cc41c4d2ec0816f8d4",
+      "full_observer_polls": 192464,
+      "full_observer_rejected": 1019,
+      "full_native_csv_rows": 8523,
+      "full_unique_native_ticks": 6819,
+      "full_duplicate_native_rows": 1704,
+      "missing_direct_tick_observations": 0,
+      "full_sampled_policy_actions": 1704,
+      "full_complete_policy_windows": 1703,
+      "full_strict_four_tick_windows": 1703,
+      "full_partial_policy_windows": 1,
+      "full_nonexact_policy_windows": 0,
+      "full_skipped_policy_decisions": 0,
+      "full_stale_policy_windows": 0,
+      "nonexact_sequences": [],
+      "native_interval_ns": [
+        66218105600406,
+        66334329482265
+      ],
+      "terminal_tick": 6818,
+      "first_action_tick": 4,
+      "local_minus_native_offset_ns": [
+        1478727798273954,
+        1478728157277438
+      ],
+      "active_wall_seconds": 116.223881859
+    },
+    {
+      "host": "accelerator",
+      "seed": 21770854,
+      "arm": "parent",
+      "physical_cpu_ids": [
+        8,
+        17,
+        19
+      ],
+      "role": "train",
+      "study": "th07-contact-ppo-train-scale-pilot",
+      "receipt_sha256": "4bc7bf98df8f9eee2e616f8a5e1f6a9f3e54764a4b1879864aec70784bc7b115",
+      "transfer_sha256": "0581980b33e2d609a7c54e9ca7e411c1ea5995ed02e0be5a82789f4f20cd58f6",
+      "native_sha256": "b5c9351eae226cdb136ae9ac7210c9ac35ab20f111858b1a30032ae1df8d37f9",
+      "applied_sha256": "3780e8bf8d71fc8557a491e12d75f52a8db0a6dd55e2c1ee5ab30e513780ae71",
+      "poll_distribution_sha256": "ebd1e9d01cd9935f909ab015b42defc672d258d3af7bc3e4a444b9353043c95d",
+      "full_observer_polls": 101066,
+      "full_observer_rejected": 371,
+      "full_native_csv_rows": 4389,
+      "full_unique_native_ticks": 3512,
+      "full_duplicate_native_rows": 877,
+      "missing_direct_tick_observations": 0,
+      "full_sampled_policy_actions": 877,
+      "full_complete_policy_windows": 876,
+      "full_strict_four_tick_windows": 876,
+      "full_partial_policy_windows": 1,
+      "full_nonexact_policy_windows": 0,
+      "full_skipped_policy_decisions": 0,
+      "full_stale_policy_windows": 0,
+      "nonexact_sequences": [],
+      "native_interval_ns": [
+        66364418489057,
+        66424372612906
+      ],
+      "terminal_tick": 3511,
+      "first_action_tick": 4,
+      "local_minus_native_offset_ns": [
+        1478727944586843,
+        1478728010964550
+      ],
+      "active_wall_seconds": 59.954123849
+    },
+    {
+      "host": "endeavor",
+      "seed": 21770855,
+      "arm": "parent",
+      "physical_cpu_ids": [
+        1,
+        3,
+        5
+      ],
+      "role": "train",
+      "study": "th07-contact-ppo-train-scale-pilot",
+      "receipt_sha256": "1c643c32ffa022d9d95e121d996542fd6cf547e4bbb535ff72a953151fa352ed",
+      "transfer_sha256": "9ab3f4f4e3dcf2f9ef7df11621ae2519c79ac7b15c97f8fd32bd5dbca23f05a5",
+      "native_sha256": "b18b9809f6ab30ee3248fcb44835b97b3ade2e75b979fe86be6ee7fc9eed7f50",
+      "applied_sha256": "90125c129f763cafcf808994e3c8d539d3e0ce38bed9a102173403aafa46a82a",
+      "poll_distribution_sha256": "70f6bc972416c2ecdde1cb1961cda770fa36f191e619a6707ee6d0dd7727533e",
+      "full_observer_polls": 269869,
+      "full_observer_rejected": 1705,
+      "full_native_csv_rows": 9668,
+      "full_unique_native_ticks": 7735,
+      "full_duplicate_native_rows": 1933,
+      "missing_direct_tick_observations": 2,
+      "full_sampled_policy_actions": 1933,
+      "full_complete_policy_windows": 1933,
+      "full_strict_four_tick_windows": 1933,
+      "full_partial_policy_windows": 0,
+      "full_nonexact_policy_windows": 0,
+      "full_skipped_policy_decisions": 0,
+      "full_stale_policy_windows": 0,
+      "nonexact_sequences": [],
+      "native_interval_ns": [
+        8624295666281908,
+        8624470974580430
+      ],
+      "terminal_tick": 7736,
+      "first_action_tick": 4,
+      "local_minus_native_offset_ns": [
+        -7079568014982234,
+        -7079567220489623
+      ],
+      "active_wall_seconds": 175.308298522
+    },
+    {
+      "host": "endeavor",
+      "seed": 21770856,
+      "arm": "parent",
+      "physical_cpu_ids": [
+        1,
+        3,
+        5
+      ],
+      "role": "train",
+      "study": "th07-contact-ppo-train-scale-pilot",
+      "receipt_sha256": "c700a59fbbae1bd881c2247d0358ed27bbcbd2947896a7a734a21ec568ab0773",
+      "transfer_sha256": "bb5e0d7fbc994113b874f8016d973aca7432ee0374ec0171981462683ccac464",
+      "native_sha256": "612eba3d1464344d22a123eeb4a2065977517efba3dbf64466f9f56791428034",
+      "applied_sha256": "310071d4ebb75c8c2d9d8df41d8ceb3d59bd64adf07033aa5d79e97bda4f4c0a",
+      "poll_distribution_sha256": "df587fe6f618eca109344b17558f48c5476e6d316a958c19f98fe0e564023df4",
+      "full_observer_polls": 154615,
+      "full_observer_rejected": 786,
+      "full_native_csv_rows": 5216,
+      "full_unique_native_ticks": 4173,
+      "full_duplicate_native_rows": 1043,
+      "missing_direct_tick_observations": 1,
+      "full_sampled_policy_actions": 1043,
+      "full_complete_policy_windows": 1042,
+      "full_strict_four_tick_windows": 1042,
+      "full_partial_policy_windows": 1,
+      "full_nonexact_policy_windows": 0,
+      "full_skipped_policy_decisions": 0,
+      "full_stale_policy_windows": 0,
+      "nonexact_sequences": [],
+      "native_interval_ns": [
+        8624508544790546,
+        8624609905222548
+      ],
+      "terminal_tick": 4173,
+      "first_action_tick": 4,
+      "local_minus_native_offset_ns": [
+        -7079567802103725,
+        -7079567433368132
+      ],
+      "active_wall_seconds": 101.360432002
+    },
+    {
+      "host": "endeavor",
+      "seed": 21770857,
+      "arm": "parent",
+      "physical_cpu_ids": [
+        1,
+        3,
+        5
+      ],
+      "role": "train",
+      "study": "th07-contact-ppo-train-scale-pilot",
+      "receipt_sha256": "8733e01de1aed9710fc548c756c67d8274df976b80d9d9e384f54539c354f7b7",
+      "transfer_sha256": "a16f3409837d2cc090097a50f87ba9f4ce3d56e5c9f6660a7d51a4b035f53822",
+      "native_sha256": "3f7a64ea89e998856aa5adf4d6e75c7b1c19f09a6940026c731e3bfbe309ba16",
+      "applied_sha256": "865aa09f9e30d4a056d496bb06ffb3721eaf9558cdc6acdf66dfd63cc513662e",
+      "poll_distribution_sha256": "1725035fba7ea6cda15d71d6dd022359850cf5d4044d7061877c8f7fc6f9fe6f",
+      "full_observer_polls": 257964,
+      "full_observer_rejected": 1449,
+      "full_native_csv_rows": 9042,
+      "full_unique_native_ticks": 7234,
+      "full_duplicate_native_rows": 1808,
+      "missing_direct_tick_observations": 3,
+      "full_sampled_policy_actions": 1808,
+      "full_complete_policy_windows": 1808,
+      "full_strict_four_tick_windows": 1808,
+      "full_partial_policy_windows": 0,
+      "full_nonexact_policy_windows": 0,
+      "full_skipped_policy_decisions": 0,
+      "full_stale_policy_windows": 0,
+      "nonexact_sequences": [],
+      "native_interval_ns": [
+        8624648732338462,
+        8624818410426152
+      ],
+      "terminal_tick": 7236,
+      "first_action_tick": 4,
+      "local_minus_native_offset_ns": [
+        -7079567743847177,
+        -7079567491624680
+      ],
+      "active_wall_seconds": 169.67808769
+    },
+    {
+      "host": "endeavor",
+      "seed": 21770858,
+      "arm": "parent",
+      "physical_cpu_ids": [
+        1,
+        3,
+        5
+      ],
+      "role": "train",
+      "study": "th07-contact-ppo-train-scale-pilot",
+      "receipt_sha256": "1e6cbc4b6932f4eee1687fcd87b68fe7478c359fa8e413139571b482832b5c75",
+      "transfer_sha256": "8aeabc0dda485fc6ec2d7efcf453581fe1a8dddaaedb9469779a313a9ce812a5",
+      "native_sha256": "327f2aa5812a96180acf8ba1bc15b21f82b86e2833a0358a02b3cd45711925bd",
+      "applied_sha256": "bd9c808956def1ea93a978dcdda9d4414dcd967e0cf64cd541548608fa948382",
+      "poll_distribution_sha256": "93d5a57a3d8d9d54b39155aa009bb137cf8f4a92e7ff065da123d1f77574606d",
+      "full_observer_polls": 244574,
+      "full_observer_rejected": 1650,
+      "full_native_csv_rows": 8800,
+      "full_unique_native_ticks": 7041,
+      "full_duplicate_native_rows": 1759,
+      "missing_direct_tick_observations": 0,
+      "full_sampled_policy_actions": 1759,
+      "full_complete_policy_windows": 1759,
+      "full_strict_four_tick_windows": 1759,
+      "full_partial_policy_windows": 0,
+      "full_nonexact_policy_windows": 0,
+      "full_skipped_policy_decisions": 0,
+      "full_stale_policy_windows": 0,
+      "nonexact_sequences": [],
+      "native_interval_ns": [
+        8624854512499841,
+        8625010783020250
+      ],
+      "terminal_tick": 7040,
+      "first_action_tick": 4,
+      "local_minus_native_offset_ns": [
+        -7079567760281218,
+        -7079567477745023
+      ],
+      "active_wall_seconds": 156.270520409
+    }
+  ],
+  "six_lane_intersections": [
+    {
+      "open_ns": 1544746034683115,
+      "close_ns": 1544767792745331,
+      "seconds": 21.758062216,
+      "lanes": [
+        {
+          "host": "accelerator",
+          "study": "th07-contact-ppo-confirmation",
+          "seed": 21770832,
+          "arm": "parent",
+          "native_sha256": "362fbc6dcef3136585e43552f14b9d22415894ecd64f8d6a99c164c7d87d61cc",
+          "observed_native_transitions": 1252,
+          "native_csv_rows": 1567,
+          "missing_direct_tick_observations": 0,
+          "applied_actions": 314,
+          "nonexact_windows": 0,
+          "complete_four_tick_windows": 313,
+          "observed_ticks_s": 57.541888959179914,
+          "applied_actions_s": 14.43143221500199
+        },
+        {
+          "host": "accelerator",
+          "study": "th07-contact-ppo-generation-two-original",
+          "seed": 21770841,
+          "arm": "contact",
+          "native_sha256": "20e590d431a1a8d277eb9323949d170be85de96270c41ab4d6842e31d4b0ced8",
+          "observed_native_transitions": 1114,
+          "native_csv_rows": 1393,
+          "missing_direct_tick_observations": 0,
+          "applied_actions": 278,
+          "nonexact_windows": 0,
+          "complete_four_tick_windows": 277,
+          "observed_ticks_s": 51.19941238061216,
+          "applied_actions_s": 12.776873107549534
+        },
+        {
+          "host": "accelerator",
+          "study": "th07-contact-ppo-train-scale-pilot",
+          "seed": 21770851,
+          "arm": "parent",
+          "native_sha256": "725297033f6569bfdfdcb6e86e994d4f97b7e5deb77977d77e155b364b111171",
+          "observed_native_transitions": 1243,
+          "native_csv_rows": 1555,
+          "missing_direct_tick_observations": 0,
+          "applied_actions": 311,
+          "nonexact_windows": 0,
+          "complete_four_tick_windows": 310,
+          "observed_ticks_s": 57.1282491823168,
+          "applied_actions_s": 14.293552289380953
+        },
+        {
+          "host": "endeavor",
+          "study": "th07-contact-ppo-confirmation",
+          "seed": 21770836,
+          "arm": "contact",
+          "native_sha256": "7dc9c9ad710c4ea95503cab10f84cf3036af779009c4a7bbfc1e212181e097f5",
+          "observed_native_transitions": 795,
+          "native_csv_rows": 996,
+          "missing_direct_tick_observations": 1,
+          "applied_actions": 200,
+          "nonexact_windows": 0,
+          "complete_four_tick_windows": 199,
+          "observed_ticks_s": 36.5381802895751,
+          "applied_actions_s": 9.191995041402542
+        },
+        {
+          "host": "endeavor",
+          "study": "th07-contact-ppo-generation-two-original",
+          "seed": 21770843,
+          "arm": "parent",
+          "native_sha256": "efcd8397168f1be56f16d9b8931c71811809bb9c84e5146bf71bd42166e98f75",
+          "observed_native_transitions": 841,
+          "native_csv_rows": 1052,
+          "missing_direct_tick_observations": 0,
+          "applied_actions": 211,
+          "nonexact_windows": 0,
+          "complete_four_tick_windows": 210,
+          "observed_ticks_s": 38.65233914909769,
+          "applied_actions_s": 9.697554768679682
+        },
+        {
+          "host": "endeavor",
+          "study": "th07-contact-ppo-train-scale-pilot",
+          "seed": 21770855,
+          "arm": "parent",
+          "native_sha256": "b18b9809f6ab30ee3248fcb44835b97b3ade2e75b979fe86be6ee7fc9eed7f50",
+          "observed_native_transitions": 890,
+          "native_csv_rows": 1114,
+          "missing_direct_tick_observations": 0,
+          "applied_actions": 223,
+          "nonexact_windows": 0,
+          "complete_four_tick_windows": 222,
+          "observed_ticks_s": 40.90437793424131,
+          "applied_actions_s": 10.249074471163835
+        }
+      ],
+      "native_transitions": 6135,
+      "actions": 1537,
+      "native_ticks_s": 281.964447895023,
+      "approx_utc_start": "2026-11-28T18:22:13.687635+00:00"
+    },
+    {
+      "open_ns": 1544839852232092,
+      "close_ns": 1544853935645570,
+      "seconds": 14.083413478,
+      "lanes": [
+        {
+          "host": "accelerator",
+          "study": "th07-contact-ppo-confirmation",
+          "seed": 21770833,
+          "arm": "parent",
+          "native_sha256": "075580a92eb5452e66130da4ce15aba1c8bc98b59acc67ccbaadc892995ab3aa",
+          "observed_native_transitions": 808,
+          "native_csv_rows": 1011,
+          "missing_direct_tick_observations": 0,
+          "applied_actions": 203,
+          "nonexact_windows": 0,
+          "complete_four_tick_windows": 202,
+          "observed_ticks_s": 57.372454573047506,
+          "applied_actions_s": 14.414119156347331
+        },
+        {
+          "host": "accelerator",
+          "study": "th07-contact-ppo-generation-two-original",
+          "seed": 21770842,
+          "arm": "contact",
+          "native_sha256": "92217af329dfd5593ab3b6f10775791ec21f789e34bbcfe4c55434b9b1c0f13e",
+          "observed_native_transitions": 604,
+          "native_csv_rows": 756,
+          "missing_direct_tick_observations": 0,
+          "applied_actions": 151,
+          "nonexact_windows": 0,
+          "complete_four_tick_windows": 150,
+          "observed_ticks_s": 42.88732990361472,
+          "applied_actions_s": 10.72183247590368
+        },
+        {
+          "host": "accelerator",
+          "study": "th07-contact-ppo-train-scale-pilot",
+          "seed": 21770852,
+          "arm": "parent",
+          "native_sha256": "b94e31c3064fce353483df2690bb9469019a2352a7948e02bc9e064b4f4ba9af",
+          "observed_native_transitions": 735,
+          "native_csv_rows": 920,
+          "missing_direct_tick_observations": 0,
+          "applied_actions": 184,
+          "nonexact_windows": 0,
+          "complete_four_tick_windows": 183,
+          "observed_ticks_s": 52.189052117809304,
+          "applied_actions_s": 13.06501440772369
+        },
+        {
+          "host": "endeavor",
+          "study": "th07-contact-ppo-confirmation",
+          "seed": 21770836,
+          "arm": "contact",
+          "native_sha256": "7dc9c9ad710c4ea95503cab10f84cf3036af779009c4a7bbfc1e212181e097f5",
+          "observed_native_transitions": 486,
+          "native_csv_rows": 609,
+          "missing_direct_tick_observations": 0,
+          "applied_actions": 122,
+          "nonexact_windows": 0,
+          "complete_four_tick_windows": 121,
+          "observed_ticks_s": 34.50867935953105,
+          "applied_actions_s": 8.66267259642549
+        },
+        {
+          "host": "endeavor",
+          "study": "th07-contact-ppo-generation-two-original",
+          "seed": 21770843,
+          "arm": "parent",
+          "native_sha256": "efcd8397168f1be56f16d9b8931c71811809bb9c84e5146bf71bd42166e98f75",
+          "observed_native_transitions": 458,
+          "native_csv_rows": 574,
+          "missing_direct_tick_observations": 0,
+          "applied_actions": 115,
+          "nonexact_windows": 0,
+          "complete_four_tick_windows": 114,
+          "observed_ticks_s": 32.52052499313832,
+          "applied_actions_s": 8.165634004827306
+        },
+        {
+          "host": "endeavor",
+          "study": "th07-contact-ppo-train-scale-pilot",
+          "seed": 21770855,
+          "arm": "parent",
+          "native_sha256": "b18b9809f6ab30ee3248fcb44835b97b3ade2e75b979fe86be6ee7fc9eed7f50",
+          "observed_native_transitions": 572,
+          "native_csv_rows": 716,
+          "missing_direct_tick_observations": 0,
+          "applied_actions": 143,
+          "nonexact_windows": 0,
+          "complete_four_tick_windows": 142,
+          "observed_ticks_s": 40.61515348488017,
+          "applied_actions_s": 10.153788371220042
+        }
+      ],
+      "native_transitions": 3663,
+      "actions": 918,
+      "native_ticks_s": 260.09319443202105,
+      "approx_utc_start": "2026-11-28T18:23:47.505184+00:00"
+    },
+    {
+      "open_ns": 1544965059594252,
+      "close_ns": 1544991528143647,
+      "seconds": 26.468549395,
+      "lanes": [
+        {
+          "host": "accelerator",
+          "study": "th07-contact-ppo-confirmation",
+          "seed": 21770833,
+          "arm": "contact",
+          "native_sha256": "36c9024f1ccd94bb9b8f396cff8bc4326ba0df759a2a7cf7990a2a6c28c3293d",
+          "observed_native_transitions": 1565,
+          "native_csv_rows": 1957,
+          "missing_direct_tick_observations": 0,
+          "applied_actions": 391,
+          "nonexact_windows": 0,
+          "complete_four_tick_windows": 390,
+          "observed_ticks_s": 59.12677633537537,
+          "applied_actions_s": 14.772248911905283
+        },
+        {
+          "host": "accelerator",
+          "study": "th07-contact-ppo-generation-two-original",
+          "seed": 21770842,
+          "arm": "parent",
+          "native_sha256": "18db0b4a2c771fa28dd8caf1076d724e06ad0b489f5f4ae230c258414ac19856",
+          "observed_native_transitions": 1374,
+          "native_csv_rows": 1719,
+          "missing_direct_tick_observations": 0,
+          "applied_actions": 343,
+          "nonexact_windows": 0,
+          "complete_four_tick_windows": 342,
+          "observed_ticks_s": 51.910664974316774,
+          "applied_actions_s": 12.958775899702077
+        },
+        {
+          "host": "accelerator",
+          "study": "th07-contact-ppo-train-scale-pilot",
+          "seed": 21770853,
+          "arm": "parent",
+          "native_sha256": "60b8682997dbc8d411c680f33680df94e3b8534b48d80f4516e38e2ad1516de5",
+          "observed_native_transitions": 1561,
+          "native_csv_rows": 1953,
+          "missing_direct_tick_observations": 0,
+          "applied_actions": 391,
+          "nonexact_windows": 0,
+          "complete_four_tick_windows": 390,
+          "observed_ticks_s": 58.97565358435843,
+          "applied_actions_s": 14.772248911905283
+        },
+        {
+          "host": "endeavor",
+          "study": "th07-contact-ppo-confirmation",
+          "seed": 21770837,
+          "arm": "contact",
+          "native_sha256": "61262c637cc4a5568e9ff987b99fce2ecd162be726a492437435b48d3d35203b",
+          "observed_native_transitions": 1209,
+          "native_csv_rows": 1513,
+          "missing_direct_tick_observations": 0,
+          "applied_actions": 303,
+          "nonexact_windows": 0,
+          "complete_four_tick_windows": 302,
+          "observed_ticks_s": 45.67685149486825,
+          "applied_actions_s": 11.44754838953274
+        },
+        {
+          "host": "endeavor",
+          "study": "th07-contact-ppo-generation-two-original",
+          "seed": 21770844,
+          "arm": "parent",
+          "native_sha256": "cb566234bf5ab048b9bfe041b429389e89b9011b6ed69eb002214f7e1d799565",
+          "observed_native_transitions": 1048,
+          "native_csv_rows": 1311,
+          "missing_direct_tick_observations": 0,
+          "applied_actions": 262,
+          "nonexact_windows": 0,
+          "complete_four_tick_windows": 261,
+          "observed_ticks_s": 39.594160766436666,
+          "applied_actions_s": 9.898540191609166
+        },
+        {
+          "host": "endeavor",
+          "study": "th07-contact-ppo-train-scale-pilot",
+          "seed": 21770856,
+          "arm": "parent",
+          "native_sha256": "612eba3d1464344d22a123eeb4a2065977517efba3dbf64466f9f56791428034",
+          "observed_native_transitions": 1129,
+          "native_csv_rows": 1412,
+          "missing_direct_tick_observations": 0,
+          "applied_actions": 282,
+          "nonexact_windows": 0,
+          "complete_four_tick_windows": 281,
+          "observed_ticks_s": 42.65439647452958,
+          "applied_actions_s": 10.654153946693835
+        }
+      ],
+      "native_transitions": 7886,
+      "actions": 1972,
+      "native_ticks_s": 297.9385036298851,
+      "approx_utc_start": "2026-11-28T18:25:52.712546+00:00"
+    },
+    {
+      "open_ns": 1545033977955259,
+      "close_ns": 1545042103118823,
+      "seconds": 8.125163564,
+      "lanes": [
+        {
+          "host": "accelerator",
+          "study": "th07-contact-ppo-confirmation",
+          "seed": 21770833,
+          "arm": "contact",
+          "native_sha256": "36c9024f1ccd94bb9b8f396cff8bc4326ba0df759a2a7cf7990a2a6c28c3293d",
+          "observed_native_transitions": 465,
+          "native_csv_rows": 582,
+          "missing_direct_tick_observations": 0,
+          "applied_actions": 116,
+          "nonexact_windows": 0,
+          "complete_four_tick_windows": 115,
+          "observed_ticks_s": 57.22961714398788,
+          "applied_actions_s": 14.276635674629233
+        },
+        {
+          "host": "accelerator",
+          "study": "th07-contact-ppo-generation-two-original",
+          "seed": 21770842,
+          "arm": "parent",
+          "native_sha256": "18db0b4a2c771fa28dd8caf1076d724e06ad0b489f5f4ae230c258414ac19856",
+          "observed_native_transitions": 463,
+          "native_csv_rows": 580,
+          "missing_direct_tick_observations": 0,
+          "applied_actions": 117,
+          "nonexact_windows": 0,
+          "complete_four_tick_windows": 116,
+          "observed_ticks_s": 56.98346825304599,
+          "applied_actions_s": 14.399710120100176
+        },
+        {
+          "host": "accelerator",
+          "study": "th07-contact-ppo-train-scale-pilot",
+          "seed": 21770853,
+          "arm": "parent",
+          "native_sha256": "60b8682997dbc8d411c680f33680df94e3b8534b48d80f4516e38e2ad1516de5",
+          "observed_native_transitions": 417,
+          "native_csv_rows": 523,
+          "missing_direct_tick_observations": 0,
+          "applied_actions": 104,
+          "nonexact_windows": 0,
+          "complete_four_tick_windows": 103,
+          "observed_ticks_s": 51.32204376138268,
+          "applied_actions_s": 12.799742328977933
+        },
+        {
+          "host": "endeavor",
+          "study": "th07-contact-ppo-confirmation",
+          "seed": 21770837,
+          "arm": "contact",
+          "native_sha256": "61262c637cc4a5568e9ff987b99fce2ecd162be726a492437435b48d3d35203b",
+          "observed_native_transitions": 328,
+          "native_csv_rows": 411,
+          "missing_direct_tick_observations": 0,
+          "applied_actions": 82,
+          "nonexact_windows": 0,
+          "complete_four_tick_windows": 81,
+          "observed_ticks_s": 40.36841811446887,
+          "applied_actions_s": 10.092104528617217
+        },
+        {
+          "host": "endeavor",
+          "study": "th07-contact-ppo-generation-two-original",
+          "seed": 21770844,
+          "arm": "contact",
+          "native_sha256": "acb7313dcf14e5c9e3790173e7cf27edddb21c1b76d9004fd41643ecc96462eb",
+          "observed_native_transitions": 296,
+          "native_csv_rows": 371,
+          "missing_direct_tick_observations": 0,
+          "applied_actions": 74,
+          "nonexact_windows": 0,
+          "complete_four_tick_windows": 73,
+          "observed_ticks_s": 36.430035859398735,
+          "applied_actions_s": 9.107508964849684
+        },
+        {
+          "host": "endeavor",
+          "study": "th07-contact-ppo-train-scale-pilot",
+          "seed": 21770856,
+          "arm": "parent",
+          "native_sha256": "612eba3d1464344d22a123eeb4a2065977517efba3dbf64466f9f56791428034",
+          "observed_native_transitions": 303,
+          "native_csv_rows": 380,
+          "missing_direct_tick_observations": 0,
+          "applied_actions": 76,
+          "nonexact_windows": 0,
+          "complete_four_tick_windows": 75,
+          "observed_ticks_s": 37.29155697769533,
+          "applied_actions_s": 9.353657855791567
+        }
+      ],
+      "native_transitions": 2272,
+      "actions": 569,
+      "native_ticks_s": 279.6251401099795,
+      "approx_utc_start": "2026-11-28T18:27:01.630908+00:00"
+    }
+  ],
+  "six_lane_total": {
+    "positive_intersections": 4,
+    "guaranteed_overlapping_seconds": 70.435188653,
+    "inside_native_transitions": 19956,
+    "inside_native_csv_rows": 24975,
+    "per_lane": [
+      {
+        "host": "accelerator",
+        "study": "th07-contact-ppo-confirmation",
+        "observed_native_transitions": 4090,
+        "native_csv_rows": 5117,
+        "applied_actions": 1024,
+        "complete_four_tick_windows": 1020,
+        "missing_direct_tick_observations": 0,
+        "nonexact_windows": 0,
+        "native_ticks_per_second": 58.06756648511933,
+        "applied_actions_per_second": 14.538187794807383
+      },
+      {
+        "host": "accelerator",
+        "study": "th07-contact-ppo-generation-two-original",
+        "observed_native_transitions": 3555,
+        "native_csv_rows": 4448,
+        "applied_actions": 889,
+        "complete_four_tick_windows": 885,
+        "missing_direct_tick_observations": 0,
+        "nonexact_windows": 0,
+        "native_ticks_per_second": 50.47193126029321,
+        "applied_actions_per_second": 12.621532177327893
+      },
+      {
+        "host": "accelerator",
+        "study": "th07-contact-ppo-train-scale-pilot",
+        "observed_native_transitions": 3956,
+        "native_csv_rows": 4951,
+        "applied_actions": 990,
+        "complete_four_tick_windows": 986,
+        "missing_direct_tick_observations": 0,
+        "nonexact_windows": 0,
+        "native_ticks_per_second": 56.165108316658205,
+        "applied_actions_per_second": 14.055474528182918
+      },
+      {
+        "host": "endeavor",
+        "study": "th07-contact-ppo-confirmation",
+        "observed_native_transitions": 2818,
+        "native_csv_rows": 3529,
+        "applied_actions": 707,
+        "complete_four_tick_windows": 703,
+        "missing_direct_tick_observations": 1,
+        "nonexact_windows": 0,
+        "native_ticks_per_second": 40.00841133375703,
+        "applied_actions_per_second": 10.037596455985176
+      },
+      {
+        "host": "endeavor",
+        "study": "th07-contact-ppo-generation-two-original",
+        "observed_native_transitions": 2643,
+        "native_csv_rows": 3308,
+        "applied_actions": 662,
+        "complete_four_tick_windows": 658,
+        "missing_direct_tick_observations": 0,
+        "nonexact_windows": 0,
+        "native_ticks_per_second": 37.523857755542885,
+        "applied_actions_per_second": 9.398711250158678
+      },
+      {
+        "host": "endeavor",
+        "study": "th07-contact-ppo-train-scale-pilot",
+        "observed_native_transitions": 2894,
+        "native_csv_rows": 3622,
+        "applied_actions": 724,
+        "complete_four_tick_windows": 720,
+        "missing_direct_tick_observations": 0,
+        "nonexact_windows": 0,
+        "native_ticks_per_second": 41.087417459152896,
+        "applied_actions_per_second": 10.278953089297406
+      }
+    ],
+    "inside_applied_actions": 4996,
+    "inside_nonexact_windows": 0,
+    "inside_missing_direct_tick_observations": 1,
+    "inside_complete_four_tick_windows": 4972,
+    "pooled_native_ticks_s": 283.32429261052357,
+    "pooled_applied_actions_s": 70.93045529575946,
+    "longest": {
+      "open_ns": 1544965059594252,
+      "close_ns": 1544991528143647,
+      "seconds": 26.468549395,
+      "lanes": [
+        {
+          "host": "accelerator",
+          "study": "th07-contact-ppo-confirmation",
+          "seed": 21770833,
+          "arm": "contact",
+          "native_sha256": "36c9024f1ccd94bb9b8f396cff8bc4326ba0df759a2a7cf7990a2a6c28c3293d",
+          "observed_native_transitions": 1565,
+          "native_csv_rows": 1957,
+          "missing_direct_tick_observations": 0,
+          "applied_actions": 391,
+          "nonexact_windows": 0,
+          "complete_four_tick_windows": 390,
+          "observed_ticks_s": 59.12677633537537,
+          "applied_actions_s": 14.772248911905283
+        },
+        {
+          "host": "accelerator",
+          "study": "th07-contact-ppo-generation-two-original",
+          "seed": 21770842,
+          "arm": "parent",
+          "native_sha256": "18db0b4a2c771fa28dd8caf1076d724e06ad0b489f5f4ae230c258414ac19856",
+          "observed_native_transitions": 1374,
+          "native_csv_rows": 1719,
+          "missing_direct_tick_observations": 0,
+          "applied_actions": 343,
+          "nonexact_windows": 0,
+          "complete_four_tick_windows": 342,
+          "observed_ticks_s": 51.910664974316774,
+          "applied_actions_s": 12.958775899702077
+        },
+        {
+          "host": "accelerator",
+          "study": "th07-contact-ppo-train-scale-pilot",
+          "seed": 21770853,
+          "arm": "parent",
+          "native_sha256": "60b8682997dbc8d411c680f33680df94e3b8534b48d80f4516e38e2ad1516de5",
+          "observed_native_transitions": 1561,
+          "native_csv_rows": 1953,
+          "missing_direct_tick_observations": 0,
+          "applied_actions": 391,
+          "nonexact_windows": 0,
+          "complete_four_tick_windows": 390,
+          "observed_ticks_s": 58.97565358435843,
+          "applied_actions_s": 14.772248911905283
+        },
+        {
+          "host": "endeavor",
+          "study": "th07-contact-ppo-confirmation",
+          "seed": 21770837,
+          "arm": "contact",
+          "native_sha256": "61262c637cc4a5568e9ff987b99fce2ecd162be726a492437435b48d3d35203b",
+          "observed_native_transitions": 1209,
+          "native_csv_rows": 1513,
+          "missing_direct_tick_observations": 0,
+          "applied_actions": 303,
+          "nonexact_windows": 0,
+          "complete_four_tick_windows": 302,
+          "observed_ticks_s": 45.67685149486825,
+          "applied_actions_s": 11.44754838953274
+        },
+        {
+          "host": "endeavor",
+          "study": "th07-contact-ppo-generation-two-original",
+          "seed": 21770844,
+          "arm": "parent",
+          "native_sha256": "cb566234bf5ab048b9bfe041b429389e89b9011b6ed69eb002214f7e1d799565",
+          "observed_native_transitions": 1048,
+          "native_csv_rows": 1311,
+          "missing_direct_tick_observations": 0,
+          "applied_actions": 262,
+          "nonexact_windows": 0,
+          "complete_four_tick_windows": 261,
+          "observed_ticks_s": 39.594160766436666,
+          "applied_actions_s": 9.898540191609166
+        },
+        {
+          "host": "endeavor",
+          "study": "th07-contact-ppo-train-scale-pilot",
+          "seed": 21770856,
+          "arm": "parent",
+          "native_sha256": "612eba3d1464344d22a123eeb4a2065977517efba3dbf64466f9f56791428034",
+          "observed_native_transitions": 1129,
+          "native_csv_rows": 1412,
+          "missing_direct_tick_observations": 0,
+          "applied_actions": 282,
+          "nonexact_windows": 0,
+          "complete_four_tick_windows": 281,
+          "observed_ticks_s": 42.65439647452958,
+          "applied_actions_s": 10.654153946693835
+        }
+      ],
+      "native_transitions": 7886,
+      "actions": 1972,
+      "native_ticks_s": 297.9385036298851,
+      "approx_utc_start": "2026-11-28T18:25:52.712546+00:00"
+    }
+  },
+  "per_host_three_lane_intersections": {
+    "accelerator": [
+      {
+        "open_ns": 65997218290068,
+        "close_ns": 66040253541366,
+        "seconds": 43.035251298,
+        "lanes": [
+          {
+            "host": "accelerator",
+            "study": "th07-contact-ppo-confirmation",
+            "seed": 21770832,
+            "arm": "parent",
+            "native_sha256": "362fbc6dcef3136585e43552f14b9d22415894ecd64f8d6a99c164c7d87d61cc",
+            "observed_native_transitions": 2582,
+            "native_csv_rows": 3229,
+            "missing_direct_tick_observations": 0,
+            "applied_actions": 646,
+            "nonexact_windows": 0,
+            "complete_four_tick_windows": 645,
+            "observed_ticks_s": 59.997325962402236,
+            "applied_actions_s": 15.010949872855091
+          },
+          {
+            "host": "accelerator",
+            "study": "th07-contact-ppo-generation-two-original",
+            "seed": 21770841,
+            "arm": "contact",
+            "native_sha256": "20e590d431a1a8d277eb9323949d170be85de96270c41ab4d6842e31d4b0ced8",
+            "observed_native_transitions": 2338,
+            "native_csv_rows": 2923,
+            "missing_direct_tick_observations": 0,
+            "applied_actions": 584,
+            "nonexact_windows": 0,
+            "complete_four_tick_windows": 583,
+            "observed_ticks_s": 54.32755542219072,
+            "applied_actions_s": 13.570270473293148
+          },
+          {
+            "host": "accelerator",
+            "study": "th07-contact-ppo-train-scale-pilot",
+            "seed": 21770851,
+            "arm": "parent",
+            "native_sha256": "725297033f6569bfdfdcb6e86e994d4f97b7e5deb77977d77e155b364b111171",
+            "observed_native_transitions": 2499,
+            "native_csv_rows": 3124,
+            "missing_direct_tick_observations": 0,
+            "applied_actions": 625,
+            "nonexact_windows": 0,
+            "complete_four_tick_windows": 624,
+            "observed_ticks_s": 58.06867450814996,
+            "applied_actions_s": 14.522977818164756
+          }
+        ],
+        "native_transitions": 7419,
+        "actions": 1855,
+        "native_ticks_s": 172.3935558927429
+      },
+      {
+        "open_ns": 66111588437491,
+        "close_ns": 66186771518583,
+        "seconds": 75.183081092,
+        "lanes": [
+          {
+            "host": "accelerator",
+            "study": "th07-contact-ppo-confirmation",
+            "seed": 21770833,
+            "arm": "parent",
+            "native_sha256": "075580a92eb5452e66130da4ce15aba1c8bc98b59acc67ccbaadc892995ab3aa",
+            "observed_native_transitions": 4506,
+            "native_csv_rows": 5633,
+            "missing_direct_tick_observations": 0,
+            "applied_actions": 1126,
+            "nonexact_windows": 0,
+            "complete_four_tick_windows": 1125,
+            "observed_ticks_s": 59.93369697746359,
+            "applied_actions_s": 14.976773811944962
+          },
+          {
+            "host": "accelerator",
+            "study": "th07-contact-ppo-generation-two-original",
+            "seed": 21770842,
+            "arm": "contact",
+            "native_sha256": "92217af329dfd5593ab3b6f10775791ec21f789e34bbcfe4c55434b9b1c0f13e",
+            "observed_native_transitions": 3871,
+            "native_csv_rows": 4841,
+            "missing_direct_tick_observations": 0,
+            "applied_actions": 969,
+            "nonexact_windows": 0,
+            "complete_four_tick_windows": 968,
+            "observed_ticks_s": 51.48764780287651,
+            "applied_actions_s": 12.888538031771464
+          },
+          {
+            "host": "accelerator",
+            "study": "th07-contact-ppo-train-scale-pilot",
+            "seed": 21770852,
+            "arm": "parent",
+            "native_sha256": "b94e31c3064fce353483df2690bb9469019a2352a7948e02bc9e064b4f4ba9af",
+            "observed_native_transitions": 4305,
+            "native_csv_rows": 5382,
+            "missing_direct_tick_observations": 0,
+            "applied_actions": 1077,
+            "nonexact_windows": 0,
+            "complete_four_tick_windows": 1076,
+            "observed_ticks_s": 57.26022314424784,
+            "applied_actions_s": 14.325031434693361
+          }
+        ],
+        "native_transitions": 12682,
+        "actions": 3172,
+        "native_ticks_s": 168.68156792458794
+      },
+      {
+        "open_ns": 66236921132346,
+        "close_ns": 66328438336881,
+        "seconds": 91.517204535,
+        "lanes": [
+          {
+            "host": "accelerator",
+            "study": "th07-contact-ppo-confirmation",
+            "seed": 21770833,
+            "arm": "contact",
+            "native_sha256": "36c9024f1ccd94bb9b8f396cff8bc4326ba0df759a2a7cf7990a2a6c28c3293d",
+            "observed_native_transitions": 5489,
+            "native_csv_rows": 6862,
+            "missing_direct_tick_observations": 0,
+            "applied_actions": 1372,
+            "nonexact_windows": 0,
+            "complete_four_tick_windows": 1371,
+            "observed_ticks_s": 59.97779355138385,
+            "applied_actions_s": 14.991716661049123
+          },
+          {
+            "host": "accelerator",
+            "study": "th07-contact-ppo-generation-two-original",
+            "seed": 21770842,
+            "arm": "parent",
+            "native_sha256": "18db0b4a2c771fa28dd8caf1076d724e06ad0b489f5f4ae230c258414ac19856",
+            "observed_native_transitions": 4952,
+            "native_csv_rows": 6191,
+            "missing_direct_tick_observations": 0,
+            "applied_actions": 1239,
+            "nonexact_windows": 0,
+            "complete_four_tick_windows": 1238,
+            "observed_ticks_s": 54.11004439177497,
+            "applied_actions_s": 13.538438005131097
+          },
+          {
+            "host": "accelerator",
+            "study": "th07-contact-ppo-train-scale-pilot",
+            "seed": 21770853,
+            "arm": "parent",
+            "native_sha256": "60b8682997dbc8d411c680f33680df94e3b8534b48d80f4516e38e2ad1516de5",
+            "observed_native_transitions": 5383,
+            "native_csv_rows": 6730,
+            "missing_direct_tick_observations": 0,
+            "applied_actions": 1346,
+            "nonexact_windows": 0,
+            "complete_four_tick_windows": 1345,
+            "observed_ticks_s": 58.81954138952437,
+            "applied_actions_s": 14.70761707417793
+          }
+        ],
+        "native_transitions": 15824,
+        "actions": 3957,
+        "native_ticks_s": 172.90737933268318
+      }
+    ],
+    "endeavor": [
+      {
+        "open_ns": 8624313272779236,
+        "close_ns": 8624421933021306,
+        "seconds": 108.66024207,
+        "lanes": [
+          {
+            "host": "endeavor",
+            "study": "th07-contact-ppo-confirmation",
+            "seed": 21770836,
+            "arm": "contact",
+            "native_sha256": "7dc9c9ad710c4ea95503cab10f84cf3036af779009c4a7bbfc1e212181e097f5",
+            "observed_native_transitions": 4448,
+            "native_csv_rows": 5562,
+            "missing_direct_tick_observations": 1,
+            "applied_actions": 1112,
+            "nonexact_windows": 0,
+            "complete_four_tick_windows": 1111,
+            "observed_ticks_s": 40.93493549493986,
+            "applied_actions_s": 10.233733873734964
+          },
+          {
+            "host": "endeavor",
+            "study": "th07-contact-ppo-generation-two-original",
+            "seed": 21770843,
+            "arm": "parent",
+            "native_sha256": "efcd8397168f1be56f16d9b8931c71811809bb9c84e5146bf71bd42166e98f75",
+            "observed_native_transitions": 4363,
+            "native_csv_rows": 5456,
+            "missing_direct_tick_observations": 1,
+            "applied_actions": 1092,
+            "nonexact_windows": 0,
+            "complete_four_tick_windows": 1091,
+            "observed_ticks_s": 40.15268065746911,
+            "applied_actions_s": 10.049673911977141
+          },
+          {
+            "host": "endeavor",
+            "study": "th07-contact-ppo-train-scale-pilot",
+            "seed": 21770855,
+            "arm": "parent",
+            "native_sha256": "b18b9809f6ab30ee3248fcb44835b97b3ade2e75b979fe86be6ee7fc9eed7f50",
+            "observed_native_transitions": 4782,
+            "native_csv_rows": 5979,
+            "missing_direct_tick_observations": 0,
+            "applied_actions": 1196,
+            "nonexact_windows": 0,
+            "complete_four_tick_windows": 1195,
+            "observed_ticks_s": 44.008736856295506,
+            "applied_actions_s": 11.006785713117822
+          }
+        ],
+        "native_transitions": 13593,
+        "actions": 3400,
+        "native_ticks_s": 125.09635300870448
+      },
+      {
+        "open_ns": 8624508544790546,
+        "close_ns": 8624559378834866,
+        "seconds": 50.83404432,
+        "lanes": [
+          {
+            "host": "endeavor",
+            "study": "th07-contact-ppo-confirmation",
+            "seed": 21770837,
+            "arm": "contact",
+            "native_sha256": "61262c637cc4a5568e9ff987b99fce2ecd162be726a492437435b48d3d35203b",
+            "observed_native_transitions": 2222,
+            "native_csv_rows": 2779,
+            "missing_direct_tick_observations": 0,
+            "applied_actions": 556,
+            "nonexact_windows": 0,
+            "complete_four_tick_windows": 555,
+            "observed_ticks_s": 43.71086404246185,
+            "applied_actions_s": 10.937551938617817
+          },
+          {
+            "host": "endeavor",
+            "study": "th07-contact-ppo-generation-two-original",
+            "seed": 21770844,
+            "arm": "parent",
+            "native_sha256": "cb566234bf5ab048b9bfe041b429389e89b9011b6ed69eb002214f7e1d799565",
+            "observed_native_transitions": 1985,
+            "native_csv_rows": 2482,
+            "missing_direct_tick_observations": 0,
+            "applied_actions": 496,
+            "nonexact_windows": 0,
+            "complete_four_tick_windows": 495,
+            "observed_ticks_s": 39.04863416934598,
+            "applied_actions_s": 9.757240578335319
+          },
+          {
+            "host": "endeavor",
+            "study": "th07-contact-ppo-train-scale-pilot",
+            "seed": 21770856,
+            "arm": "parent",
+            "native_sha256": "612eba3d1464344d22a123eeb4a2065977517efba3dbf64466f9f56791428034",
+            "observed_native_transitions": 2125,
+            "native_csv_rows": 2659,
+            "missing_direct_tick_observations": 1,
+            "applied_actions": 533,
+            "nonexact_windows": 0,
+            "complete_four_tick_windows": 532,
+            "observed_ticks_s": 41.80269401000515,
+            "applied_actions_s": 10.485099250509526
+          }
+        ],
+        "native_transitions": 6332,
+        "actions": 1585,
+        "native_ticks_s": 124.56219222181298
+      },
+      {
+        "open_ns": 8624601492537381,
+        "close_ns": 8624609905222548,
+        "seconds": 8.412685167,
+        "lanes": [
+          {
+            "host": "endeavor",
+            "study": "th07-contact-ppo-confirmation",
+            "seed": 21770837,
+            "arm": "contact",
+            "native_sha256": "61262c637cc4a5568e9ff987b99fce2ecd162be726a492437435b48d3d35203b",
+            "observed_native_transitions": 361,
+            "native_csv_rows": 453,
+            "missing_direct_tick_observations": 0,
+            "applied_actions": 91,
+            "nonexact_windows": 0,
+            "complete_four_tick_windows": 90,
+            "observed_ticks_s": 42.911388318212104,
+            "applied_actions_s": 10.816998163316624
+          },
+          {
+            "host": "endeavor",
+            "study": "th07-contact-ppo-generation-two-original",
+            "seed": 21770844,
+            "arm": "contact",
+            "native_sha256": "acb7313dcf14e5c9e3790173e7cf27edddb21c1b76d9004fd41643ecc96462eb",
+            "observed_native_transitions": 314,
+            "native_csv_rows": 393,
+            "missing_direct_tick_observations": 0,
+            "applied_actions": 79,
+            "nonexact_windows": 0,
+            "complete_four_tick_windows": 78,
+            "observed_ticks_s": 37.32458706902659,
+            "applied_actions_s": 9.390580823099047
+          },
+          {
+            "host": "endeavor",
+            "study": "th07-contact-ppo-train-scale-pilot",
+            "seed": 21770856,
+            "arm": "parent",
+            "native_sha256": "612eba3d1464344d22a123eeb4a2065977517efba3dbf64466f9f56791428034",
+            "observed_native_transitions": 335,
+            "native_csv_rows": 420,
+            "missing_direct_tick_observations": 0,
+            "applied_actions": 84,
+            "nonexact_windows": 0,
+            "complete_four_tick_windows": 83,
+            "observed_ticks_s": 39.82081741440735,
+            "applied_actions_s": 9.984921381523037
+          }
+        ],
+        "native_transitions": 1010,
+        "actions": 254,
+        "native_ticks_s": 120.05679280164605
+      },
+      {
+        "open_ns": 8624648732338462,
+        "close_ns": 8624649590016189,
+        "seconds": 0.857677727,
+        "lanes": [
+          {
+            "host": "endeavor",
+            "study": "th07-contact-ppo-confirmation",
+            "seed": 21770837,
+            "arm": "contact",
+            "native_sha256": "61262c637cc4a5568e9ff987b99fce2ecd162be726a492437435b48d3d35203b",
+            "observed_native_transitions": 51,
+            "native_csv_rows": 65,
+            "missing_direct_tick_observations": 0,
+            "applied_actions": 13,
+            "nonexact_windows": 0,
+            "complete_four_tick_windows": 12,
+            "observed_ticks_s": 59.46289427194138,
+            "applied_actions_s": 15.157208343828193
+          },
+          {
+            "host": "endeavor",
+            "study": "th07-contact-ppo-generation-two-original",
+            "seed": 21770844,
+            "arm": "contact",
+            "native_sha256": "acb7313dcf14e5c9e3790173e7cf27edddb21c1b76d9004fd41643ecc96462eb",
+            "observed_native_transitions": 51,
+            "native_csv_rows": 65,
+            "missing_direct_tick_observations": 0,
+            "applied_actions": 13,
+            "nonexact_windows": 0,
+            "complete_four_tick_windows": 12,
+            "observed_ticks_s": 59.46289427194138,
+            "applied_actions_s": 15.157208343828193
+          },
+          {
+            "host": "endeavor",
+            "study": "th07-contact-ppo-train-scale-pilot",
+            "seed": 21770857,
+            "arm": "parent",
+            "native_sha256": "3f7a64ea89e998856aa5adf4d6e75c7b1c19f09a6940026c731e3bfbe309ba16",
+            "observed_native_transitions": 50,
+            "native_csv_rows": 63,
+            "missing_direct_tick_observations": 0,
+            "applied_actions": 13,
+            "nonexact_windows": 0,
+            "complete_four_tick_windows": 12,
+            "observed_ticks_s": 58.29695516856998,
+            "applied_actions_s": 15.157208343828193
+          }
+        ],
+        "native_transitions": 152,
+        "actions": 39,
+        "native_ticks_s": 177.22274371245274
+      },
+      {
+        "open_ns": 8624689051416752,
+        "close_ns": 8624795452983837,
+        "seconds": 106.401567085,
+        "lanes": [
+          {
+            "host": "endeavor",
+            "study": "th07-contact-ppo-confirmation",
+            "seed": 21770837,
+            "arm": "parent",
+            "native_sha256": "79d97c26636ae342a6d836155453a9aeb99825c1a8ce8843dccffa9015b0b4c8",
+            "observed_native_transitions": 4280,
+            "native_csv_rows": 5351,
+            "missing_direct_tick_observations": 1,
+            "applied_actions": 1070,
+            "nonexact_windows": 1,
+            "complete_four_tick_windows": 1068,
+            "observed_ticks_s": 40.22497146664088,
+            "applied_actions_s": 10.05624286666022
+          },
+          {
+            "host": "endeavor",
+            "study": "th07-contact-ppo-generation-two-original",
+            "seed": 21770844,
+            "arm": "contact",
+            "native_sha256": "acb7313dcf14e5c9e3790173e7cf27edddb21c1b76d9004fd41643ecc96462eb",
+            "observed_native_transitions": 4333,
+            "native_csv_rows": 5419,
+            "missing_direct_tick_observations": 1,
+            "applied_actions": 1084,
+            "nonexact_windows": 0,
+            "complete_four_tick_windows": 1083,
+            "observed_ticks_s": 40.72308443106424,
+            "applied_actions_s": 10.18781987613054
+          },
+          {
+            "host": "endeavor",
+            "study": "th07-contact-ppo-train-scale-pilot",
+            "seed": 21770857,
+            "arm": "parent",
+            "native_sha256": "3f7a64ea89e998856aa5adf4d6e75c7b1c19f09a6940026c731e3bfbe309ba16",
+            "observed_native_transitions": 4577,
+            "native_csv_rows": 5722,
+            "missing_direct_tick_observations": 0,
+            "applied_actions": 1144,
+            "nonexact_windows": 0,
+            "complete_four_tick_windows": 1143,
+            "observed_ticks_s": 43.01628373897554,
+            "applied_actions_s": 10.751721345289058
+          }
+        ],
+        "native_transitions": 13190,
+        "actions": 3298,
+        "native_ticks_s": 123.96433963668065
+      }
+    ]
+  },
+  "per_host_three_lane_total": {
+    "accelerator": {
+      "positive_intersections": 3,
+      "guaranteed_overlapping_seconds": 209.735536925,
+      "inside_native_transitions": 35925,
+      "inside_native_csv_rows": 44915,
+      "per_lane": [
+        {
+          "host": "accelerator",
+          "study": "th07-contact-ppo-confirmation",
+          "observed_native_transitions": 12577,
+          "native_csv_rows": 15724,
+          "applied_actions": 3144,
+          "complete_four_tick_windows": 3141,
+          "missing_direct_tick_observations": 0,
+          "nonexact_windows": 0,
+          "native_ticks_per_second": 59.965994243967586,
+          "applied_actions_per_second": 14.990306583687213
+        },
+        {
+          "host": "accelerator",
+          "study": "th07-contact-ppo-generation-two-original",
+          "observed_native_transitions": 11161,
+          "native_csv_rows": 13955,
+          "applied_actions": 2792,
+          "complete_four_tick_windows": 2789,
+          "missing_direct_tick_observations": 0,
+          "nonexact_windows": 0,
+          "native_ticks_per_second": 53.21463479024586,
+          "applied_actions_per_second": 13.312002538694243
+        },
+        {
+          "host": "accelerator",
+          "study": "th07-contact-ppo-train-scale-pilot",
+          "observed_native_transitions": 12187,
+          "native_csv_rows": 15236,
+          "applied_actions": 3048,
+          "complete_four_tick_windows": 3045,
+          "missing_direct_tick_observations": 0,
+          "nonexact_windows": 0,
+          "native_ticks_per_second": 58.10650964866287,
+          "applied_actions_per_second": 14.53258729868913
+        }
+      ],
+      "inside_applied_actions": 8984,
+      "inside_nonexact_windows": 0,
+      "inside_missing_direct_tick_observations": 0,
+      "inside_complete_four_tick_windows": 8975,
+      "pooled_native_ticks_s": 171.2871386828763,
+      "pooled_applied_actions_s": 42.83489642107059,
+      "longest": {
+        "open_ns": 66236921132346,
+        "close_ns": 66328438336881,
+        "seconds": 91.517204535,
+        "lanes": [
+          {
+            "host": "accelerator",
+            "study": "th07-contact-ppo-confirmation",
+            "seed": 21770833,
+            "arm": "contact",
+            "native_sha256": "36c9024f1ccd94bb9b8f396cff8bc4326ba0df759a2a7cf7990a2a6c28c3293d",
+            "observed_native_transitions": 5489,
+            "native_csv_rows": 6862,
+            "missing_direct_tick_observations": 0,
+            "applied_actions": 1372,
+            "nonexact_windows": 0,
+            "complete_four_tick_windows": 1371,
+            "observed_ticks_s": 59.97779355138385,
+            "applied_actions_s": 14.991716661049123
+          },
+          {
+            "host": "accelerator",
+            "study": "th07-contact-ppo-generation-two-original",
+            "seed": 21770842,
+            "arm": "parent",
+            "native_sha256": "18db0b4a2c771fa28dd8caf1076d724e06ad0b489f5f4ae230c258414ac19856",
+            "observed_native_transitions": 4952,
+            "native_csv_rows": 6191,
+            "missing_direct_tick_observations": 0,
+            "applied_actions": 1239,
+            "nonexact_windows": 0,
+            "complete_four_tick_windows": 1238,
+            "observed_ticks_s": 54.11004439177497,
+            "applied_actions_s": 13.538438005131097
+          },
+          {
+            "host": "accelerator",
+            "study": "th07-contact-ppo-train-scale-pilot",
+            "seed": 21770853,
+            "arm": "parent",
+            "native_sha256": "60b8682997dbc8d411c680f33680df94e3b8534b48d80f4516e38e2ad1516de5",
+            "observed_native_transitions": 5383,
+            "native_csv_rows": 6730,
+            "missing_direct_tick_observations": 0,
+            "applied_actions": 1346,
+            "nonexact_windows": 0,
+            "complete_four_tick_windows": 1345,
+            "observed_ticks_s": 58.81954138952437,
+            "applied_actions_s": 14.70761707417793
+          }
+        ],
+        "native_transitions": 15824,
+        "actions": 3957,
+        "native_ticks_s": 172.90737933268318
+      }
+    },
+    "endeavor": {
+      "positive_intersections": 5,
+      "guaranteed_overlapping_seconds": 275.166216369,
+      "inside_native_transitions": 34277,
+      "inside_native_csv_rows": 42868,
+      "per_lane": [
+        {
+          "host": "endeavor",
+          "study": "th07-contact-ppo-confirmation",
+          "observed_native_transitions": 11362,
+          "native_csv_rows": 14210,
+          "applied_actions": 2842,
+          "complete_four_tick_windows": 2836,
+          "missing_direct_tick_observations": 2,
+          "nonexact_windows": 1,
+          "native_ticks_per_second": 41.29140615417509,
+          "applied_actions_per_second": 10.328302789136208
+        },
+        {
+          "host": "endeavor",
+          "study": "th07-contact-ppo-generation-two-original",
+          "observed_native_transitions": 11046,
+          "native_csv_rows": 13815,
+          "applied_actions": 2764,
+          "complete_four_tick_windows": 2759,
+          "missing_direct_tick_observations": 2,
+          "nonexact_windows": 0,
+          "native_ticks_per_second": 40.14300936270182,
+          "applied_actions_per_second": 10.044837758329514
+        },
+        {
+          "host": "endeavor",
+          "study": "th07-contact-ppo-train-scale-pilot",
+          "observed_native_transitions": 11869,
+          "native_csv_rows": 14843,
+          "applied_actions": 2970,
+          "complete_four_tick_windows": 2965,
+          "missing_direct_tick_observations": 1,
+          "nonexact_windows": 0,
+          "native_ticks_per_second": 43.1339288544186,
+          "applied_actions_per_second": 10.793476173024116
+        }
+      ],
+      "inside_applied_actions": 8576,
+      "inside_nonexact_windows": 1,
+      "inside_missing_direct_tick_observations": 5,
+      "inside_complete_four_tick_windows": 8560,
+      "pooled_native_ticks_s": 124.56834437129551,
+      "pooled_applied_actions_s": 31.16661672048984,
+      "longest": {
+        "open_ns": 8624313272779236,
+        "close_ns": 8624421933021306,
+        "seconds": 108.66024207,
+        "lanes": [
+          {
+            "host": "endeavor",
+            "study": "th07-contact-ppo-confirmation",
+            "seed": 21770836,
+            "arm": "contact",
+            "native_sha256": "7dc9c9ad710c4ea95503cab10f84cf3036af779009c4a7bbfc1e212181e097f5",
+            "observed_native_transitions": 4448,
+            "native_csv_rows": 5562,
+            "missing_direct_tick_observations": 1,
+            "applied_actions": 1112,
+            "nonexact_windows": 0,
+            "complete_four_tick_windows": 1111,
+            "observed_ticks_s": 40.93493549493986,
+            "applied_actions_s": 10.233733873734964
+          },
+          {
+            "host": "endeavor",
+            "study": "th07-contact-ppo-generation-two-original",
+            "seed": 21770843,
+            "arm": "parent",
+            "native_sha256": "efcd8397168f1be56f16d9b8931c71811809bb9c84e5146bf71bd42166e98f75",
+            "observed_native_transitions": 4363,
+            "native_csv_rows": 5456,
+            "missing_direct_tick_observations": 1,
+            "applied_actions": 1092,
+            "nonexact_windows": 0,
+            "complete_four_tick_windows": 1091,
+            "observed_ticks_s": 40.15268065746911,
+            "applied_actions_s": 10.049673911977141
+          },
+          {
+            "host": "endeavor",
+            "study": "th07-contact-ppo-train-scale-pilot",
+            "seed": 21770855,
+            "arm": "parent",
+            "native_sha256": "b18b9809f6ab30ee3248fcb44835b97b3ade2e75b979fe86be6ee7fc9eed7f50",
+            "observed_native_transitions": 4782,
+            "native_csv_rows": 5979,
+            "missing_direct_tick_observations": 0,
+            "applied_actions": 1196,
+            "nonexact_windows": 0,
+            "complete_four_tick_windows": 1195,
+            "observed_ticks_s": 44.008736856295506,
+            "applied_actions_s": 11.006785713117822
+          }
+        ],
+        "native_transitions": 13593,
+        "actions": 3400,
+        "native_ticks_s": 125.09635300870448
+      }
+    }
+  },
+  "whole_credit_counts": {
+    "full_observer_polls": 6306286,
+    "full_observer_rejected": 32077,
+    "full_native_csv_rows": 235829,
+    "full_unique_native_ticks": 188682,
+    "full_duplicate_native_rows": 47147,
+    "missing_direct_tick_observations": 28,
+    "full_sampled_policy_actions": 47147,
+    "full_complete_policy_windows": 47128,
+    "full_strict_four_tick_windows": 47127,
+    "full_partial_policy_windows": 19,
+    "full_nonexact_policy_windows": 1,
+    "full_skipped_policy_decisions": 1,
+    "full_stale_policy_windows": 0
+  },
+  "overlap_poll_rejection_counts": null,
+  "baseline_sha256": "4845f3f37717db6e2992d53b940052b8ee5403bb6365996b5ab3c59a55613ce2"
+}
