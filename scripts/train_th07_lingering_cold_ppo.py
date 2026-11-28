@@ -155,9 +155,14 @@ def train(index, study, parent, output, warm=None):
             excluded[row["seed"]] = "missing native words"
         else:
             data.append(item)
+    observed_progress = {
+        (row["audit"]["completed_phases"], tuple((entry["phase"], tuple(entry["stock"]))
+                                                for entry in row["audit"]["verified_progress"]))
+        for row in data
+    }
     require(len(data) >= (8 if uses_hud else 4) and sum(bool(row["audit"]["completed_phases"]) for row in data) >= 2
-            and len(set(row["audit"]["completed_phases"] for row in data)) >= 2,
-            "Require independent, differently progressing original credits before a boss policy update")
+            and len(observed_progress) >= 2,
+            "Require independent original phase or transition-stock variation before a boss policy update")
     diagnostics = crossfit(data)
     batch = tuple(torch.cat(parts) for parts in zip(*(row["packed"] for row in data), strict=True))
     mask = torch.cat([row["active"] for row in data])

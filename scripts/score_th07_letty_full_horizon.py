@@ -123,12 +123,12 @@ def phase_timeline(folder, measured, scenario):
     return result
 
 
-def verify(folder, actor, planned, registration_hash, normalized_output=None):
+def verify(folder, actor, planned, registration_hash, normalized_output=None, *, expected_policy=PARENT):
     path = folder / "finished-game.json"
     original = load(path)
     fields = ("seed", "role", "arm", "host", "lane", "scenario", "decision_cap", "initial_spares", "initial_bombs")
     require(all(original[key] == planned[key] for key in fields)
-            and original["policy_sha256"] == original["sha256"] == PARENT
+            and original["policy_sha256"] == original["sha256"] == expected_policy
             and original["registration_sha256"] == registration_hash
             and (original["role"] in ("held", "engineering")
                  or (original["role"] == "train" and original["scenario"] == LINGERING_COLD)),
@@ -143,7 +143,7 @@ def verify(folder, actor, planned, registration_hash, normalized_output=None):
     timeline = phase_timeline(folder, physical, scenario)
     identity = {key: planned[key] for key in fields}
     try:
-        policy = intake_fragment(folder, actor, normalized_output, horizon=horizon)
+        policy = intake_fragment(folder, actor, normalized_output, horizon=horizon, expected_policy_sha=expected_policy)
     except (ValueError, OSError, KeyError, AssertionError) as exc:
         return dict(identity, **physical, **timeline, qualified=False, policy_validation_error=str(exc))
     require(policy["outcome"] == physical["outcome"] and policy["native_elapsed_ticks"] == physical["playable_native_ticks"],
