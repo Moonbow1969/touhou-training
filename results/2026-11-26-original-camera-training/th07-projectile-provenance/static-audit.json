@@ -1,0 +1,98 @@
+{
+  "scope": "Read-only source and static executable audit of TH07 original Japanese retail 1.00b. No live reads, writes, game starts, or labels were produced.",
+  "target": {
+    "sha256": "35467eaf8dc7fc85f024f16fb2037255f151cefda33cf4867bc9122aaa2e80ca",
+    "sha1": "80cbf99382c81ea0a9b7b85c7f9e059a75a52725",
+    "md5": "0126afce1e805370d36c3482445e98da",
+    "bytes": 650752,
+    "pe_image_base": "0x00400000",
+    "pe_machine": "i386",
+    "independent_binary_identity": "N0zoM1z0 pins this exact SHA-256, and the independently computed SHA-1 matches Cirno-Labs' original 1.00b manifest."
+  },
+  "projectile_layout": {
+    "manager_va": "0x0062F958",
+    "manager_rva": "0x0022F958",
+    "manager_size": "0x37A164",
+    "array_offset": "0xB8C0",
+    "first_slot_va": "0x0063B218",
+    "slot_count_excluding_sentinel": 1024,
+    "slot_stride": "0xD68",
+    "sentinel_state": 6,
+    "position_xyz_little_endian_float32": "0xB8C",
+    "velocity_xyz_little_endian_float32": "0xB98",
+    "state_little_endian_uint16": "0xBFC",
+    "next_draw_slot_pointer": "0xC04",
+    "manager_draw_heads_six_little_endian_uint32": "0x37A144",
+    "manager_completed_update_counter": "0x37A13C",
+    "manager_bullet_count": "0x37A128",
+    "states": {
+      "0": "Inactive",
+      "1": "Normal enemy bullet; only state in the discrete projectile collision branch",
+      "2": "Fast spawn animation",
+      "3": "Normal spawn animation",
+      "4": "Slow spawn animation",
+      "5": "Despawn animation",
+      "6": "Sentinel after the final actual slot"
+    },
+    "eligibility": "Use state 1 for normal projectile centers. Retain separately marked states 2–5 only as animation diagnostics. A finite center inside the actual playfield is the primary cell target. Preserve true offscreen counts and masks. Lasers and enemy body contact require separate evidence channels. Manager bulletCount is counted before some same-update removals, so it cannot limit the scan or provide supervision."
+  },
+  "projection": {
+    "game_window_origin_global_float32_xy_va": ["0x0062F864", "0x0062F868"],
+    "ordinary_native_game_window_origin_xy": [32, 16],
+    "ordinary_native_playfield_size_wh": [384, 448],
+    "full_window_projectile_center": "(32+x,16+y) at unscaled 640x480 client rendering",
+    "cropped_native_projectile_center": "(x,y)",
+    "camera96_projectile_center": "(x/4,y/4) before raster binning",
+    "qualification": "These are nominal center coordinates. ANM sprites apply origin/rotation/scaling and some vertex paths apply roundf minus half a pixel. A center mask is not an exact sprite alpha mask. Verify geometry against an actual moving-pixel native overlay and do not clamp offscreen centers to a false border bin."
+  },
+  "static_instruction_witnesses": [
+    {"va": "0x004232F7", "observed": "Adds manager offset 0xB8C0 for first bullet slot."},
+    {"va": "0x00423308", "observed": "Stores uint16 sentinel 6 at manager + 0x3664BC."},
+    {"va": "0x00425B15", "observed": "Native update loop compares its index against 0x400."},
+    {"va": "0x00425B25", "observed": "Loads uint16 state at slot + 0xBFC."},
+    {"va": "0x00425CB3", "observed": "Uses slot + 0xB98 as velocity vector."},
+    {"va": "0x00425CBF", "observed": "Uses slot + 0xB8C as position vector."},
+    {"va": "0x0042636E", "observed": "Writes next draw slot pointer at slot + 0xC04."},
+    {"va": "0x004263B3", "observed": "Steps backwards through the native slot ring by 0xD68."},
+    {"va": "0x00426ACE", "observed": "Writes completed update counter at manager + 0x37A13C."},
+    {"va": "0x00426B6F", "observed": "Loads window x offset at 0x0062F864; adds native x from slot + 0xB8C."},
+    {"va": "0x00426B87", "observed": "Loads window y offset at 0x0062F868; adds native y from slot + 0xB90."},
+    {"va": "0x00426F2B", "observed": "Reads draw list head at manager + 0x37A144 + 4 * list index."},
+    {"va": "0x004276A9", "observed": "Binds callback owner to manager VA 0x0062F958."},
+    {"va": "0x00434752", "observed": "Invokes original draw chain before calculation."},
+    {"va": "0x004347DF", "observed": "Invokes original calculation chain after draw."},
+    {"va": "0x00434A0E/0x00434A18", "observed": "Invokes Present after Calc, with paths affected by video configuration."}
+  ],
+  "renderer_timing": {
+    "main_loop": "DrawChain, then CalcChain, then Direct3D Present in an ordinary render iteration.",
+    "alignment_limitation": "A screenshot read with stable same-tick native scalars can show an earlier render state. At one draw per Calc, newly presented native projectile centers correspond to fixture state before that Calc. Suppressed draws and display transport can add age. Neither a constant t−1 offset nor the prior SHM read-bracket age certifies the actual render tick independently.",
+    "proposed_preflight": "Keep a bounded independent sidecar of stable source states keyed by original stage, native tick, current/previous command words, and completed bullet update counter. Pair each captured camera digest with its witnessed published display ordinal and compare overlays at exact contemporaneous candidates on clearly moving bullets. Include non-empty moving and empty windows, transition/slowdown windows, and explicit unknowns when indistinguishable. Freeze the chosen clock rule before measuring an independent original. State reads become auxiliary TRAIN labels only after alignment works. The actor keeps its image-only observation."
+  },
+  "read_cost": {
+    "bytes_to_read_complete_fixed_slot_span": 3514368,
+    "raw_mib_per_second_at_15_decisions": 50.2734375,
+    "raw_mib_per_second_at_60_ticks": 201.09375,
+    "minimum_simple_per_slot_range_bytes_total": 116736,
+    "recommendation": "Benchmark a bounded bulk read against batched selected-field reads, local archival only after independent custody, and report p50/p99, accepted coverage, total timing regressions, and lost-input windows. Full structured dumps each game tick have material memory bandwidth. Keep raw position supervision separate from policy input and comparison groups split by original game."
+  },
+  "sources": {
+    "n0zom1z0_sha256_target": "https://github.com/N0zoM1z0/th07/blob/2694946d17ea0fd1c219ffc255292ef9b79c4ade/config/target.toml#L1-L24",
+    "n0zom1z0_known_global": "https://github.com/N0zoM1z0/th07/blob/2694946d17ea0fd1c219ffc255292ef9b79c4ade/config/known-globals.csv#L10-L15",
+    "n0zom1z0_projectile_layout": "https://github.com/N0zoM1z0/th07/blob/2694946d17ea0fd1c219ffc255292ef9b79c4ade/src/BulletManager.hpp#L191-L313",
+    "n0zom1z0_tick_eligibility": "https://github.com/N0zoM1z0/th07/blob/2694946d17ea0fd1c219ffc255292ef9b79c4ade/src/BulletManager.cpp#L915-L1112",
+    "n0zom1z0_drawing": "https://github.com/N0zoM1z0/th07/blob/2694946d17ea0fd1c219ffc255292ef9b79c4ade/src/BulletManager.cpp#L1261-L1358",
+    "n0zom1z0_playfield": "https://github.com/N0zoM1z0/th07/blob/2694946d17ea0fd1c219ffc255292ef9b79c4ade/src/GameManager.cpp#L128-L147",
+    "n0zom1z0_render_loop": "https://github.com/N0zoM1z0/th07/blob/2694946d17ea0fd1c219ffc255292ef9b79c4ade/src/main.cpp#L332-L459",
+    "cirno_labs_sha1_target": "https://github.com/Cirno-Labs/th07/blob/a67fa3569ed179490c3385fe02b05deedaf83d7a/orig/th07_100b.sha1#L1",
+    "cirno_labs_symbol": "https://github.com/Cirno-Labs/th07/blob/a67fa3569ed179490c3385fe02b05deedaf83d7a/config/symbols.csv#L1818",
+    "cirno_labs_layout": "https://github.com/Cirno-Labs/th07/blob/a67fa3569ed179490c3385fe02b05deedaf83d7a/src/bullet.h#L222-L296",
+    "some100_layout_ancestry": "https://github.com/some100/th07/blob/4878bf0e42a9280ef44735eb0517d4fda7cb6e04/src/th07/BulletManager.hpp#L191-L313",
+    "parakit_unsupported_th07": "https://github.com/Guy-L/parakit/blob/2f2db40f045fd73bec4679c419d755a25230316c/offsets.py#L355"
+  },
+  "confidence": {
+    "exact_executable_identity_and_data_layout": "High: exact binary, exact instruction witnesses and two matching SHA-pinned source projects.",
+    "state_semantics_and_nominal_transform": "High for normal observed projectile centers. Rasterized visual support still requires measured qualification.",
+    "per_frame_timing": "High for draw/calc/present order. Unmeasured and potentially variable for the deployed Wine/X server camera pipeline.",
+    "source_independence": "The some100 code is ancestry for N0zoM1z0, not an additional independent decompilation."
+  }
+}
