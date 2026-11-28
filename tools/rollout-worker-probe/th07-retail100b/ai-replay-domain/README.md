@@ -1,0 +1,7 @@
+# TH07 same-render AI replay observer
+
+The collector attaches to a private retail 1.00b playback. With a locally licensed copy and the registered private replay, `physical.py` drives the original replay menu, `start.sh` boots isolated Xvfb/Wine, and `retail_gray_sensor.c` brackets one 640×480 display read with the native clock, cursor and input words. It keeps the 96×112 human-path grayscale and a few complete color crops for pixel verification.
+
+Build the deployed observer on an ABI-compatible Linux system with `gcc -O2 -std=c11 retail_gray_sensor.c -o sensor -pthread -ldl -lm`. The deployment source and binary SHA-256 are bound in the study's preflight amendment. `retail_gray_sensor.preflight.c` is the original source whose binary failed the launch-time ABI check before any playback.
+
+The exact original enrollment, private-source validation, manifest emitter, and live-versus-replay measurement are included as `enroll.py`, `verify.py`, `finalize.py`, and `domain.py`. These collection scripts use the workspace input and output layout recorded in `enroll.py`; their original-file validation also needs the repository's TH07 and replay parsing modules. For a public-data-only check, `public_verify.py METADATA_DIR ZIP_DIR` independently reads the seven release archives with Python, NumPy, and Pillow. The result tables and archive index are under `results/2026-11-26-original-camera-training/th07-ai-human-replay-domain`.

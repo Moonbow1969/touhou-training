@@ -1,0 +1,182 @@
+{
+  "role": "train",
+  "purpose": "Same-render original AI replay camera, aligned to the eight registered authentic human TRAIN subjects. No policy is run during replay and no optimizer runs here.",
+  "executable_sha256": "35467eaf8dc7fc85f024f16fb2037255f151cefda33cf4867bc9122aaa2e80ca",
+  "data_sha256": "5fe8d772191505bf208f966da8070ee0a9e0d0ee8567a8827ef3a362bcb0c287",
+  "acquisition_sha256": "b1d04308663ca3a57ca00f4cc3b88f191fed678107ecbee57f4923936de74008",
+  "original_training_protocol_sha256": "fb6691ecb2e6619a3661df8ac04d5131836c722a8c9aeac5ad37dd0e13972c25",
+  "human_protocol_sha256": "6f18a58d63b4943ea08653c2fabe9e0c3cce90c02c67e6da56f632a6a9679454",
+  "human_observer_source_sha256": "844745275fcdc5cfb53a90d2009085c2e836fd8a6de930371d2507fd5a7c8a86",
+  "human_archive_source_sha256": "da826222da1b7830c8f5910d0cebd5ef13acefb64debc1f37a90486d4569cf2e",
+  "low_camera": "Human replay camera ABI: X root 640x480 BGRA, test same replay stage/cursor/current/previous and native clock divisible by four before and after read, crop x32..415,y16..463; integer Rec601 luma and exact 4x4 staged rounded box to 96x112. No 192x224 stream. Sparse first/64/256/every512 crops independently validate all low-res bytes against PIL.",
+  "admission": "TRAIN-only current/previous words checked against signed replay at t-1/t-2. Rank, shot zero continues, native stocks/score must directly match original at the same t for each eligible row; score/timing disagreements stay explicitly unknown. Record exact t-4 predecessor, signed original next four keys, and human-equivalent movement/focus/shoot/any next four X onset. No post-start repetition, no same-seed replacement.",
+  "cpu": {
+    "accelerator": [
+      10,
+      12,
+      14
+    ],
+    "endeavor": [
+      1,
+      3,
+      5
+    ]
+  },
+  "queues": {
+    "accelerator": [
+      21771251,
+      21771252,
+      21771352,
+      21771354
+    ],
+    "endeavor": [
+      21771351,
+      21771253,
+      21771353
+    ]
+  },
+  "excluded_originals": [
+    {
+      "seed": 21771254,
+      "reason": "Previously failed original qualification; never played here."
+    }
+  ],
+  "sources": [
+    {
+      "seed": 21771251,
+      "original_host": "momentum",
+      "role": "train",
+      "arm": "parent",
+      "policy_sha256": "a6e1dec1625af50e214f141a4e405795fbdae905d78c4b887e423de0bca6a77e",
+      "source_transfer_sha256": "41612ecebe8aa0bb5d8550b43d5ea609c029bbf4dfdc6ed10629df84f57f6588",
+      "source_sha256": {
+        "official-policy.rpy": "f1fd43bacf7cd3ce750e916ff9f6685f2d13b6b13610ca259bdcadd82fcc70a0",
+        "native-input.csv": "4bc79561f498395c8f17c636d502442f22060a45dcb4e65c03cf356261b23801",
+        "record-stage1.bin": "77d9fa95c7762e6fbf723b2bb2c847a23f0e4fad3a5b1ff91b89def94db93677",
+        "verified.json": "4ec7c3332e554ea675556ea7bb4d430a5b8269bfc5fc1388a0f18d366c768e9f",
+        "policy-trace.npz": "8af77acd5f32b5531136ddb5735c90e9dac5f0b24f829f9596a0c15346eb3934"
+      },
+      "terminal_tick": 7073,
+      "replay_word_count": 7077,
+      "replay_words_sha256": "ad7db7d1747fba6dc3c59d882cf4b2a06d70cabfd2b3d00c57fc612dad533fc1"
+    },
+    {
+      "seed": 21771252,
+      "original_host": "momentum",
+      "role": "train",
+      "arm": "parent",
+      "policy_sha256": "a6e1dec1625af50e214f141a4e405795fbdae905d78c4b887e423de0bca6a77e",
+      "source_transfer_sha256": "f1194e1f37982b65e609f4ace73d29058958680cae5adc0d3528ee030816f921",
+      "source_sha256": {
+        "official-policy.rpy": "0532e3a6a8d55ea0c647523657b3e56be99cb43581878ddb721e3749443ff808",
+        "native-input.csv": "6e46568b0d7455598eae01d315b57c0a7994650c8086fa1fa42501fdffa95c71",
+        "record-stage1.bin": "e482b635d26c3ebe209c90f39c3acf6d171440ed7387b006aafd2bd6759905ee",
+        "verified.json": "1a01cb49df7d96f95de2e55b5532b421fb52ea97ca15750c3bde29f5ed9100e1",
+        "policy-trace.npz": "6df6030010d18ab90412e2c2dba6cf49562d254ae622c941faacf1eebdd262c1"
+      },
+      "terminal_tick": 7135,
+      "replay_word_count": 7139,
+      "replay_words_sha256": "25b321c9d52559f748b809c8eef0f63dbfd477a6c535bb7dc6552e87bddd0df1"
+    },
+    {
+      "seed": 21771253,
+      "original_host": "momentum",
+      "role": "train",
+      "arm": "parent",
+      "policy_sha256": "a6e1dec1625af50e214f141a4e405795fbdae905d78c4b887e423de0bca6a77e",
+      "source_transfer_sha256": "9b7558c7faac7892e42759592992375a2055b09a8275f1ecc830781e46b8c329",
+      "source_sha256": {
+        "official-policy.rpy": "8ac17134460232a27588a63e15a96783dfeee9bf5a2d9c3ccb02063a7180fc1e",
+        "native-input.csv": "da7e95782fef3bfd79643541a2d61c6feeb4c3d83a49cf51ee5624f1e8c35702",
+        "record-stage1.bin": "ee58005013fa2cd1b069f43731cf94e0a19a44072a5385136f761d9424e329b7",
+        "verified.json": "54e05eb2103892c376eaa4f8df11d9a3e9872fff7cb1772072529a6d68b4dbe9",
+        "policy-trace.npz": "cb6da643cd905d182934696cfbef95048552e98609d2a8d0db2f0eee57388473"
+      },
+      "terminal_tick": 4760,
+      "replay_word_count": 4764,
+      "replay_words_sha256": "570575a7ff6120aa77a082077915786083ba757371ebf409f0ad316a9a813c0c"
+    },
+    {
+      "seed": 21771351,
+      "original_host": "entropy",
+      "role": "train",
+      "arm": "parent",
+      "policy_sha256": "a6e1dec1625af50e214f141a4e405795fbdae905d78c4b887e423de0bca6a77e",
+      "source_transfer_sha256": "879092321bc35acffc81dd8ea00d26229a6e91f5d45bb43da6046f923706a842",
+      "source_sha256": {
+        "official-policy.rpy": "c3a50609c9aed8883a18f20b97aa50832698f247f154a505fc88483dcf24dcee",
+        "native-input.csv": "8df9f65ca362f6175e43fe9f2494d2034192da8c8fce5418e1d5dbe45ccada11",
+        "record-stage1.bin": "c8b2956d37838009ed386a244173af8895015f41b99962e744b9467ad0ff2f0d",
+        "verified.json": "1b7a785955db4c030b86c7670bddd9b92203c507e992a19057c069ce4c9b5bc6",
+        "policy-trace.npz": "9c21924c78d3f3f30a630118332bbb22fc6dc9689d4540e36d49bc07576bd6af"
+      },
+      "terminal_tick": 5029,
+      "replay_word_count": 5033,
+      "replay_words_sha256": "cf3dd1f8d1baaa559189e44cabb6ee63215cba0e610b222473b375c04d914d32"
+    },
+    {
+      "seed": 21771352,
+      "original_host": "entropy",
+      "role": "train",
+      "arm": "parent",
+      "policy_sha256": "a6e1dec1625af50e214f141a4e405795fbdae905d78c4b887e423de0bca6a77e",
+      "source_transfer_sha256": "27e89bec298064f883b0b643bfd1e327b41f4e64216272002308a3327037fc33",
+      "source_sha256": {
+        "official-policy.rpy": "5c44a940b8d60e057d3c5ffeb100892c6b9aa134e0c1235e6299e2714b57f812",
+        "native-input.csv": "de685e14b031c6f5fc7444bf1fa6da73a6d0a96db4753833779d11c598b79c46",
+        "record-stage1.bin": "d8628e82711e9f44e59615e85811acd6c6b2db8277fdbb825f25fe9cc7d4a4dc",
+        "verified.json": "56e40b0c1ca131c19c2db39110994881282f3d610c5a4be8dad1d7e87a8aa3d6",
+        "policy-trace.npz": "6dcffe334950c5b3706b2fda421c970b911a3e9e27119bdc024ae8a082802061"
+      },
+      "terminal_tick": 6358,
+      "replay_word_count": 6362,
+      "replay_words_sha256": "db788ebb179d898936ee7713299e3266fd99241afae514dbe0083db6b63dac5c"
+    },
+    {
+      "seed": 21771353,
+      "original_host": "entropy",
+      "role": "train",
+      "arm": "parent",
+      "policy_sha256": "a6e1dec1625af50e214f141a4e405795fbdae905d78c4b887e423de0bca6a77e",
+      "source_transfer_sha256": "29e47ab6cc1b78592a92ea6c4c62c7fac9f08cb7fbbb3d16bc365be3d9835237",
+      "source_sha256": {
+        "official-policy.rpy": "95c8b73f7a32123875ffcdf65ba4ea8de781441049ece49cd3986ef5d0db7fb1",
+        "native-input.csv": "6ea333ed5c48e4ced17d0c623f2a29ab99c02225938193f94479eb3280e0368a",
+        "record-stage1.bin": "f48fd447d4f3cf3af239d0096a65553476da2456ef48b6612baba06d71f396d1",
+        "verified.json": "53ed486e2c5f8f23857d5df11bdf96e6ea7ffa2d821e4bad98e4c8fddf472e51",
+        "policy-trace.npz": "419e7522bb06a8cc94c1caa07596acb3bda12d0045005561f3e099a9f66f3237"
+      },
+      "terminal_tick": 8668,
+      "replay_word_count": 8672,
+      "replay_words_sha256": "9429b740ca98e069d2d96b95aa720e483c98224c06fa720febc56742a9eb2edc"
+    },
+    {
+      "seed": 21771354,
+      "original_host": "entropy",
+      "role": "train",
+      "arm": "parent",
+      "policy_sha256": "a6e1dec1625af50e214f141a4e405795fbdae905d78c4b887e423de0bca6a77e",
+      "source_transfer_sha256": "feb352ce3a8552099e69fa2a16bbbd0394876d55e1a97b36053570ef94eb910a",
+      "source_sha256": {
+        "official-policy.rpy": "ede9266363674e9b752dd3a7a1576bb934f07bf3139d34a158feddae61ee15ea",
+        "native-input.csv": "33583d9076ce675d9f05dab781a6f034d768d1793bbb786ef1752f8b24f50c89",
+        "record-stage1.bin": "0e8849b44f8f50f95547e3765544beca26b007e9f635cdb211558e77cccfcb4e",
+        "verified.json": "b819904544ec7be24423b76a77942287147c0aceaf4558de13912f9f5959a69a",
+        "policy-trace.npz": "a77e60259e0a09c27ea8159bf7e28d03c843500e9821a389e99a5e52367dcc3e"
+      },
+      "terminal_tick": 4184,
+      "replay_word_count": 4188,
+      "replay_words_sha256": "630e1e9fed92841a01123bcd3184b37dfbf5e8f82ffb7a076bb8eb302444ec11"
+    }
+  ],
+  "collector_sha256": {
+    "sensor": "ba178012fbf61e0b2116da91cbda303872b0c650dfd7c8ede593d6270e4ee7a4",
+    "retail_gray_sensor.c": "797c8d1546fbe9e3a2c915df37bf05a3c36dc2b49fb5e2d4aeb2b641f332425f",
+    "archive.h": "bbfd3987a5922a038a677730ab684954713d60ef20ff4528f89ea855f5d70364",
+    "native_input.c": "7b895c062f8b773dc8caa2c162c9496d4134a689f245353c0d1d8ab68f572121",
+    "snapshot_exact.h": "4da069fbf3e682488f452ed1c7314ba4ec036d04cac3957b783ace2201f740dc",
+    "start.sh": "602f0fb5ba10a57d9c7c658bddb73dc435e42c6f62b11f542fc4919c7534b716",
+    "title-ref.png": "c087e6db58a21b02d27a8c0d9cdb5be7ca8e7a7cdedb31249e2b44d2028990c4",
+    "physical.py": "00a6c89312979828074edf85ac5108a54dcc7bfdb8abf77a14265fbaf885eb93"
+  }
+}
