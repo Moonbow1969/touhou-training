@@ -1,0 +1,7 @@
+# Prospective TH07 zero-stock source roster
+
+Eight new original starts are assigned to the Momentum collector with the frozen a6e1 actor. Each source begins in original Normal Lingering Cold practice with Reimu A, 0 spares, 0 Bombs and verified Power 128. The collector uses independent original resets and keeps each original's random stage seed in its audit. This roster supplies no ordinary Game Start or held exposures.
+
+The enrolled source and every follow-up restore the same initial save. The first authentic native miss counter selects the registered lookback of 16, 32 or 48 ticks. Nine eight-tick direction interventions run from the fully matched original state. Training intake requires exact original camera and input evidence, a natural repeat of the source miss, a matching neutral duplicate and all nine direction dispositions. The short label uses 64 ticks and all observed branches retain a follow-up of up to 160 ticks.
+
+The queue permits one retry after a camera or transport failure before a direction is applied. It records complete data, leaves an unresolved original in place and stops the queue for diagnosis. A source with no qualifying snapshot provides no direction labels. Per-case source data is capped at 512 MiB. The private QCOW overlay is capped at 16 GiB and never reuses a saved state until the original evidence is independently checked and its published byte digest is verified.

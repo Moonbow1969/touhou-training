@@ -1,0 +1,61 @@
+{
+  "role": "train",
+  "title": 7,
+  "mode": "TH07 Normal Reimu A Lingering Cold, 0/0 and original menu Power128",
+  "max_original_starts": 8,
+  "max_one_actual_source_per_seed": true,
+  "robustness": "At most one retry of a named direction after a retained mismatch before treatment. Require exact natural and neutral repeats and all original directions before admitting the source.",
+  "resource_budget": {
+    "vm_overlay_bytes": 17179869184,
+    "free_floor_bytes": 12884901888,
+    "per_case_bytes": 536870912
+  },
+  "reference": "Every source and every arm restore the same actual t128-or-later saved state. Actual first miss counters define the registered lookback.",
+  "followup_native_ticks": 160,
+  "primary_label_native_ticks": 64,
+  "directions_per_state": 9,
+  "host": "Momentum",
+  "independent_train_source_roster": [
+    {
+      "seed": 21769601,
+      "lookback": 16
+    },
+    {
+      "seed": 21769602,
+      "lookback": 32
+    },
+    {
+      "seed": 21769603,
+      "lookback": 48
+    },
+    {
+      "seed": 21769604,
+      "lookback": 16
+    },
+    {
+      "seed": 21769605,
+      "lookback": 32
+    },
+    {
+      "seed": 21769606,
+      "lookback": 48
+    },
+    {
+      "seed": 21769607,
+      "lookback": 16
+    },
+    {
+      "seed": 21769608,
+      "lookback": 32
+    }
+  ],
+  "exception": "A technical failure or unverifiable collection leaves its native sources in place and stops the queue for diagnosis. A completed no-anchor credit with no snapshot can advance.",
+  "implementation_sha256": {
+    "deploy_direction_probe.py": "941d2b738eca7eeed846f0fbc0bf6f00a074161126ae730f0254a303497dd46e",
+    "direction_probe.py": "829119ba3c3185046701d6cb3d16c094762b6e77952c5ac4ad2a39fcc27f529d",
+    "run_direction_probe.sh": "694170afebbecdce2dcf12bf40f9579f72c0780577e1a58e5ef863438a4f29c2",
+    "resume_reference_branches.sh": "6284cd32f72a8bd4f4330f179ea06079c4b8cad1a2aa7c8fc153a93b67e63559",
+    "transfer_direction_probe.py": "ed9165d6043c7036ea1f49406547c13f367ba9cbf298bfda790b67dd693a5662",
+    "retire_direction_anchor.py": "cde07bec655487bd9fc244baaa082aaae49a9cc51ebcf709b83898d4edacc791"
+  }
+}
