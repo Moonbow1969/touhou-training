@@ -1,0 +1,138 @@
+{
+  "actual_positive_cameras": 136,
+  "cameras": 10620,
+  "device": "cuda",
+  "folds": [
+    [
+      21750329,
+      21750321,
+      21750332,
+      21750326
+    ],
+    [
+      21750333,
+      21750324,
+      21750325,
+      21750336
+    ],
+    [
+      21750330,
+      21750331,
+      21750327,
+      21750335
+    ],
+    [
+      21750328,
+      21750323,
+      21750322,
+      21750334
+    ]
+  ],
+  "frozen_full_train_probe": {
+    "hud_weights_sha256": "9d79b4ad7b6277477b115e26be0fed994252e7be3241b4085f298858b48fc3e3",
+    "inputs": "FLOAT32 normalized [current gray, previous gray] Bx2x112x96 and RGB HUD Bx3x16x64",
+    "output": "Probability of a native miss in next 32 ticks under logged behavior. Admission was tied to positive native stock.",
+    "parent_sha256": "a6e1dec1625af50e214f141a4e405795fbdae905d78c4b887e423de0bca6a77e",
+    "sha256": "596151479390f9b522f6636a42f992d29274a45fcbab78e2b53b9bcbad789322",
+    "trained_on_all_source_train_credits": true,
+    "use": "TRAIN anchor selection only"
+  },
+  "held_out_credit_predictions": {
+    "context": {
+      "auc": 0.619605575442692,
+      "average_precision": 0.026454917568683636,
+      "prevalence": 0.012806026365348399
+    },
+    "vision": {
+      "auc": 0.6819256794667501,
+      "average_precision": 0.07866209675546289,
+      "prevalence": 0.012806026365348399
+    }
+  },
+  "interpretation": "Predictive probe whose out-of-fold split is within TRAIN. The source policy's Bomb actions can change the realized labels. This is not an action-effect model.",
+  "per_training_credit": [
+    {
+      "counts": 491,
+      "positives": 8,
+      "seed": 21750329
+    },
+    {
+      "counts": 636,
+      "positives": 16,
+      "seed": 21750321
+    },
+    {
+      "counts": 694,
+      "positives": 8,
+      "seed": 21750332
+    },
+    {
+      "counts": 757,
+      "positives": 16,
+      "seed": 21750326
+    },
+    {
+      "counts": 509,
+      "positives": 16,
+      "seed": 21750333
+    },
+    {
+      "counts": 517,
+      "positives": 0,
+      "seed": 21750324
+    },
+    {
+      "counts": 699,
+      "positives": 0,
+      "seed": 21750325
+    },
+    {
+      "counts": 685,
+      "positives": 16,
+      "seed": 21750336
+    },
+    {
+      "counts": 772,
+      "positives": 0,
+      "seed": 21750330
+    },
+    {
+      "counts": 1007,
+      "positives": 8,
+      "seed": 21750331
+    },
+    {
+      "counts": 889,
+      "positives": 8,
+      "seed": 21750327
+    },
+    {
+      "counts": 486,
+      "positives": 8,
+      "seed": 21750335
+    },
+    {
+      "counts": 556,
+      "positives": 16,
+      "seed": 21750328
+    },
+    {
+      "counts": 651,
+      "positives": 0,
+      "seed": 21750323
+    },
+    {
+      "counts": 645,
+      "positives": 0,
+      "seed": 21750322
+    },
+    {
+      "counts": 626,
+      "positives": 16,
+      "seed": 21750334
+    }
+  ],
+  "risk_study": "True next 32 native ticks before an observed miss, conditional on actual positive stock. Clock/phase/stock is a train-only reference.",
+  "source_role": "train",
+  "train_receipts_sha256": "beee004188e1a8818dcc298f9c8088b125fdc2a9008e4275c88c88135bfe22b5"
+}
