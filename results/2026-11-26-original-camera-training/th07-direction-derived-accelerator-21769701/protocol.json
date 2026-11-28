@@ -1,0 +1,35 @@
+{
+  "seed": 21769701,
+  "host": "Accelerator",
+  "role": "train",
+  "parent_sha256": "a6e1dec1625af50e214f141a4e405795fbdae905d78c4b887e423de0bca6a77e",
+  "source_limit": 1,
+  "held_or_fit_rows": 0,
+  "minimum_native_tick": 128,
+  "reference_miss_lookback": 48,
+  "horizon_native_ticks": 64,
+  "followup_ticks": 160,
+  "opening": "TH07 retail 1.00b Normal Reimu A, Lingering Cold, 0 spares/0 Bombs/Power128",
+  "original_menu_sha256": "fc8a9b537938a746792fdfc92e38dcbdfafda3f10b778331621654bfda5d1b9b",
+  "menu_receipt_sha256": "efbef24b0c816a76c9df933b94bab33ef59e1fd7eee438ebe0a0b558fbf26cf2",
+  "flags": "Practice=5, rank=1, Stage1; frozen native full slot reads; zero continue",
+  "rule": "Take first eligible camera >=128. Full true baseline to Retry. Select the last camera 48\u201351 ticks before native first miss. Seek once, confirm source camera/input and natural miss. Nine direction suffixes and repeat-neutral; no reroll or additional original.",
+  "sources_sha256": {
+    "archive.h": "f22f24aa1c1e2c79850f75e237094f768a42714b58d3a337e0a340569ec2eafb",
+    "direction_probe.py": "91414f788c455c6f050d51e6a59cc4a8339d3a86111d7694582618592042a834",
+    "guest.py": "6dde23e3289b36357c87dc14a4e4e51a331bd0969a6ab5d6aa9c1827625b187b",
+    "native_input.c": "7b895c062f8b773dc8caa2c162c9496d4134a689f245353c0d1d8ab68f572121",
+    "qmp.py": "8e1e295e3f14e12d14911e5df718a2b60ad2ea8e08a843a3f668344d6ed3bd41",
+    "qualify_direction_pivot.py": "13e762d86a9db375403be74e3c5a55125a4471f23c9157b45e80810c87d3e5ee",
+    "record_actor.c": "8f1bdb23c7e8deed0ec49608733df038bf60a746fd7be9561f1b1497f5ba444f",
+    "relay.py": "838ba858c79025c4e6bcd922a22b68cdf5779387710f10d3fe4f5e7686b487a5",
+    "resource_view.h": "82c87a009478b5cd5da48ae8a360842ea4e6eee49c5140bb24e4193fd1f4a005",
+    "start-source.sh": "01763f9b3a5d9f73b65794a08a7eae9d219c47d51ac2274ea116e157753d49ee"
+  },
+  "derived_tools_sha256": {
+    "collect_derived.py": "6de8c8c74a577805cf90b927ad2e840be47826c3311026e685fec87de105f5c9",
+    "package_derived.py": "e2153dd3c587f71e589eea6eb9192fa7510bacce3eee4bd7962d548a8d20bb2b",
+    "run_pivot_benchmark.py": "fcaaeb4eae35f216161a3689efd8daa6751759c2ea9f46391ad4c6cf55043219",
+    "verify_pivot.py": "b83b888c415ed2e2f0aab93932b6a74deb48a18a2b00dab4141887012a9ac506"
+  }
+}
