@@ -26,7 +26,10 @@ def resume(host, registration_sha):
             raise ValueError(f"Registered host asset differs: {name}")
     rows = [row for row in plan["lanes"] if row["host"] == host]
     floor = plan["host_min_memory_mib"][host]
-    with (study / "cadence-resume.lock").open("x") as lock, +            (study / "cadence-resume.jsonl").open("x", encoding="utf-8", buffering=1) as ledger:
+    with (
+        (study / "cadence-resume.lock").open("x") as lock,
+        (study / "cadence-resume.jsonl").open("x", encoding="utf-8", buffering=1) as ledger,
+    ):
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         for row in rows:
             case = study / f"{row['seed']}-{row['arm']}"
