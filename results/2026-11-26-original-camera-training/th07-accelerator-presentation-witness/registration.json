@@ -1,0 +1,20 @@
+{
+  "role": "engineering",
+  "independent_new_originals": 0,
+  "source_seed": 21769802,
+  "roster": [
+    "display1",
+    "display2"
+  ],
+  "maximum_repeats": 2,
+  "standalone_training_rows": 0,
+  "source_protocol_sha256": "b1be7c20232005654b591e8e1affd05307f68cfe018d69d9348c2e54abeeac0c",
+  "word_tape_sha256": "05c544ae282d918519fef582bf33baf90e002cad15b8ef3fc3064b049e2422de",
+  "actual_observation": "Native game render child issued full-frame 640x512 MIT-SHM PutImage blits, clipped to 640x480; this Xvfb backend produced no GLX SwapBuffers or PresentComplete in 1.8s preflight",
+  "witness_criteria": "Align both original 640x480 camera GetImage requests in server order to actual target-child framebuffer writes. Bind the first read to its policy SHA from the CRC/native-admitted worker, compare independent 384x448 read hash when observed at the same framebuffer ordinal. Test same ordinal across restores separately from same native tick. Keep missing observations explicit.",
+  "conditions": "Private 802 snapshot base t128; same in-guest 30 literal four-tick original words; cutoff t248. No original game or protected base overwrite. Additional asynchronous ROI read after a batch, measured latency. CPU budget 2.2GiB guest as before.",
+  "binary_sha256": "21802d2148f321b9af5676b137c556f9888302db0fe5f0937bc3ae316642057f",
+  "c_source_sha256": "0f0b59aecd6f089a48e2708f93d05a6dce579d3e339284e5c0b16243f7df3234",
+  "prior_timing": "2.406 s for 120 ticks, median of three 802 in-guest releases",
+  "outcomes": "Attribute a difference solely to a stale display only if the unequal native same-tick frames are recovered by matching the actual framebuffer update and digest; same-update different bytes leave simulation/internal renderer unresolved."
+}
