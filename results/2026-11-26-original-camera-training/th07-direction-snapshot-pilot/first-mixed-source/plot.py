@@ -27,7 +27,7 @@ def run(study, output):
     names = ("Up-left", "Up", "Up-right", "Left", "Neutral", "Right", "Down-left", "Down", "Down-right")
     for i, d in enumerate(directions):
         ticks = d["alive_until_tick"]
-        result = f"Miss at +{ticks}t" if d["native_miss_within_followup"] else f"Alive through +{ticks}t"
+        result = f"Miss at +{ticks}t" if d["native_miss_within_followup"] else f"Alive at +{ticks}t"
         grid.text(i % 3, i // 3, f"{names[i]}\n{result}", ha="center", va="center", fontsize=10)
     grid.set_title("8-tick movement intervention, then frozen parent")
     grid.set(xticks=[], yticks=[])
