@@ -307,7 +307,7 @@ def evaluate(folder, actor, arm, enrollment, binding, arm_digest, *, horizon=HOR
 
 
 def bindings(study, models, *, registration_sha256=REGISTRATION_SHA, release_sha256=RELEASE_SHA,
-             seeds=SEEDS, horizon=HORIZON, arms=ARMS):
+             seeds=SEEDS, horizon=HORIZON, arms=ARMS, expected_parent=PARENT):
     path = study / "paired-registration.json"
     registration = load(path)
     release = study / "released-binding.json"
@@ -317,7 +317,7 @@ def bindings(study, models, *, registration_sha256=REGISTRATION_SHA, release_sha
             and registration["role"] == "held" and tuple(registration["arms"]) == arms
             and tuple(row["seed"] for row in registration["rows"]) == seeds
             and registration["max_native_elapsed_ticks"] == horizon
-            and registration["parent_policy_sha256"] == PARENT
+            and registration["parent_policy_sha256"] == expected_parent
             and binding["policies"] == {arm: sha(models[arm]) for arm in arms}
             and binding["policies"][arms[0]] != binding["policies"][arms[1]],
             "Held cohort differs from the exact prospective paired release")
