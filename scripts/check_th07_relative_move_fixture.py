@@ -11,6 +11,7 @@ import numpy as np
 import torch
 
 from scripts.fit_th07_focus_only import write
+from scripts.fit_th07_relative_move_advantage import INITIAL_CREDITS, handoff_pose_initializer
 from scripts.th07_relative_move_advantage import RelativeMoveAdvantage, predicted_outputs, standardized_actions
 from scripts.th07_retail_fragment_intake import PARENT, require, sha
 
@@ -43,6 +44,20 @@ def run(args):
         legacy=torch.stack((now,(now-previous).abs()),1)
     torch.manual_seed(21773001)
     head=RelativeMoveAdvantage().eval()
+    initializer,pose_proof=handoff_pose_initializer(args.pose_initializer,args.pose_initializer_sha256,set())
+    if initializer is not None:
+        untouched={key:value.clone() for key,value in head.state_dict().items() if not key.startswith(("visual.","pose."))}
+        for module,state in initializer.items():
+            getattr(head,module).load_state_dict(state,strict=True)
+        require(all(torch.equal(v,head.state_dict()[k]) for k,v in untouched.items()),"Pose checkpoint overwrote a direction parameter")
+        validation=pose_proof["validation_credit_ids"][0]
+        try:
+            handoff_pose_initializer(args.pose_initializer,args.pose_initializer_sha256,INITIAL_CREDITS|{validation})
+        except ValueError as error:
+            require("overlaps" in str(error),"Shared pose origin returned an unexpected error")
+        else:
+            raise ValueError("A shared pose validation origin escaped the separation guard")
+        pose_proof.update(nonpose_parameters_unchanged=True,actual_overlap_rejected=validation)
     base=torch.jit.load(str(args.parent),map_location="cpu").eval()
     with torch.inference_mode():
         normal=base(legacy)
@@ -60,7 +75,8 @@ def run(args):
                 model_code_sha256=sha(Path(__file__).with_name("th07_relative_move_advantage.py")), fixture_code_sha256=sha(Path(__file__)),
                 actor_sha256=PARENT,real_rgb_input_rows=len(choose),original_ticks=ticks[choose].tolist(),
                 parameters=sum(p.numel() for p in head.parameters()),head_shapes=[list(x.shape) for x in (estimate,pose,heat)],
-                parent_nonmovement_outputs_unchanged=True,untrained_code_path_torchscript_exact=True,
+                parent_nonmovement_outputs_unchanged=True,direction_head_update_count=0,code_path_torchscript_exact=True,
+                pose_initializer=pose_proof,
                 real_branch_labels_used=0,optimizer_updates=0,original_policy_deployments=0)
     write(args.output,report)
     print(json.dumps(report))
@@ -70,4 +86,6 @@ if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     for name in ("original","parent","output"):
         parser.add_argument("--"+name,type=Path,required=True)
+    parser.add_argument("--pose-initializer",type=Path)
+    parser.add_argument("--pose-initializer-sha256")
     run(parser.parse_args())

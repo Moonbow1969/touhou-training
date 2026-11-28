@@ -66,10 +66,14 @@ def predicted_outputs(root_logits, estimated_advantage):
     return movement_logits(move,estimated_advantage),focus,shoot,bomb,value
 
 
-def supervised_loss(model,rgb,native_xy,target_survival):
+def supervised_loss(model,rgb,native_xy,target_survival,outcome_weights=None):
     advantage,xy,position_logits=model(rgb)
     target=center_actions(target_survival)
-    value=F.smooth_l1_loss(advantage,target,beta=.10)
+    if outcome_weights is None:
+        value=F.smooth_l1_loss(advantage,target,beta=.10)
+    else:
+        by_anchor=F.smooth_l1_loss(advantage,target,beta=.10,reduction="none").mean(1)
+        value=(by_anchor*outcome_weights).mean()
     normalized=native_xy/model.native_scale
     position=F.smooth_l1_loss(xy/model.native_scale,normalized,beta=.05)
     grid_scale=normalized.new_tensor([12.,14.])

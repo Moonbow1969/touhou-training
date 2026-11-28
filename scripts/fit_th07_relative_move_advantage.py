@@ -30,6 +30,9 @@ STEPS=180
 BATCH=16
 SEED=21773001
 HEX=re.compile(r"[0-9a-f]{64}")
+EARLY_CONTACT_TICKS=4
+TIED_CALIBRATION_WEIGHT=.2
+INITIAL_CREDITS=set(range(21772121,21772129))
 
 
 def read_admission(npz_path,admission_path,expected_sha256):
@@ -42,6 +45,34 @@ def read_admission(npz_path,admission_path,expected_sha256):
             and verified["arm_order"]==["baseline",*range(DIRECTIONS)],"Unsupported branch, action ordering, source role or original cohort")
     with np.load(npz_path,allow_pickle=False) as arrays:
         return admit_arrays(arrays,verified["anchors"],expected_sha256)
+
+
+def describe_native_branches(credit,tick,life,contact,valid):
+    is_contact=contact>=1
+    valid_endpoint=(is_contact & (contact==life) & (life<=SURVIVAL_HORIZON)) | ((contact==-1) & (life==SURVIVAL_HORIZON))
+    require(np.all(~valid | valid_endpoint),f"Credit {credit} tick {tick} has a confirmed endpoint inconsistent with contact or full censoring")
+    status=np.full(valid.shape,"unverified",dtype="<U16")
+    status[valid&is_contact]="contact"
+    status[valid&(contact==-1)]="right-censored"
+    unavailable=~valid[1:].all(1)
+    rng_conflict=~unavailable & (is_contact[1:,0]!=is_contact[1:,1])
+    early=valid[1:] & is_contact[1:] & (contact[1:]<=EARLY_CONTACT_TICKS)
+    full=bool(valid[1:].all())
+    mean_life=life[1:].mean(1)
+    tied=bool(full and np.all(mean_life==mean_life[0]))
+    strong=~(unavailable | rng_conflict | early.any(1))
+    if tied:
+        strong[:]=False
+    summary=dict(arm_order=["baseline",*range(DIRECTIONS)],rng_order=[0,1],
+                 observed_survival_ticks=life.tolist(),observed_first_contact_lead=contact.tolist(),
+                 independently_valid=valid.tolist(),verified_status=status.tolist(),
+                 verified_contact_within_64=(valid&is_contact&(contact<=64)).tolist(),
+                 rng_contact_censor_conflict_directions=np.flatnonzero(rng_conflict).tolist(),
+                 early_contact_directions=np.flatnonzero(early.any(1)).tolist(),
+                 early_unavoidable_by_rng=early.all(0).tolist(),
+                 direction_mean_all_nine_tied=tied,direction_rank_strong=strong.tolist(),
+                 whole_anchor_strong=bool(full and strong.all()),calibration_weight=TIED_CALIBRATION_WEIGHT if tied else 1.)
+    return summary,strong
 
 
 def admit_arrays(arrays,anchors,witness_sha256):
@@ -64,27 +95,45 @@ def admit_arrays(arrays,anchors,witness_sha256):
             and ((contact[valid]>=-1)&(contact[valid]<=SURVIVAL_HORIZON)).all(),"Original verified time-to-event exceeds its support")
     phases=[]
     kept=[]
+    strength=[]
+    weights=[]
+    quality_rows=[]
     removed=Counter()
     for i,entry in enumerate(anchors):
         require(entry["credit_id"]==credit[i] and entry["anchor_tick"]==tick[i]
                 and isinstance(entry["phase"],str) and bool(entry["phase"]) and HEX.fullmatch(entry["original_receipt_sha256"])
                 and type(entry["qualified"]) is bool,"Original source verifier and array order disagree")
+        native,strong=describe_native_branches(int(credit[i]),int(tick[i]),life[i],contact[i],valid[i])
         if not entry["qualified"]:
-            removed["native_verifier_exclusion"]+=1
+            reason="native_verifier_exclusion"
         elif not valid[i,1:].all():
-            removed["incomplete_nine_direction_two_rng_support"]+=1
+            reason="incomplete_nine_direction_two_rng_support"
         elif not (np.isfinite(xy[i]).all() and (xy[i]>=0).all() and (xy[i]<=POSE_PIXELS).all()):
-            removed["missing_train_only_native_position"]+=1
+            reason="missing_train_only_native_position"
         else:
+            reason=None
             phases.append(entry["phase"])
             kept.append(i)
+            weights.append(native["calibration_weight"])
+            strength.append(strong)
+        if reason is not None:
+            removed[reason]+=1
+        quality_rows.append(dict(credit_id=int(credit[i]),anchor_tick=int(tick[i]),phase=entry["phase"],
+                                 original_receipt_sha256=entry["original_receipt_sha256"],included_in_fit=reason is None,
+                                 exclusion=reason,**native))
     choose=np.asarray(kept,dtype=np.int64)
     return dict(rgb=torch.from_numpy(arrays["rgb"][choose]),xy=torch.from_numpy(xy[choose]),
                 parent=torch.from_numpy(arrays["root_move_logits"][choose]),
                 outcomes=life[choose,1:].astype(np.float32),baseline_ticks=life[choose,0],baseline_valid=valid[choose,0],
                 credit=credit[choose],tick=tick[choose],phase=np.asarray(phases),row=choose,
+                all_credit_ids=set(credit.tolist()),quality_rows=quality_rows,
+                strong=np.asarray(strength,dtype=bool).reshape(-1,DIRECTIONS),direction_weight=np.asarray(weights,dtype=np.float32),
                 admission=dict(sha256=witness_sha256,physical_anchor_rows=len(anchors),full_supported_anchors=len(choose),
                                excluded=dict(removed),known_contact_cells=int(np.sum(contact[choose,1:]>=0)),
+                               all_nine_tie_rows=sum(x["direction_mean_all_nine_tied"] for x in quality_rows),
+                               rows_with_contact_censor_rng_conflict=sum(bool(x["rng_contact_censor_conflict_directions"]) for x in quality_rows),
+                               rows_with_early_unavoidable_rng=sum(any(x["early_unavoidable_by_rng"]) for x in quality_rows),
+                               all_directions_strong_rows=sum(x["included_in_fit"] and x["whole_anchor_strong"] for x in quality_rows),
                                credits=len(set(credit[choose])),mixed_survival_anchors=int(np.sum(np.ptp(life[choose,1:].mean(2),axis=1)>0))))
 
 
@@ -94,9 +143,13 @@ def phase_direction_prior(block,train,target):
     centered=mean_ticks-mean_ticks.mean(axis=1,keepdims=True)
     origins=block["credit"]
     phases=block["phase"]
+    weights=block["direction_weight"]
 
     def average(group):
-        return np.stack([centered[group[origins[group]==k]].mean(0) for k in np.unique(origins[group])]).mean(0)
+        units=[group[origins[group]==k] for k in np.unique(origins[group])]
+        totals=np.stack([(centered[unit]*weights[unit,None]).mean(0) for unit in units]).sum(0)
+        mass=sum(float(weights[unit].mean()) for unit in units)
+        return totals/mass
 
     overall=average(train)
     fitted={}
@@ -111,20 +164,47 @@ def phase_direction_prior(block,train,target):
     return np.stack([fitted[label] for label in phases[target]]),evidence
 
 
-def fit(block,train,device):
+def handoff_pose_initializer(path,expected_sha256,route_credit_ids):
+    require((path is None)==(expected_sha256 is None),"Pose initializer and frozen SHA must be supplied together")
+    if path is None:
+        return None,None
+    require(HEX.fullmatch(expected_sha256) and sha(path)==expected_sha256,"Frozen auxiliary pose checkpoint changed")
+    pack=torch.load(path,map_location="cpu",weights_only=True)
+    train=pack["training_credit_ids"]
+    validation=pack["validation_credit_ids"]
+    for group in (train,validation):
+        require(isinstance(group,(list,tuple)) and len(group)>0 and all(type(credit) is int and credit>0 for credit in group)
+                and len(set(group))==len(group),"Pose checkpoint requires exact independent source credit IDs")
+    require(set(train).isdisjoint(validation) and (set(train)|set(validation)).isdisjoint(route_credit_ids|INITIAL_CREDITS),
+            "Pose pretraining/validation overlaps the prospective direction original cohort")
+    prototype=RelativeMoveAdvantage()
+    for name in ("visual","pose"):
+        expected=getattr(prototype,name).state_dict()
+        supplied=pack[name]
+        require(supplied.keys()==expected.keys() and all(v.dtype==expected[k].dtype and v.shape==expected[k].shape and torch.isfinite(v).all()
+                                                         for k,v in supplied.items()),f"Malformed frozen pose initializer for {name}")
+    return {name:pack[name] for name in ("visual","pose")},dict(sha256=expected_sha256,modules=["visual","pose"],
+                training_credit_ids=list(train),validation_credit_ids=list(validation),excluded_prospective_credits=sorted(INITIAL_CREDITS))
+
+
+def fit(block,train,device,initial_pose=None):
     ids=block["credit"]
     support=[train[ids[train]==k] for k in np.unique(ids[train])]
     fold_seed=SEED+sum(int(ids[group[0]]) for group in support)
     torch.manual_seed(fold_seed)
     rng=np.random.default_rng(fold_seed)
     model=RelativeMoveAdvantage().to(device)
+    if initial_pose is not None:
+        for name,state in initial_pose.items():
+            getattr(model,name).load_state_dict(state,strict=True)
     rgb,xy=block["rgb"].to(device),block["xy"].to(device)
     mean=torch.from_numpy(block["outcomes"].mean(axis=2)/SURVIVAL_HORIZON).to(device)
+    weights=torch.from_numpy(block["direction_weight"]).to(device)
     solver=torch.optim.AdamW(model.parameters(),lr=.001,weight_decay=.01)
     history=[]
     for step in range(1,STEPS+1):
         indices=np.array([rng.choice(support[k]) for k in rng.integers(len(support),size=BATCH)])
-        loss,terms=supervised_loss(model,rgb[indices],xy[indices],mean[indices])
+        loss,terms=supervised_loss(model,rgb[indices],xy[indices],mean[indices],weights[indices])
         solver.zero_grad(set_to_none=True)
         loss.backward()
         torch.nn.utils.clip_grad_norm_(model.parameters(),2.)
@@ -152,11 +232,13 @@ def supported_diagnostic(parent_logits,estimate,ticks):
     return dict(parent_value=values,proposed_value=treatment,gain=treatment-values,kl=kl)
 
 
-def concordance(estimated,actual):
+def concordance(estimated,actual,strong=None):
     i,j=np.triu_indices(DIRECTIONS,1)
     a=actual[:,i]-actual[:,j]
     p=estimated[:,i]-estimated[:,j]
     usable=a!=0
+    if strong is not None:
+        usable&=strong[:,i]&strong[:,j]
     right=((a*p>0)+.5*(p==0))[usable]
     return dict(non_tied_pairs=int(usable.sum()),value=float(right.mean()) if len(right) else None)
 
@@ -169,36 +251,46 @@ def evaluation(block,test,model,device):
     return estimate,dict(radial_rmse_px=float(np.sqrt(np.mean(pose_radius**2))),median_px=float(np.median(pose_radius)))
 
 
-def describe(estimate,root,outcomes):
+def describe(estimate,root,outcomes,strong):
     summary=supported_diagnostic(root,estimate,outcomes)
     return dict(parent_same_intervention_value=float(summary["parent_value"].mean()),candidate_value=float(summary["proposed_value"].mean()),
                 gain_ticks=float(summary["gain"].mean()),gain_per_common_rng=summary["gain"].mean(0).tolist(),
                 mean_kl_nats=float(summary["kl"].mean()),max_kl_nats=float(summary["kl"].max()),
-                direction_concordance=concordance(estimate,outcomes.mean(2)))
+                direction_concordance=concordance(estimate,outcomes.mean(2)),
+                strong_direction_concordance=concordance(estimate,outcomes.mean(2),strong))
 
 
 def run(args):
     start=time.monotonic()
     config=read_admission(args.npz,args.admission,args.admission_sha256)
+    initial_pose,initializer=handoff_pose_initializer(args.pose_initializer,args.pose_initializer_sha256,config["all_credit_ids"])
     credits=np.unique(config["credit"])
-    require(len(credits)>=2 and config["admission"]["mixed_survival_anchors"]>0,"Independent test credits and physically heterogeneous actual direction outcomes are required")
     device=torch.device(args.device)
     torch.set_num_threads(2)
     args.output.mkdir()
+    quality=args.output/"native-quality.json"
+    write(quality,dict(admission=config["admission"],npz_sha256=sha(args.npz),code_sha256=sha(Path(__file__)),
+                       early_contact_ticks=EARLY_CONTACT_TICKS,tie_calibration_weight=TIED_CALIBRATION_WEIGHT,
+                       pose_initializer=initializer,all_physical_arrays_preserved=True,rows=config["quality_rows"]))
+    if args.quality_only:
+        print(json.dumps(config["admission"]),flush=True)
+        return
+    require(len(credits)>=2 and config["admission"]["mixed_survival_anchors"]>0,"Independent test credits and physically heterogeneous actual direction outcomes are required")
     folds=[]
     prediction={}
     for credit in credits:
         train=np.flatnonzero(config["credit"]!=credit)
         test=np.flatnonzero(config["credit"]==credit)
-        visual,curves=fit(config,train,device)
-        relative,pose=evaluation(config,test,visual,device)
+        visual,curves=fit(config,train,device,initial_pose)
+        relative,pose_metrics=evaluation(config,test,visual,device)
         prior,prior_evidence=phase_direction_prior(config,train,test)
         root=config["parent"][test].numpy()
         actual=config["outcomes"][test]
+        strong=config["strong"][test]
         baseline=config["baseline_ticks"][test][config["baseline_valid"][test]]
         fold=dict(held_credit=int(credit),train_credits=[int(n) for n in np.unique(config["credit"][train])],
-                  anchor_count=len(test),anchor_indices=config["row"][test].tolist(),pose=pose,curves=curves,
-                  phase_prior=describe(prior,root,actual),phase_prior_support=prior_evidence,visual_relative=describe(relative,root,actual),
+                  anchor_count=len(test),anchor_indices=config["row"][test].tolist(),pose=pose_metrics,curves=curves,
+                  phase_prior=describe(prior,root,actual,strong),phase_prior_support=prior_evidence,visual_relative=describe(relative,root,actual,strong),
                   free_parent_observed_mean=float(baseline.mean()) if len(baseline) else None,free_parent_observed_arms=len(baseline))
         for key,value in (("source_index",config["row"][test]),("estimate",relative),("phase_prior",prior)):
             prediction[f"{credit}_{key}"]=value
@@ -208,10 +300,15 @@ def run(args):
     b=np.asarray([r["phase_prior"]["gain_ticks"] for r in folds])
     bootstrap=np.random.default_rng(SEED).integers(0,len(a),size=(12000,len(a)))
     bounds=lambda scores:np.quantile(scores[bootstrap].mean(1),[.025,.975]).tolist()
+    strong_folds=[r for r in folds if r["visual_relative"]["strong_direction_concordance"]["non_tied_pairs"]>0]
+    strong_improvement=[r["visual_relative"]["strong_direction_concordance"]["value"]-r["phase_prior"]["strong_direction_concordance"]["value"]
+                        for r in strong_folds]
+    rank_gain=float(np.mean(strong_improvement)) if strong_improvement else None
     storage=args.output/"out-of-credit-estimates.npz"
     np.savez_compressed(storage,**prediction)
     report=dict(status="whole-credit development diagnostic only",admission=config["admission"],
                  source_npz_sha256=sha(args.npz),code_sha256=sha(Path(__file__)),folds=folds,device=str(device),
+                 original_native_quality_sha256=sha(quality),pose_initializer=initializer,
                  action_identity="native Move 0–8, elementwise standardized advantage, baseline excluded from both mixtures",
                  estimand="Empirical H160 restricted survival for observed 16-tick Move treatments and the same no-Bomb a6e1 continuation, averaged across two common physical branches",
                  phase_usage="Only the held-fold nonvisual phase × direction comparator sees phase. Native XY supervises pose during fit and is absent from inference.",
@@ -219,6 +316,9 @@ def run(args):
                  credit_macro=dict(visual_gain_ticks=float(a.mean()),phase_prior_gain_ticks=float(b.mean()),
                        visual_gain_credit_bootstrap_95=bounds(a),phase_prior_gain_credit_bootstrap_95=bounds(b),
                        paired_visual_minus_prior_ticks=float((a-b).mean()),paired_credit_bootstrap_95=bounds(a-b)),
+                 strong_ranking=dict(contributing_credits=len(strong_folds),contributing_non_tied_pairs=sum(r["visual_relative"]["strong_direction_concordance"]["non_tied_pairs"] for r in strong_folds),
+                                     visual_minus_phase_prior_rank=rank_gain,weak_physical_values_retained=True),
+                 initial_eight_credit_point_gate=bool(len(credits)>=8 and a.mean()>0 and rank_gain is not None and rank_gain>0),
                  folds_archive_sha256=sha(storage),runtime_seconds=time.monotonic()-start,policy_deployments=0)
     write(args.output/"report.json",report)
 
@@ -228,5 +328,8 @@ if __name__=="__main__":
     for name in ("npz","admission","output"):
         cli.add_argument("--"+name,type=Path,required=True)
     cli.add_argument("--admission-sha256",required=True)
+    cli.add_argument("--pose-initializer",type=Path)
+    cli.add_argument("--pose-initializer-sha256")
+    cli.add_argument("--quality-only",action="store_true")
     cli.add_argument("--device",default="cpu")
     run(cli.parse_args())

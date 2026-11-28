@@ -17,6 +17,8 @@ The predeclared target is restricted survival through 160 native ticks on a bran
 
 The initial JSON handoff `th07-verified-h160-direction-anchors-v1` identifies TRAIN role, original actor SHA, NPZ SHA, two-RNG scope, 16/160 tick semantics, training-only Bomb treatment and `[baseline,0,1,2,3,4,5,6,7,8]` arm order. Each anchor row carries credit, original clock, independently observed phase or `unknown`, raw-verifier receipt SHA and native qualification. An earlier short-horizon intervention uses different semantics and remains outside this learner.
 
+The quality report preserves every arm and RNG cell with its raw native numbers, verified status, short-horizon contact flag and any exclusion. A verified contact must have the same lead and contact-free endpoint from 1 to 160. Right-censoring requires a complete 160-tick window and contact sentinel −1. An anchor whose nine mean endpoints tie contributes 0.2 direction calibration weight. Directions with a contact in one RNG stream and censoring in the other, or contact by tick 4, retain their measured endpoints and leave the strong-ranking contrast. The report tracks earliest unavoidable contact across all nine directions in each individual stream, along with the availability of complete strong anchors. A quality-only run produces this report from the immutable archive without fitting.
+
 ## Whole-original scoring
 
 Each fold leaves out every anchor from a whole original credit, including both random branches. Fitting weights independent TRAIN credits equally. A phase × direction prior estimates the same centered direction targets on that fold’s permitted TRAIN credits and falls back to a global direction prior when the actual phase lacks training support. The phase is used only by this offline comparator.
@@ -29,4 +31,6 @@ The supported-mixture estimand stops at the experimental treatment and continuat
 
 Sixteen signed original RGB frames from credit 21771242 passed eager/TorchScript parity, shape, finite-output and unchanged-root-head checks. No original direction labels or optimizer updates were involved. A signed native intervention cohort is needed before the fit can start.
 
-[Original image fixture](fixture.json) · [Verified original camera source](https://github.com/Moonbow1969/touhou-training/releases/tag/th07-game-start-rgb96-21771242)
+The optional `--pose-initializer` takes its exact SHA through `--pose-initializer-sha256`. It accepts the `visual` and `pose` submodule weights from a separately verified credit split. The loader checks both pose-training and pose-validation origins against the route source IDs and all eight prospective route credits. The checkpoint leaves the direction embedding, attention, relative context and scoring weights at their normal fold-seeded initialization. The actual pretrained checkpoint passed those checks on the same 16 original cameras. The fixture explicitly rejected one known shared validation origin and recorded zero direction-head updates.
+
+[Original image fixture](fixture.json) · [Actual pose initializer compatibility fixture](pose-initializer-fixture.json) · [Verified original camera source](https://github.com/Moonbow1969/touhou-training/releases/tag/th07-game-start-rgb96-21771242)
