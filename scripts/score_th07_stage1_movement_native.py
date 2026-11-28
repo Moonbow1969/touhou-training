@@ -36,6 +36,7 @@ LOCOMOTION_MODELS = ("ac21f51ecda2763ae348a9f4f96c06d1159e19263ecbc75ea311d422f6
                     "96554773823ab3e8aa356e78f4244656840cbdccdf7acc0df02ce3b89ceeba64")
 PARENT_LOCOMOTION_ARMS = ("parent", "ppo")
 PARENT_LOCOMOTION_SEEDS = (21752501, 21752502, 21752503, 21752504)
+PARENT_LOCOMOTION_CONFIRMATION_SEEDS = (21752601, 21752602, 21752603, 21752604)
 PARENT_LOCOMOTION_MODELS = (PARENT, "467a72eb2c27ae94db52b71b1460f1109899378b1e8e4088a346af1c393db6e3")
 
 
@@ -402,6 +403,8 @@ def watch(study, parent, candidate, calibration, train_audit, *, persistence_pro
     if ppo_protocol is not None:
         if parent_locomotion_protocol is not None:
             arms, seeds, digests = PARENT_LOCOMOTION_ARMS, PARENT_LOCOMOTION_SEEDS, PARENT_LOCOMOTION_MODELS
+            if plan.get("independent_confirmation"):
+                seeds = PARENT_LOCOMOTION_CONFIRMATION_SEEDS
         else:
             arms, seeds, digests = LOCOMOTION_ARMS, LOCOMOTION_SEEDS, LOCOMOTION_MODELS
         require(all(assets[f"record/policies/{arm}.ts"] == digest
