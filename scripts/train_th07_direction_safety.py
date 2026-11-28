@@ -1,0 +1,308 @@
+"""Fit and score TH07 direction safety with leave-one-original-source-out validation.
+
+The cohort JSON has schema, role, parent_sha256, horizon_native_ticks and rows.
+Each row supplies study (relative to the manifest), source_group (original credit
+seed unless the original protocol names a common group), protocol_sha256,
+result_sha256, prior_gray_sha256, and prefix_sha256 (the prefix decision ledger).
+Retrospective rows also bind reference_sha256 (the native source archive).
+Prospective rows bind prefix_camera_sha256 (the full prior original camera tape).
+
+Each label describes one direction applied for eight verified native ticks,
+followed by the frozen parent. Risk covers 64 original ticks from intervention.
+Later observed misses are reported separately from the model's 64-tick target.
+"""
+
+import argparse
+from collections import Counter
+import hashlib
+import json
+import math
+from pathlib import Path
+import struct
+import tarfile
+
+import numpy as np
+import torch
+from torch import nn
+from torch.nn import functional as F
+
+from scripts.fit_th07_stage1_movement_head import encode
+from scripts.score_th07_direction_snapshot import ARMS, ORIGINAL_CAMERA_BYTES, decisions, inspect
+from scripts.score_th07_held_practice import save
+from scripts.th07_retail_fragment_intake import FRAME, HUD_RGB, PARENT, require, sha
+
+
+SCHEMA = "th07-native-direction-safety-v1"
+HORIZON = 64
+BIN = 8
+GRAY_BYTES = math.prod(FRAME)
+HEADER = struct.Struct("<6IQ")
+HEADER_KEYS = ("kind", "index", "tick", "word", "spares", "bombs", "camera_ns")
+SEED = 21769530
+STEPS = 300
+
+
+def load(path):
+    return json.loads(path.read_bytes())
+
+
+def verify_archive_members(archive, folder, names):
+    with tarfile.open(archive, "r:gz") as tar:
+        for name in names:
+            path = f"{folder.name}/{name}"
+            member = tar.getmember(path)
+            require(member.isfile(), f"Not an archived original file: {path}")
+            with tar.extractfile(member) as source:
+                require(hashlib.file_digest(source, "sha256").hexdigest() == sha(folder / name),
+                        f"Extracted original file differs from its archive: {path}")
+
+
+def camera_pair(study, prefix, pivot=None):
+    selected = prefix[-1]
+    primary = study / "d4/native/selected-camera.bin"
+    packet = primary.read_bytes()
+    require(len(packet) == HEADER.size + ORIGINAL_CAMERA_BYTES and
+            HEADER.unpack_from(packet) == tuple(selected[k] for k in HEADER_KEYS),
+            "Frozen original camera packet clock or shape differs from the selected state")
+    require(all((study / arm / "native/selected-camera.bin").read_bytes() == packet for arm in ARMS),
+            "Frozen original state camera packet differs across direction arms")
+    anchor_pixels = packet[HEADER.size:]
+    frozen_prior = (study / "prior-gray.bin").read_bytes()
+    require(len(frozen_prior) == GRAY_BYTES and hashlib.sha256(anchor_pixels).hexdigest() == selected["camera_sha256"],
+            "Frozen visual input differs from the original camera ledger")
+    if pivot is None:
+        require(len(prefix) >= 2 and prefix[-2]["index"] + 1 == selected["index"],
+                "No adjacent pre-anchor original observation")
+        with (study / "prefix/original-gray-hud.bin").open("rb") as tape:
+            require(tape.seek(0, 2) == len(prefix) * ORIGINAL_CAMERA_BYTES,
+                    "Original prefix camera count differs from ledger")
+            tape.seek(-2 * ORIGINAL_CAMERA_BYTES, 2)
+            previous_packet = tape.read(ORIGINAL_CAMERA_BYTES)
+            require(tape.read() == anchor_pixels and previous_packet[:GRAY_BYTES] == frozen_prior and
+                    hashlib.sha256(previous_packet).hexdigest() == prefix[-2]["camera_sha256"],
+                    "Frozen pixels did not match their adjacent original cameras")
+        payload, prior = anchor_pixels, frozen_prior
+    else:
+        rows = decisions(study / "source/decisions.ndjson")
+        offset = pivot["index"] - selected["index"]
+        keys = ("index", "tick", "camera_sha256")
+        require(selected["index"] == 0 and frozen_prior == anchor_pixels[:GRAY_BYTES] and
+                0 <= offset < len(rows) and all(rows[0][k] == selected[k] for k in keys) and
+                all(rows[offset][k] == pivot[k] for k in keys), "Reference pivot differs from its original camera ledger")
+        with (study / "source/original-gray-hud.bin").open("rb") as tape:
+            require(tape.read(ORIGINAL_CAMERA_BYTES) == anchor_pixels,
+                    "The original reference disagrees with the first snapshot camera")
+            prior = frozen_prior
+            if offset:
+                tape.seek((offset - 1) * ORIGINAL_CAMERA_BYTES)
+                before = tape.read(ORIGINAL_CAMERA_BYTES)
+                require(rows[offset - 1]["index"] + 1 == pivot["index"] and
+                        hashlib.sha256(before).hexdigest() == rows[offset - 1]["camera_sha256"],
+                        "The real pivot predecessor does not match the original reference camera")
+                prior = before[:GRAY_BYTES]
+            tape.seek(offset * ORIGINAL_CAMERA_BYTES)
+            payload = tape.read(ORIGINAL_CAMERA_BYTES)
+        require(len(payload) == ORIGINAL_CAMERA_BYTES and hashlib.sha256(payload).hexdigest() == pivot["camera_sha256"],
+                "The chosen intervention camera does not match the reference source")
+    current = np.frombuffer(payload[:GRAY_BYTES], dtype=np.uint8).reshape(FRAME)
+    delta = np.abs(current.astype(np.int16) - np.frombuffer(prior, dtype=np.uint8).reshape(FRAME)).astype(np.uint8)
+    hud = np.frombuffer(payload[GRAY_BYTES:], dtype=np.uint8).reshape(HUD_RGB)
+    return np.stack((current, delta)), hud
+
+
+def label(arm, i):
+    miss = arm["native_miss_within_horizon"]
+    tick = arm["alive_until_tick"]
+    require(arm["direction"] == i and arm["qualified"] and type(miss) is bool and
+            type(tick) is int and 0 < tick <= arm["observed_native_ticks"] and
+            miss == (arm["actual_misses"] > 0) == (tick <= HORIZON and bool(arm["all_branches_native_miss_events"])) and
+            (miss or tick >= HORIZON), "Inconsistent original miss/censor label")
+    return miss, min(tick, HORIZON)
+
+
+def assert_claims(signed, recomputed):
+    """Check every published claim while allowing newer verifier diagnostics."""
+    if isinstance(signed, dict):
+        return isinstance(recomputed, dict) and all(k in recomputed and assert_claims(v, recomputed[k])
+                                                   for k, v in signed.items())
+    return signed == recomputed
+
+
+def verify_native_archive(archive, folder):
+    native = folder / "native"
+    members = ["decisions.ndjson", "original-gray-hud.bin", "native/archive.sealed", "native/events.bin",
+               "native/applied.csv", "native/native-input.csv", "native/selected-camera.bin"]
+    recording = [name for name in ("practice-record-prefix.bin", "record-stage1.bin") if (native / name).is_file()]
+    require(recording, "Branch did not retain its original recording slots")
+    verify_archive_members(archive, folder, members + [f"native/{name}" for name in recording])
+
+
+def verify_binding(row, base):
+    study = (base / row["study"]).resolve(strict=True)
+    files = {"protocol_sha256": "protocol.json", "result_sha256": "independent-result.json",
+             "prior_gray_sha256": "prior-gray.bin", "prefix_sha256": "prefix/decisions.ndjson"}
+    require(all(sha(study / path) == row[key] for key, path in files.items()),
+            f"TRAIN source digests disagree with the frozen cohort: {study.name}")
+    protocol = load(study / "protocol.json")
+    result = load(study / "independent-result.json")
+    require(protocol["role"] == result["role"] == "train" and
+            protocol["parent_sha256"] == PARENT and protocol["seed"] == result["seed"] and
+            protocol["horizon_native_ticks"] == result["horizon_native_ticks"] == HORIZON and
+            row["source_group"] == protocol.get("original_source_group", protocol["seed"]) and
+            type(row["source_group"]) is int and row["source_group"] > 0,
+            "Only frozen original TRAIN sources grouped by original credit may enter the cohort")
+    require(result["direction_qualified"] == 9 and result["same_neutral_repetition"],
+            "The nine original directions or duplicate neutral witness failed qualification")
+    pivot = result.get("lookback_intervention")
+    require((pivot is not None) == ("reference_miss_lookback" in protocol), "Signed intervention selection is incomplete")
+    if pivot is not None:
+        reference = study / "source-evidence.tar.gz"
+        require(sha(reference) == row["reference_sha256"], "Reference archive changed")
+        verify_native_archive(reference, study / "source")
+    else:
+        require(sha(study / "prefix/original-gray-hud.bin") == row["prefix_camera_sha256"],
+                "Prospective original prefix camera tape changed")
+    for arm in (*ARMS, "natural") if pivot is not None else ARMS:
+        verify_native_archive(study / f"{arm}-evidence.tar.gz", study / arm)
+    require(assert_claims(result, inspect(study)), "Original controls and labels no longer reproduce the signed independent result")
+    prefix = decisions(study / "prefix/decisions.ndjson")
+    require(prefix[-1]["index"] == len(prefix) - 1, "Original branch prefix indexes are inconsistent")
+    x, hud = camera_pair(study, prefix, pivot=pivot)
+    labels = [label(result["arms"][f"d{i}"], i) for i in range(9)]
+    miss, tick = map(np.asarray, zip(*labels, strict=True))
+    state = pivot or prefix[-1]
+    followup = []
+    for i in range(9):
+        branch = result["arms"][f"d{i}"]
+        first_miss = branch["alive_until_tick"] if branch["all_branches_native_miss_events"] else None
+        followup.append(dict(direction=i, first_native_miss_relative_tick=first_miss,
+                             observed_native_ticks=branch["observed_native_ticks"]))
+    return dict(seed=result["seed"], group=row["source_group"], tick=state["tick"],
+                camera=state["camera_sha256"], prefix_sha256=row["prefix_sha256"],
+                x=x, hud=hud, miss=miss, duration=tick, followup=followup)
+
+
+class DirectionHazard(nn.Module):
+    def __init__(self, n_features):
+        super().__init__()
+        self.movement = nn.Linear(n_features, 9)
+        self.time = nn.Parameter(torch.full((HORIZON // BIN,), -3.0))
+        nn.init.zeros_(self.movement.weight)
+        nn.init.zeros_(self.movement.bias)
+
+    def forward(self, features):
+        return self.movement(features).unsqueeze(-1) + self.time
+
+
+def fold_fit(features, miss, ticks, groups, train, evaluate):
+    # Standardization and optimizer weights are computed exclusively from this fold's training credits.
+    x = features[train]
+    mean = x.mean(0)
+    std = x.std(0, unbiased=False).clamp_min(0.03)
+    x = (x - mean) / std
+    group_sizes = Counter(groups[train].tolist())
+    weights = torch.tensor([1 / group_sizes[g] for g in groups[train].tolist()], dtype=torch.float32)
+    weights /= weights.sum()
+    last_bin = (ticks[train] - 1) // BIN
+    bins = torch.arange(HORIZON // BIN)
+    observed = bins <= last_bin.unsqueeze(-1)
+    event = (bins == last_bin.unsqueeze(-1)) & miss[train].unsqueeze(-1)
+    model = DirectionHazard(x.shape[-1])
+    optimizer = torch.optim.AdamW(model.parameters(), lr=0.02, weight_decay=0.03)
+    for _ in range(STEPS):
+        logits = model(x)
+        loss = F.binary_cross_entropy_with_logits(logits, event.float(), reduction="none")
+        objective = ((loss * observed).sum(dim=-1).mean(dim=-1) * weights).sum()
+        optimizer.zero_grad()
+        objective.backward()
+        optimizer.step()
+    with torch.inference_mode():
+        survival = F.logsigmoid(-model((features[evaluate] - mean) / std)).cumsum(-1).exp()
+        risk = (1 - survival[..., -1]).numpy()
+        restricted_time = (BIN * (1 + survival[..., :-1].sum(-1))).numpy()
+    return risk, restricted_time
+
+
+def pair_rank(preference, miss):
+    differences = preference[~miss, None] - preference[miss]
+    return float(((differences > 0) + 0.5 * (differences == 0)).mean()) if differences.size else None
+
+
+def evaluate_cohort(data, parent):
+    torch.set_num_threads(1)
+    torch.manual_seed(SEED)
+    actor = torch.jit.load(str(parent), map_location="cpu").eval()
+    frames = np.stack([r["x"] for r in data])
+    visual, delta = encode(actor, frames, "cpu")
+    with torch.inference_mode():
+        hud = F.adaptive_avg_pool2d(torch.from_numpy(np.stack([r["hud"] for r in data])).float() / 255, (4, 8))
+        features = torch.cat((visual, hud.flatten(1)), dim=1)
+        frozen_preference = actor(torch.from_numpy(frames).float() / 255)[0].numpy()
+    miss = np.stack([r["miss"] for r in data])
+    ticks = torch.from_numpy(np.stack([r["duration"] for r in data]))
+    groups = np.array([r["group"] for r in data])
+    folds = []
+    for group in sorted(set(groups.tolist())):
+        train = np.flatnonzero(groups != group)
+        test = np.flatnonzero(groups == group)
+        risk, times = fold_fit(features, torch.from_numpy(miss), ticks, groups, train, test)
+        rows = [dict(seed=data[i]["seed"], native_tick=data[i]["tick"], miss=miss[i].tolist(),
+                     observed_time=ticks[i].tolist(), predicted_miss_by_64=risk[j].tolist(),
+                     predicted_restricted_ticks=times[j].tolist(), parent_movement_logits=frozen_preference[i].tolist(),
+                     model_pair_accuracy=pair_rank(-risk[j], miss[i]), parent_pair_accuracy=pair_rank(frozen_preference[i], miss[i]))
+                for j, i in enumerate(test)]
+        mixed = [r for r in rows if r["model_pair_accuracy"] is not None]
+        summary = {key: float(np.mean([r[key] for r in mixed])) if mixed else None
+                   for key in ("model_pair_accuracy", "parent_pair_accuracy")}
+        folds.append(dict(original_source_group=group, training_groups=sorted(set(groups[train].tolist())),
+                          mixed_snapshot_count=len(mixed), snapshots=rows, **summary))
+    scored = [r for r in folds if r["mixed_snapshot_count"]]
+    means = {key: float(np.mean([r[key] for r in scored])) for key in ("model_pair_accuracy", "parent_pair_accuracy")}
+    return dict(max_frozen_representation_error=delta, folds=folds, mixed_source_macro=means)
+
+
+def run(manifest, expected_sha, parent, output):
+    require(sha(manifest) == expected_sha and sha(parent) == PARENT, "Frozen cohort or parent SHA256 changed")
+    cohort = load(manifest)
+    require(cohort["schema"] == SCHEMA and cohort["role"] == "train" and cohort["parent_sha256"] == PARENT and
+            cohort["horizon_native_ticks"] == HORIZON, "Wrong signed protocol for native direction safety")
+    data = [verify_binding(r, manifest.parent) for r in cohort["rows"]]
+    require(len({(r["group"], r["tick"]) for r in data}) == len(data) and
+            len({r["camera"] for r in data}) == len(data) and len({r["prefix_sha256"] for r in data}) == len(data),
+            "Duplicate source snapshot, camera or original input tape in the cohort")
+    groups = {r["group"] for r in data}
+    mixed = {r["group"] for r in data if r["miss"].any() and not r["miss"].all()}
+    result = dict(schema=SCHEMA, manifest_sha256=expected_sha, parent_sha256=PARENT,
+                  admitted_source_groups=sorted(groups), mixed_source_groups=sorted(mixed),
+                  admitted_snapshots=len(data), qualified_native_labels=9 * len(data),
+                  native_miss_labels=sum(int(r["miss"].sum()) for r in data),
+                  delayed_native_miss_labels=sum(b["first_native_miss_relative_tick"] is not None and
+                                                 b["first_native_miss_relative_tick"] > HORIZON
+                                                 for r in data for b in r["followup"]),
+                  source_outcomes=[dict(seed=r["seed"], source_group=r["group"], native_tick=r["tick"],
+                                        camera_sha256=r["camera"], directions=r["followup"]) for r in data],
+                  horizon_native_ticks=HORIZON, hazard_bin_ticks=BIN, steps_per_fold=STEPS,
+                  method="Frozen gray/diff features plus true RGB HUD, group-balanced discrete-time hazard; "
+                         "leave one original credit out, score safe-vs-miss ranking within each snapshot.",
+                  fit_performed=False, runtime_policy_exported=False)
+    if len(mixed) >= 2:
+        result.update(evaluate_cohort(data, parent), fit_performed=True, status="offline_grouped_fit")
+    else:
+        result.update(status="insufficient_independent_mixed_sources", required_mixed_source_groups=2)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    save(output, result)
+    print(json.dumps({k: v for k, v in result.items() if k != "folds"}, indent=2))
+
+
+def main():
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("manifest", type=Path)
+    cli.add_argument("--manifest-sha256", required=True)
+    cli.add_argument("--parent", required=True, type=Path)
+    cli.add_argument("--output", required=True, type=Path)
+    args = cli.parse_args()
+    run(args.manifest, args.manifest_sha256, args.parent, args.output)
+
+
+if __name__ == "__main__":
+    main()
