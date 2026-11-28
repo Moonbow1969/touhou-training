@@ -1,5 +1,25 @@
 # 261128 TH07 original image-history comparison
 
+## Completed roster through 21769608
+
+The last qualified original reversed the eight-source improvement. Across nine independent TRAIN originals, the matched adjacent model ranked **51.6%** of safe–miss pairs correctly, longer history **46.8%**, and the direction-only prior **61.5%**. The history-minus-adjacent difference was **−4.7 percentage points**, with a source-paired descriptive 95% interval of **−17.1 to +6.9 points** across eight rank-evaluable originals. Log loss increased from **3.187** with adjacent frames to **4.047** with longer history. The direction-only prior reached **.730** log loss.
+
+| Input | H64 safe–miss rank | H64 Brier | H160 rank from fixed H64 predictions |
+| --- | ---: | ---: | ---: |
+| Adjacent pair | .516 | .397 | .502 |
+| History at 4, 12 and 28 updates | .468 | .429 | .496 |
+| Direction-only prior | .615 | .262 | .562 |
+
+![Final original-source history comparisons after 21769608](history-through-21769608.png)
+
+Seven of eight prospectively assigned originals passed all native source checks, and six of those seven had both label classes by update 64. Original 21769607 was retained as a technical exclusion, and the signed continuation authorized the unstarted 21769608. Combined with the two legacy TRAIN originals, the final analysis uses **81 exact directions**, with 48 misses by update 64 and 55 by update 160. The near-term result remains sensitive to the particular original states used for training. [Complete roster audit](roster-close-through-21769608.json) · [Technical exclusion and continuation](https://github.com/Moonbow1969/touhou-training/releases/tag/th07-direction-607-technical-608-continuation) · [Final fold predictions](history-through-21769608.json) · [H160 sensitivity](horizon-through-21769608.json) · [Final cohort and hashes](cohort-through-21769608.json) · [Phase-aware follow-up design](../th07-direction-phase-train/README.md).
+
+A second CPU run reproduced the history and prior rank scores. Near-equal probability order changed the adjacent score from .516 to .507. Both runs gave ranks .490, .465 and .615 for adjacent, history and direction-only with a `1e-5` tie tolerance. [Final precision check](precision-check-through-21769608.json).
+
+For the final fit, use `cohort-through-21769608.json` with SHA-256 `e7a54d049509b80dcfaba47eaa73f5a499b35b762e64751714416f5ab04eb9b4` in the reproduction command below.
+
+## Earlier eight-source cutoff
+
 On eight independent original TRAIN states, the longer-history model ranked safe and miss directions correctly **61.9%** of the time across the seven states with both labels. The matched adjacent-frame model scored **54.3%**, and the direction-only prior scored **72.3%**. Longer history improved ranking over adjacent frames in this experiment. The direction-only prior retained the best ranking and probability errors. The cohort supports an offline comparison of the encoders on selected practice states.
 
 | Input | H64 safe–miss rank | Brier | Log loss |

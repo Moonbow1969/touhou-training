@@ -1,0 +1,18 @@
+{
+  "schema": "th07-direction-phase-analysis-design-v1",
+  "role": "train",
+  "original_sources_target": 20,
+  "hazard_bin_native_ticks": 8,
+  "primary_horizon_native_ticks": 64,
+  "followup_horizon_native_ticks": 160,
+  "phase_prior_pseudo_exposures": 4,
+  "phase_codes": ["late_route_precursor", "nonspell1_sub38", "normal_spell1_id3", "nonspell2_sub39", "normal_final_spell_id7", "unknown"],
+  "timing_regimes": ["miss_counter_lookback", "verified_first_contact_lookback"],
+  "contact_lookback_registration_range_native_ticks": [24, 48],
+  "contact_requires_verified_player_control_at_pivot": true,
+  "group_key": "independent_original_credit",
+  "minimum_mixed_originals_for_paired_interval": 8,
+  "phase_index_binding": ["cohort_sha256", "source_group", "source_protocol_sha256", "pivot_native_tick", "camera_sha256", "phase", "phase_proof_sha256", "timing_regime", "timing_proof_sha256"],
+  "needed_for_contact_timed_rows": ["first_contact_tick", "commit_tick", "first_miss_tick", "actual_contact_lead_native_ticks", "control_unlocked_at_pivot"],
+  "entrypoint": "scripts/diagnose_th07_direction_phases.py"
+}
