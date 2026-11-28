@@ -32,7 +32,7 @@ def hidden(model, x):
     layers = list(model.camera.policy.children())
     z = layers[1](layers[0](model.camera.spatial(x)))
     require(z.shape[-2:] == (28, 24), "Wrong frozen TH07 visual feature shape")
-    z = z.reshape(len(x), z.size(1), 7, 4, 6, 4).mean(dim=(3, 5))
+    z = z.reshape(x.size(0), z.size(1), 7, 4, 6, 4).mean(dim=(3, 5))
     for layer in layers[3:-1]:
         z = layer(z)
     return z

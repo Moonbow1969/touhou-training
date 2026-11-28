@@ -1,0 +1,192 @@
+{
+  "checkpoint_scope": "TRAIN diagnostic before any original trial",
+  "design": "Freeze unchanged alternative move logits, Focus, Shoot, Bomb and value. Learn one survival logit for the last selected direction and propagate on authentic four-decision sequences.",
+  "fit": [
+    {
+      "propagated_nll": 0.6958003044128418,
+      "step": 1,
+      "teacher_nll": 0.6958003640174866
+    },
+    {
+      "propagated_nll": 0.3565133810043335,
+      "step": 100,
+      "teacher_nll": 0.2835172116756439
+    },
+    {
+      "propagated_nll": 0.41012442111968994,
+      "step": 200,
+      "teacher_nll": 0.2437620908021927
+    },
+    {
+      "propagated_nll": 0.2333923876285553,
+      "step": 300,
+      "teacher_nll": 0.14801384508609772
+    },
+    {
+      "propagated_nll": 0.5365556478500366,
+      "step": 400,
+      "teacher_nll": 0.30483466386795044
+    },
+    {
+      "propagated_nll": 0.1911683976650238,
+      "step": 500,
+      "teacher_nll": 0.1336771845817566
+    },
+    {
+      "propagated_nll": 0.22516733407974243,
+      "step": 600,
+      "teacher_nll": 0.13551369309425354
+    }
+  ],
+  "group_count": 4,
+  "leave_one_train_author_out": {
+    "Green Spell": {
+      "parent": {
+        "dwell_ks": 0.4426428926361166,
+        "expert_change_rate": 0.04642271982523211,
+        "expert_median_dwell_native_ticks": 12.0,
+        "rows": 1831,
+        "sampled_change_rate": 0.4651457541191381,
+        "sampled_median_dwell_native_ticks": 4.0,
+        "teacher_change_brier": 0.22518630147933033,
+        "teacher_change_rate": 0.3969874427039673,
+        "teacher_movement_nll": 0.762971412863064,
+        "true_change_direction_accuracy": 0.4470588235294118
+      },
+      "persistence": {
+        "dwell_ks": 0.08932494274314512,
+        "expert_change_rate": 0.04642271982523211,
+        "expert_median_dwell_native_ticks": 12.0,
+        "rows": 1831,
+        "sampled_change_rate": 0.07715462610899873,
+        "sampled_median_dwell_native_ticks": 8.0,
+        "teacher_change_brier": 0.05209304732783199,
+        "teacher_change_rate": 0.06744040877088704,
+        "teacher_movement_nll": 0.2711696034138126,
+        "true_change_direction_accuracy": 0.4470588235294118
+      },
+      "stage": 1
+    },
+    "SEO": {
+      "parent": {
+        "dwell_ks": 0.4656458837337421,
+        "expert_change_rate": 0.058823529411764705,
+        "expert_median_dwell_native_ticks": 12.0,
+        "rows": 1836,
+        "sampled_change_rate": 0.478643216080402,
+        "sampled_median_dwell_native_ticks": 4.0,
+        "teacher_change_brier": 0.22652167813220128,
+        "teacher_change_rate": 0.39651047688244295,
+        "teacher_movement_nll": 0.7727054114560705,
+        "true_change_direction_accuracy": 0.5092592592592593
+      },
+      "persistence": {
+        "dwell_ks": 0.09185450288237829,
+        "expert_change_rate": 0.058823529411764705,
+        "expert_median_dwell_native_ticks": 12.0,
+        "rows": 1836,
+        "sampled_change_rate": 0.10207286432160803,
+        "sampled_median_dwell_native_ticks": 8.0,
+        "teacher_change_brier": 0.06447639968158342,
+        "teacher_change_rate": 0.07632693659763284,
+        "teacher_movement_nll": 0.3362641316562616,
+        "true_change_direction_accuracy": 0.5092592592592593
+      },
+      "stage": 1
+    },
+    "STL": {
+      "parent": {
+        "dwell_ks": 0.4721575747572282,
+        "expert_change_rate": 0.05204460966542751,
+        "expert_median_dwell_native_ticks": 12.0,
+        "rows": 1883,
+        "sampled_change_rate": 0.4694714459295261,
+        "sampled_median_dwell_native_ticks": 4.0,
+        "teacher_change_brier": 0.21179147115076888,
+        "teacher_change_rate": 0.37783499675808824,
+        "teacher_movement_nll": 0.7231933130711141,
+        "true_change_direction_accuracy": 0.35714285714285715
+      },
+      "persistence": {
+        "dwell_ks": 0.01995464852607709,
+        "expert_change_rate": 0.05204460966542751,
+        "expert_median_dwell_native_ticks": 12.0,
+        "rows": 1883,
+        "sampled_change_rate": 0.05695625759416768,
+        "sampled_median_dwell_native_ticks": 12.0,
+        "teacher_change_brier": 0.05305139250350296,
+        "teacher_change_rate": 0.04433745976401742,
+        "teacher_movement_nll": 0.2979827840159881,
+        "true_change_direction_accuracy": 0.35714285714285715
+      },
+      "stage": 1
+    },
+    "lipers": {
+      "parent": {
+        "dwell_ks": 0.47945168276901556,
+        "expert_change_rate": 0.07250129466597618,
+        "expert_median_dwell_native_ticks": 12.0,
+        "rows": 1931,
+        "sampled_change_rate": 0.5609866828087167,
+        "sampled_median_dwell_native_ticks": 4.0,
+        "teacher_change_brier": 0.2979130179728252,
+        "teacher_change_rate": 0.48573593624318895,
+        "teacher_movement_nll": 1.0010059148845531,
+        "true_change_direction_accuracy": 0.32857142857142857
+      },
+      "persistence": {
+        "dwell_ks": 0.08075522511039157,
+        "expert_change_rate": 0.07250129466597618,
+        "expert_median_dwell_native_ticks": 12.0,
+        "rows": 1931,
+        "sampled_change_rate": 0.10684019370460049,
+        "sampled_median_dwell_native_ticks": 8.0,
+        "teacher_change_brier": 0.08173934826843533,
+        "teacher_change_rate": 0.10125423279824909,
+        "teacher_movement_nll": 0.4326349099057088,
+        "true_change_direction_accuracy": 0.32857142857142857
+      },
+      "stage": 1
+    }
+  },
+  "parent_sha256": "a6e1dec1625af50e214f141a4e405795fbdae905d78c4b887e423de0bca6a77e",
+  "policy_sha256": "8725f5393d683d3a61d7fe85f56cd16604d8edcb56e94a7cfc03545cfd071611",
+  "role": "train",
+  "runtime_seconds": 82.57799999997951,
+  "seed": 21751800,
+  "source_index_sha256": [
+    "3178f7e13d71e636d01a9a3352bbf50a04bbb39d92231826977a16cc3fd754c3"
+  ],
+  "train_sources": [
+    {
+      "author": "Green Spell",
+      "parity": 1.9073486328125e-06,
+      "rows": 1831,
+      "stage": 1,
+      "starts": 1234
+    },
+    {
+      "author": "lipers",
+      "parity": 1.9073486328125e-06,
+      "rows": 1931,
+      "stage": 1,
+      "starts": 1251
+    },
+    {
+      "author": "STL",
+      "parity": 1.6689300537109375e-06,
+      "rows": 1883,
+      "stage": 1,
+      "starts": 1282
+    },
+    {
+      "author": "SEO",
+      "parity": 1.9073486328125e-06,
+      "rows": 1836,
+      "stage": 1,
+      "starts": 1218
+    }
+  ],
+  "unique_valid_camera_decisions": 7481,
+  "updates": 600
+}

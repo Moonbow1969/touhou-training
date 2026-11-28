@@ -1,0 +1,43 @@
+C:\Users\frede\Documents\Codex\2026-11-22\new-chat\work\th14-rl\scripts\fit_th07_stage1_movement_head.py:34: TracerWarning: Converting a tensor to a Python boolean might cause the trace to be incorrect. We can't record the data flow of Python values, so this value will be treated as a constant in the future. This means that the trace might not generalize to other inputs!
+  require(z.shape[-2:] == (28, 24), "Wrong frozen TH07 visual feature shape")
+C:\Users\frede\Documents\Codex\2026-11-22\new-chat\work\th14-rl\scripts\fit_th07_stage1_movement_head.py:35: TracerWarning: Using len to get tensor shape might cause the trace to be incorrect. Recommended usage would be tensor.shape[0]. Passing a tensor of different shape might lead to errors or silently give incorrect results.
+  z = z.reshape(len(x), z.size(1), 7, 4, 6, 4).mean(dim=(3, 5))
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\frede\Documents\Codex\2026-11-22\new-chat\work\th14-rl\scripts\fit_th07_movement_persistence.py", line 197, in <module>
+    run(args.parent, args.parent_sha256, [(Path(study), Path(src), digest) for study, src, digest in args.bank], args.output)
+  File "C:\Users\frede\Documents\Codex\2026-11-22\new-chat\work\th14-rl\scripts\fit_th07_movement_persistence.py", line 182, in run
+    baseline, learned = original(images), saved(images, priors)
+                                          ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\frede\Documents\Codex\2026-11-22\new-chat\work\th14-rl\.venv\Lib\site-packages\torch\nn\modules\module.py", line 1736, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\frede\Documents\Codex\2026-11-22\new-chat\work\th14-rl\.venv\Lib\site-packages\torch\nn\modules\module.py", line 1747, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: The following operation failed in the TorchScript interpreter.
+Traceback of TorchScript, serialized code (most recent call last):
+  File "code/__torch__.py", line 45, in forward
+    z = (_1).forward((_0).forward(_11, ), )
+    _12 = ops.prim.NumToTensor(torch.size(z, 1))
+    _13 = torch.reshape(z, [1, int(_12), 7, 4, 6, 4])
+          ~~~~~~~~~~~~~ <--- HERE
+    _14 = (_3).forward(torch.mean(_13, [3, 5]), )
+    features = (_6).forward((_5).forward((_4).forward(_14, ), ), )
+
+Traceback of TorchScript, original code (most recent call last):
+C:\Users\frede\Documents\Codex\2026-11-22\new-chat\work\th14-rl\scripts\fit_th07_stage1_movement_head.py(35): hidden
+C:\Users\frede\Documents\Codex\2026-11-22\new-chat\work\th14-rl\scripts\fit_th07_movement_persistence.py(142): forward
+C:\Users\frede\Documents\Codex\2026-11-22\new-chat\work\th14-rl\.venv\Lib\site-packages\torch\nn\modules\module.py(1726): _slow_forward
+C:\Users\frede\Documents\Codex\2026-11-22\new-chat\work\th14-rl\.venv\Lib\site-packages\torch\nn\modules\module.py(1747): _call_impl
+C:\Users\frede\Documents\Codex\2026-11-22\new-chat\work\th14-rl\.venv\Lib\site-packages\torch\nn\modules\module.py(1736): _wrapped_call_impl
+C:\Users\frede\Documents\Codex\2026-11-22\new-chat\work\th14-rl\.venv\Lib\site-packages\torch\jit\_trace.py(1278): trace_module
+C:\Users\frede\Documents\Codex\2026-11-22\new-chat\work\th14-rl\.venv\Lib\site-packages\torch\jit\_trace.py(698): _trace_impl
+C:\Users\frede\Documents\Codex\2026-11-22\new-chat\work\th14-rl\.venv\Lib\site-packages\torch\jit\_trace.py(1002): trace
+C:\Users\frede\Documents\Codex\2026-11-22\new-chat\work\th14-rl\scripts\fit_th07_movement_persistence.py(180): run
+C:\Users\frede\Documents\Codex\2026-11-22\new-chat\work\th14-rl\scripts\fit_th07_movement_persistence.py(197): <module>
+<frozen runpy>(88): _run_code
+<frozen runpy>(198): _run_module_as_main
+RuntimeError: shape '[1, 24, 7, 4, 6, 4]' is invalid for input of size 145152
+
