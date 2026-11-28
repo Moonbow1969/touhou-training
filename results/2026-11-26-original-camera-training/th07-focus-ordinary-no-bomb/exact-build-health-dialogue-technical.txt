@@ -1,0 +1,69 @@
+
+verified TH07 retail 1.00b:     file format pei-i386
+
+
+Disassembly of section .text:
+
+00421367 <.text+0x20367>:
+  421367:	8b 45 c4             	mov    eax,DWORD PTR [ebp-0x3c]
+  42136a:	8a 88 29 2e 00 00    	mov    cl,BYTE PTR [eax+0x2e29]
+  421370:	c0 e9 02             	shr    cl,0x2
+  421373:	80 e1 01             	and    cl,0x1
+  421376:	0f b6 d1             	movzx  edx,cl
+  421379:	85 d2                	test   edx,edx
+  42137b:	0f 84 d8 00 00 00    	je     0x421459
+
+verified TH07 retail 1.00b:     file format pei-i386
+
+
+Disassembly of section .text:
+
+00421438 <.text+0x20438>:
+  421438:	8b 55 c4             	mov    edx,DWORD PTR [ebp-0x3c]
+  42143b:	8b 82 b8 2b 00 00    	mov    eax,DWORD PTR [edx+0x2bb8]
+  421441:	2b 45 e8             	sub    eax,DWORD PTR [ebp-0x18]
+  421444:	8b 4d c4             	mov    ecx,DWORD PTR [ebp-0x3c]
+  421447:	89 81 b8 2b 00 00    	mov    DWORD PTR [ecx+0x2bb8],eax
+  42144d:	8b 55 c4             	mov    edx,DWORD PTR [ebp-0x3c]
+  421450:	8b 45 e8             	mov    eax,DWORD PTR [ebp-0x18]
+  421453:	89 82 4c 2e 00 00    	mov    DWORD PTR [edx+0x2e4c],eax
+
+verified TH07 retail 1.00b:     file format pei-i386
+
+
+Disassembly of section .text:
+
+00420663 <.text+0x1f663>:
+  420663:	b9 f0 fb 49 00       	mov    ecx,0x49fbf0
+  420668:	e8 f9 a6 00 00       	call   0x42ad66
+
+verified TH07 retail 1.00b:     file format pei-i386
+
+
+Disassembly of section .text:
+
+0042ad66 <.text+0x29d66>:
+  42ad66:	55                   	push   ebp
+  42ad67:	8b ec                	mov    ebp,esp
+  42ad69:	51                   	push   ecx
+  42ad6a:	51                   	push   ecx
+  42ad6b:	89 4d fc             	mov    DWORD PTR [ebp-0x4],ecx
+  42ad6e:	8b 45 fc             	mov    eax,DWORD PTR [ebp-0x4]
+  42ad71:	83 78 08 00          	cmp    DWORD PTR [eax+0x8],0x0
+  42ad75:	75 04                	jne    0x42ad7b
+  42ad77:	33 c0                	xor    eax,eax
+  42ad79:	eb 2e                	jmp    0x42ada9
+  42ad7b:	8b 45 fc             	mov    eax,DWORD PTR [ebp-0x4]
+  42ad7e:	8b 40 08             	mov    eax,DWORD PTR [eax+0x8]
+  42ad81:	83 b8 ac fb 01 00 00 	cmp    DWORD PTR [eax+0x1fbac],0x0
+  42ad88:	7d 15                	jge    0x42ad9f
+  42ad8a:	8b 45 fc             	mov    eax,DWORD PTR [ebp-0x4]
+  42ad8d:	8b 40 08             	mov    eax,DWORD PTR [eax+0x8]
+  42ad90:	83 b8 ac fb 01 00 fe 	cmp    DWORD PTR [eax+0x1fbac],0xfffffffe
+  42ad97:	74 06                	je     0x42ad9f
+  42ad99:	83 65 f8 00          	and    DWORD PTR [ebp-0x8],0x0
+  42ad9d:	eb 07                	jmp    0x42ada6
+  42ad9f:	c7 45 f8 01 00 00 00 	mov    DWORD PTR [ebp-0x8],0x1
+  42ada6:	8b 45 f8             	mov    eax,DWORD PTR [ebp-0x8]
+  42ada9:	c9                   	leave
+  42adaa:	c3                   	ret
