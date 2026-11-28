@@ -148,7 +148,7 @@ def run(index, player, hud, study, destination, export=None):
             torch.testing.assert_close(reloaded(*meaningful), probe(*meaningful), rtol=0, atol=0)
         result["frozen_full_train_probe"] = dict(sha256=sha(export), parent_sha256=sha(player), hud_weights_sha256=sha(hud),
             trained_on_all_source_train_credits=True, use="TRAIN anchor selection only",
-            inputs="FLOAT32 normalized [current gray, previous gray] Bx2x112x96 and RGB HUD Bx3x16x64",
+            inputs="FLOAT32 normalized [current gray, absolute current-minus-previous gray] Bx2x112x96 and RGB HUD Bx3x16x64",
             output="Probability of a native miss in next 32 ticks under logged behavior. Admission was tied to positive native stock.")
     destination.write_text(json.dumps(result, sort_keys=True, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({"scope": result["cameras"], "positive": result["actual_positive_cameras"], "metrics": outcomes}))
