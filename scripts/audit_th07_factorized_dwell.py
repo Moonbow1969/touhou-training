@@ -199,7 +199,7 @@ def shared_probabilities(parent, candidate, trace):
     return np.concatenate(before), np.concatenate(after), parity, recorded
 
 
-def physical_credit(wave, lane, parent, candidate, templates):
+def physical_trace(wave, lane):
     seed = lane["seed"]
     folder = wave / "raw" / f"{seed}-parent"
     receipt = folder / "source-transfer.json"
@@ -220,6 +220,12 @@ def physical_credit(wave, lane, parent, candidate, templates):
     with np.load(folder / "policy-trace.npz", allow_pickle=False) as file:
         trace = {key: file[key] for key in ("frames", "action", "logp", "native_tick", "camera_ns")}
     states = camera_rows(native, controls, applied, trace)
+    return trace, states, words[1], proof, sha(receipt)
+
+
+def physical_credit(wave, lane, parent, candidate, templates):
+    seed = lane["seed"]
+    trace, states, words, proof, receipt = physical_trace(wave, lane)
     tick = states["tick"]
     witness = glyph(trace["frames"], tick, templates)
     if witness:
@@ -228,9 +234,9 @@ def physical_credit(wave, lane, parent, candidate, templates):
     parent_prob, candidate_prob, parity, recorded = shared_probabilities(parent, candidate, trace)
     # Both policy tensors contain a correctly timed predecessor. A two-row chain would leave t-8 unverified.
     j = np.flatnonzero((np.diff(tick[:-1]) == 4) & (np.diff(tick[1:]) == 4)) + 2
-    j = np.array([i for i in j if all(k in words[1] for k in range(int(tick[i])-3, int(tick[i])+5))], dtype=np.int64)
-    native_four = {int(tick[i]): np.array([words[1][int(tick[i])+d] for d in range(1, 5)]) for i in range(len(tick))
-                   if all(k in words[1] for k in range(int(tick[i])+1, int(tick[i])+5))}
+    j = np.array([i for i in j if all(k in words for k in range(int(tick[i])-3, int(tick[i])+5))], dtype=np.int64)
+    native_four = {int(tick[i]): np.array([words[int(tick[i])+d] for d in range(1, 5)]) for i in range(len(tick))
+                   if all(k in words for k in range(int(tick[i])+1, int(tick[i])+5))}
     first_direction = np.full(len(tick), -1)
     has_native = np.array([i for i, t in enumerate(tick) if int(t) in native_four], dtype=np.int64)
     first_direction[has_native] = direction(np.array([native_four[int(tick[i])][0] for i in has_native]))
@@ -248,7 +254,7 @@ def physical_credit(wave, lane, parent, candidate, templates):
                             native_stable_all_four=native_actions(first, current, stable=True))
         dwell[name] = dwell_hazards(first_direction[selected-1], first_direction[selected], age[selected-1],
                                    {"parent": parent_prob[selected,:9], "factorized": candidate_prob[selected,:9]})
-    return dict(seed=seed, role="train", source_transfer_sha256=sha(receipt), native_archive=proof["archive"]["journal_sha256"],
+    return dict(seed=seed, role="train", source_transfer_sha256=receipt, native_archive=proof["archive"]["journal_sha256"],
                 camera_count=len(tick), exact_contiguous_decision_pairs=len(j), letty_witness=witness, phases=phases,
                 dwell_hazards=dwell, final_stage1_tick=proof["stage1_native_ticks"], max_folded_movement_focus_error=parity,
                 max_recorded_parent_logp_error=recorded)
