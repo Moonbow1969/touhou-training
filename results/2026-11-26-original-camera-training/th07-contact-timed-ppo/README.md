@@ -61,4 +61,23 @@ The independent retry from the original behavior checkpoint admits 14 different 
 
 [Large second-generation optimizer](three-host/report.json) · [Momentum original TRAIN archive](https://github.com/Moonbow1969/touhou-training/releases/download/camera-training-2026-11-26/th07-original-contact-ppo-momentum-train-momentum.zip) · [Larger model native registration](three-host-original/protocol.json) · [Original-root retry optimizer](root-expanded/report.json) · [Root retry native registration](root-expanded-original/protocol.json) · [Third generation original TRAIN registration](generation-three-train/protocol.json)
 
+## Held results for larger and later updates
+
+| Four independent pairs per comparison | Mean paired Stage 1 tick change | Visible Letty | Stage 2 | Actual Bomb use |
+| --- | ---: | --- | --- | --- |
+| 21,542 decisions from the original root versus its parent | +767 | 3/4 versus 2/4 | 0/4 each | 33 versus 33 |
+| 20,770 decisions from three hosts versus the small second generation | −2,402 | 2/4 versus 4/4 | 0/4 each | 30 versus 36 |
+| Third on-policy generation versus the small second generation | +198 | 1/4 versus 1/4 | 0/4 each | 31 versus 29 |
+| 31,270 decisions from four hosts versus the original root | −762 | Available for the two primary host pairs | 0/4 each | 27 versus 31 |
+
+The 31,270-decision update admits 21 entire strict originals from Accelerator, Endeavor, Momentum and Entropy. The four-host test recorded one fresh held pair per host. Its native-tick effect had an original-pair bootstrap interval of [−2,701, +1,268]. Every credit in the table ended in the original Stage 1 with zero spare lives. In the four-host comparison, the candidate kept four final Bombs pooled and the parent three. The original-root 21,542-decision fit reached tick 9,968 in one credit, the furthest in these paired cohorts, before a verified Game Over.
+
+[Fitted 31,270-decision policy](root-four-host/report.json) · [Four-host matched results](root-four-host/combined-held.json) · [Momentum and Entropy raw outcomes and film](https://github.com/Moonbow1969/touhou-training/releases/tag/th07-four-host-contact-held-secondary-21771231-21771321) · [Original root larger fit outcomes](root-expanded-original/independent-results.json) · [Three-host smaller versus larger outcomes](three-host-original/independent-results.json) · [Third generation outcomes](generation-three-original/independent-results.json)
+
+## Host-partitioned weight averaging
+
+Three separate optimizer processes learned from disjoint Accelerator, Endeavor and Momentum originals starting at the same protected policy. They ran on the same learner machine and each saw its assigned host's trajectories only. Their fitted output layers were weighted by 8,601, 8,218 and 3,951 exact decisions. We verified that every other tensor matched the frozen backbone. The merged actor's outputs reproduce the weighted branch logits with a maximum error of 0.0000022 across 6,534 independent shadow decisions. Compared with the pooled update from the same samples, mean total variation was 1.30% for Movement and 0.072% for Bomb. This is an offline comparison of weight averaging and pooled training, with zero original gameplay driven by the merged model.
+
+[Worker identities, merged actor and exact comparison](federated/merged/report.json)
+
 [Joint-ratio protocol and optimizer results](ablation/report.json) · [Protected protocol and optimizer results](protected/report.json) · [Held registration](original/protocol.json) · [Original data and hashes](../th07-ordinary-contact-expansion) · [Claude design review](https://claude.ai/chat/7bf1d0e4-51c9-4d43-94d2-81d6c510dda9)

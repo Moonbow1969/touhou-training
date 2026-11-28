@@ -19,6 +19,8 @@ CONFIRMATION_SEEDS = tuple(range(21770831, 21770839))
 GENERATION_TWO_SEEDS = tuple(range(21770841, 21770845))
 ROOT_EXPANDED_SEEDS = tuple(range(21770871, 21770875))
 THREE_HOST_SEEDS = tuple(range(21770875, 21770879))
+GENERATION_THREE_SEEDS = tuple(range(21770881, 21770885))
+FOUR_HOST_ROOT_SEEDS = (21770891, 21770892)
 
 
 def load(path):
@@ -80,13 +82,14 @@ def run(study, calibration, parent, contact, registration):
     require(sha(planpath) == registration, "Original registration changed")
     plan = load(planpath)
     paths = dict(parent=parent, contact=contact)
-    generation_two = plan.get("generation") == 2
-    require(plan["role"] == "held" and (sha(parent) != PARENT if generation_two else sha(parent) == PARENT)
+    next_generation = plan.get("generation", 1) >= 2
+    require(plan["role"] == "held" and (sha(parent) != PARENT if next_generation else sha(parent) == PARENT)
             and {k: sha(p) for k, p in paths.items()} == plan["models"],
             "Original held actor hashes differ")
     lanes = plan["lanes"]
-    comparisons = {"expanded-root": ROOT_EXPANDED_SEEDS, "larger-gen2": THREE_HOST_SEEDS}
-    default = GENERATION_TWO_SEEDS if generation_two else CONFIRMATION_SEEDS if plan.get("independent_confirmation") else SEEDS
+    comparisons = {"expanded-root": ROOT_EXPANDED_SEEDS, "larger-gen2": THREE_HOST_SEEDS,
+                   "third-generation": GENERATION_THREE_SEEDS, "four-host-root-primary": FOUR_HOST_ROOT_SEEDS}
+    default = GENERATION_TWO_SEEDS if next_generation else CONFIRMATION_SEEDS if plan.get("independent_confirmation") else SEEDS
     seeds = comparisons.get(plan.get("comparison"), default)
     require(len(lanes) == 2 * len(seeds) and {(r["seed"], r["arm"]) for r in lanes} == {(s, a) for s in seeds for a in ARMS}
             and all(r["role"] == "held" and r["sha256"] == plan["models"][r["arm"]] for r in lanes),

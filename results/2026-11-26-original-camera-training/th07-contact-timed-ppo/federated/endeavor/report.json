@@ -1,0 +1,527 @@
+{
+  "arms": {
+    "contact": {
+      "fused_forward_max_logit_difference": 8.344650268554688e-07,
+      "optimizer": [
+        {
+          "arm": "contact",
+          "clip_fraction": 0.009004623629152775,
+          "epoch": 1,
+          "fraction": [
+            1.0,
+            0.5,
+            1.0,
+            1.0
+          ],
+          "mean_joint_kl": 0.0006083517801016569,
+          "mean_kl_by_head": [
+            0.00041764372144825757,
+            0.0001141280445153825,
+            3.0514189347741194e-05,
+            4.606582297128625e-05
+          ],
+          "mean_ratio": 0.9993492364883423,
+          "scale": 0.26527780294418335,
+          "standardized_advantage_std": 1.0010579824447632
+        },
+        {
+          "arm": "contact",
+          "clip_fraction": 0.05414942651987076,
+          "epoch": 2,
+          "fraction": [
+            1.0,
+            0.25,
+            1.0,
+            1.0
+          ],
+          "mean_joint_kl": 0.00140528311021626,
+          "mean_kl_by_head": [
+            0.0010201047407463193,
+            0.00016513222362846136,
+            0.00017500044486951083,
+            4.504570097196847e-05
+          ],
+          "mean_ratio": 0.9991487860679626,
+          "scale": 0.26527780294418335,
+          "standardized_advantage_std": 1.0010579824447632
+        },
+        {
+          "arm": "contact",
+          "clip_fraction": 0.056826476007699966,
+          "epoch": 3,
+          "fraction": [
+            1.0,
+            0.25,
+            1.0,
+            1.0
+          ],
+          "mean_joint_kl": 0.0013374887639656663,
+          "mean_kl_by_head": [
+            0.0009617320029065013,
+            0.00018267969426233321,
+            0.00014848729188088328,
+            4.4589731260202825e-05
+          ],
+          "mean_ratio": 0.9990738034248352,
+          "scale": 0.26527780294418335,
+          "standardized_advantage_std": 1.0010579824447632
+        }
+      ],
+      "policy_sha256": "5f7cc1060359b55794ce88b621453b382d737df855dc03d28ae8c11bdc571fbf"
+    },
+    "miss": {
+      "fused_forward_max_logit_difference": 7.152557373046875e-07,
+      "optimizer": [
+        {
+          "arm": "miss",
+          "clip_fraction": 0.009734728373587132,
+          "epoch": 1,
+          "fraction": [
+            1.0,
+            0.5,
+            1.0,
+            1.0
+          ],
+          "mean_joint_kl": 0.0005863638943992555,
+          "mean_kl_by_head": [
+            0.0004003325884696096,
+            0.00010505536920391023,
+            3.4910110116470605e-05,
+            4.606582297128625e-05
+          ],
+          "mean_ratio": 0.9993957281112671,
+          "scale": 0.26527780294418335,
+          "standardized_advantage_std": 0.9979093670845032
+        },
+        {
+          "arm": "miss",
+          "clip_fraction": 0.050133850425481796,
+          "epoch": 2,
+          "fraction": [
+            1.0,
+            0.25,
+            1.0,
+            1.0
+          ],
+          "mean_joint_kl": 0.001338732079602778,
+          "mean_kl_by_head": [
+            0.0009773060446605086,
+            0.0001544415863463655,
+            0.00016193880583159626,
+            4.504570097196847e-05
+          ],
+          "mean_ratio": 0.9992092847824097,
+          "scale": 0.26527780294418335,
+          "standardized_advantage_std": 0.9979093670845032
+        },
+        {
+          "arm": "miss",
+          "clip_fraction": 0.052810899913311005,
+          "epoch": 3,
+          "fraction": [
+            1.0,
+            0.5,
+            1.0,
+            1.0
+          ],
+          "mean_joint_kl": 0.0012851296924054623,
+          "mean_kl_by_head": [
+            0.0009097543661482632,
+            0.00018690402794163674,
+            0.0001438815816072747,
+            4.4589731260202825e-05
+          ],
+          "mean_ratio": 0.9990986585617065,
+          "scale": 0.26527780294418335,
+          "standardized_advantage_std": 0.9979093670845032
+        }
+      ],
+      "policy_sha256": "d57aa07d741c5573ab6377bb7c746e20185fc35cbe5087cd2c0e604e557230ac"
+    }
+  },
+  "batch": 256,
+  "between_arm_mean_tv_by_head": [
+    0.0017569222254678607,
+    0.0005273601273074746,
+    0.00046028749784454703,
+    0.0
+  ],
+  "between_arm_p99_tv_by_head": [
+    0.004522708244621754,
+    0.0025088211987167597,
+    0.0033162226900458336,
+    0.0
+  ],
+  "bomb": "Both arms use the exact same miss-clock values and advantages for Bomb. PPO clips each factor independently. Other action likelihood terms are excluded only through fully certified contact-lock intervals. Their critics use the corresponding reward chronology.",
+  "bomb_kl_cap": 0.0005,
+  "bomb_spend_cost": 0.0,
+  "device": "cuda",
+  "epochs": 3,
+  "gamma_per_four_native_ticks": 0.999,
+  "head_kl_caps": [
+    0.0011,
+    0.0002,
+    0.0002,
+    0.0005
+  ],
+  "joint_kl_cap": 0.002,
+  "lambda_per_four_native_ticks": 0.99,
+  "local_rollout_host": "endeavor",
+  "lr": 0.0003,
+  "mechanism": {
+    "fully_locked_rows_excluded_nonbomb_only": 106,
+    "gradient_cosine_by_head": [
+      0.9951701760292053,
+      0.9984923601150513,
+      0.9961468577384949,
+      0.9999998807907104
+    ],
+    "gradient_cosine_joint": 0.9964891672134399,
+    "precontact_8_to_48_native_ticks": 160,
+    "precontact_advantage_rms_delta": 0.04785284027457237
+  },
+  "miss_cost": 1.0,
+  "model": "Frozen legacy camera and value. Zero-initialized linear logit residual on all four sampled action heads; leave-one-original-out ridge value nuisance is used only during actor fitting.",
+  "native_contacts": 16,
+  "original_decisions": 8218,
+  "parent_sha256": "cfb209eae1ca74ee4d1bd88389469f5aa4c436b6d7a4487b408bc3ff4e74fe73",
+  "protected": true,
+  "raw_advantage_correlation": 0.9535315036773682,
+  "raw_advantage_difference_rms": 0.0808759406208992,
+  "reward": "Four-tick native progress integrated over actual duration, one unit at a verified physical Stage 2 entry, and one loss for every committed miss. An original Stage 2 entry is an absorbing success for the Stage 1 objective. The contact arm assigns that loss to the first witnessed vulnerable contact decision, preserving earlier discounted payoff. There is no penalty for a rescued contact, no generic Bomb penalty, and zero terminal bootstrap.",
+  "role": "train",
+  "rosters": {
+    "th07-contact-ppo-next-train": "c14b638f75c32d6e4e47b8486f089600d8073f411774cf8f933dcf4c07f86282",
+    "th07-contact-ppo-train-momentum": "438b02fcf7ea1cb3fc829c4f0a2fdd77e83d706717afb5e7a85ed052f2f0b150",
+    "th07-contact-ppo-train-scale-pilot": "c71503d9feb6f2dde72c54255b31a017705431d34924a25dd56be2613bf6c70d"
+  },
+  "sources": [
+    {
+      "costable_nonrescue_casts": 8,
+      "decisions": 1675,
+      "discounted_start_return": -0.8082360928222142,
+      "maximum_logp_error": 5.4836273193359375e-06,
+      "maximum_value_error": 3.5762786865234375e-07,
+      "native_bombs": 9,
+      "native_stage2": false,
+      "onsets": [
+        {
+          "bombs_at_contact": 0.0,
+          "contact_tick": 2243,
+          "delta": 15,
+          "disposition": "committed_miss",
+          "original_countdown": 15.0,
+          "original_x": 140.241486,
+          "original_y": 120.742462,
+          "phase": "Stage 1",
+          "spares_at_contact": 2.0,
+          "subsequent_tick": 2258
+        },
+        {
+          "bombs_at_contact": 1.0,
+          "contact_tick": 3343,
+          "delta": 3,
+          "disposition": "deathbomb",
+          "original_countdown": 15.0,
+          "original_x": 140.725357,
+          "original_y": 238.996033,
+          "phase": "Stage 1",
+          "spares_at_contact": 1.0,
+          "subsequent_tick": 3346
+        },
+        {
+          "bombs_at_contact": 0.0,
+          "contact_tick": 4129,
+          "delta": 15,
+          "disposition": "committed_miss",
+          "original_countdown": 15.0,
+          "original_x": 51.0368423,
+          "original_y": 427.474487,
+          "phase": "Stage 1",
+          "spares_at_contact": 1.0,
+          "subsequent_tick": 4144
+        },
+        {
+          "bombs_at_contact": 0.0,
+          "contact_tick": 6673,
+          "delta": 15,
+          "disposition": "committed_miss",
+          "original_countdown": 15.0,
+          "original_x": 160.890182,
+          "original_y": 432.0,
+          "phase": "Stage 1",
+          "spares_at_contact": 0.0,
+          "subsequent_tick": 6688
+        }
+      ],
+      "raw_stage_sha256": "8b2e97a0aabec17dd133b519bef875faa7a24ed3e8d72667654f1afd876de5c2",
+      "rescued_casts": 1,
+      "seed": 21770823,
+      "source_sha256": "c4f19ed1c9c4bb168ad844c8752a7f6ac482020fde392f34413909700e39d382",
+      "stage1_end_tick": 6704,
+      "stage2_stock": null,
+      "terminal_stock": [
+        0,
+        0
+      ],
+      "value_rmse": {
+        "contact": 0.3286570587968165,
+        "miss": 0.3285728968844907
+      }
+    },
+    {
+      "costable_nonrescue_casts": 9,
+      "decisions": 1933,
+      "discounted_start_return": -0.6184219480163653,
+      "maximum_logp_error": 5.4836273193359375e-06,
+      "maximum_value_error": 4.172325134277344e-07,
+      "native_bombs": 9,
+      "native_stage2": false,
+      "onsets": [
+        {
+          "bombs_at_contact": 0.0,
+          "contact_tick": 2619,
+          "delta": 15,
+          "disposition": "committed_miss",
+          "original_countdown": 15.0,
+          "original_x": 54.7247581,
+          "original_y": 257.466064,
+          "phase": "Stage 1",
+          "spares_at_contact": 2.0,
+          "subsequent_tick": 2634
+        },
+        {
+          "bombs_at_contact": 0.0,
+          "contact_tick": 5150,
+          "delta": 15,
+          "disposition": "committed_miss",
+          "original_countdown": 15.0,
+          "original_x": 146.931213,
+          "original_y": 413.931305,
+          "phase": "Stage 1",
+          "spares_at_contact": 1.0,
+          "subsequent_tick": 5165
+        },
+        {
+          "bombs_at_contact": 0.0,
+          "contact_tick": 7705,
+          "delta": 15,
+          "disposition": "committed_miss",
+          "original_countdown": 15.0,
+          "original_x": 82.1911774,
+          "original_y": 358.172485,
+          "phase": "Stage 1",
+          "spares_at_contact": 0.0,
+          "subsequent_tick": 7720
+        }
+      ],
+      "raw_stage_sha256": "2e837c280146b693f6cd15821e6fd38cd08091dc2347094b637b5d119db56944",
+      "rescued_casts": 0,
+      "seed": 21770855,
+      "source_sha256": "9ab3f4f4e3dcf2f9ef7df11621ae2519c79ac7b15c97f8fd32bd5dbca23f05a5",
+      "stage1_end_tick": 7736,
+      "stage2_stock": null,
+      "terminal_stock": [
+        0,
+        0
+      ],
+      "value_rmse": {
+        "contact": 0.3516216977403632,
+        "miss": 0.35385535491279296
+      }
+    },
+    {
+      "costable_nonrescue_casts": 6,
+      "decisions": 1043,
+      "discounted_start_return": -1.1218677023727295,
+      "maximum_logp_error": 4.76837158203125e-06,
+      "maximum_value_error": 3.5762786865234375e-07,
+      "native_bombs": 6,
+      "native_stage2": false,
+      "onsets": [
+        {
+          "bombs_at_contact": 0.0,
+          "contact_tick": 2247,
+          "delta": 15,
+          "disposition": "committed_miss",
+          "original_countdown": 15.0,
+          "original_x": 91.9700012,
+          "original_y": 184.387848,
+          "phase": "Stage 1",
+          "spares_at_contact": 2.0,
+          "subsequent_tick": 2262
+        },
+        {
+          "bombs_at_contact": 2.0,
+          "contact_tick": 3259,
+          "delta": 15,
+          "disposition": "committed_miss",
+          "original_countdown": 15.0,
+          "original_x": 65.2863312,
+          "original_y": 408.046143,
+          "phase": "Stage 1",
+          "spares_at_contact": 1.0,
+          "subsequent_tick": 3274
+        },
+        {
+          "bombs_at_contact": 1.0,
+          "contact_tick": 4142,
+          "delta": 15,
+          "disposition": "committed_miss",
+          "original_countdown": 15.0,
+          "original_x": 158.878693,
+          "original_y": 372.796936,
+          "phase": "Stage 1",
+          "spares_at_contact": 0.0,
+          "subsequent_tick": 4157
+        }
+      ],
+      "raw_stage_sha256": "b2a65847a6e6e2a2f269aae793d7c58d72ae1b7438e56113ed717c049c25526c",
+      "rescued_casts": 0,
+      "seed": 21770856,
+      "source_sha256": "bb5e0d7fbc994113b874f8016d973aca7432ee0374ec0171981462683ccac464",
+      "stage1_end_tick": 4173,
+      "stage2_stock": null,
+      "terminal_stock": [
+        0,
+        1
+      ],
+      "value_rmse": {
+        "contact": 0.6699487288204665,
+        "miss": 0.6704084605738295
+      }
+    },
+    {
+      "costable_nonrescue_casts": 9,
+      "decisions": 1808,
+      "discounted_start_return": -0.5898784429417034,
+      "maximum_logp_error": 4.887580871582031e-06,
+      "maximum_value_error": 4.172325134277344e-07,
+      "native_bombs": 9,
+      "native_stage2": false,
+      "onsets": [
+        {
+          "bombs_at_contact": 0.0,
+          "contact_tick": 3198,
+          "delta": 15,
+          "disposition": "committed_miss",
+          "original_countdown": 15.0,
+          "original_x": 68.9610596,
+          "original_y": 425.599976,
+          "phase": "Stage 1",
+          "spares_at_contact": 2.0,
+          "subsequent_tick": 3213
+        },
+        {
+          "bombs_at_contact": 0.0,
+          "contact_tick": 4941,
+          "delta": 15,
+          "disposition": "committed_miss",
+          "original_countdown": 15.0,
+          "original_x": 351.933411,
+          "original_y": 258.811646,
+          "phase": "Stage 1",
+          "spares_at_contact": 1.0,
+          "subsequent_tick": 4956
+        },
+        {
+          "bombs_at_contact": 0.0,
+          "contact_tick": 7205,
+          "delta": 15,
+          "disposition": "committed_miss",
+          "original_countdown": 15.0,
+          "original_x": 87.6783829,
+          "original_y": 414.232422,
+          "phase": "Stage 1",
+          "spares_at_contact": 0.0,
+          "subsequent_tick": 7220
+        }
+      ],
+      "raw_stage_sha256": "c4c36a081103cd1598da15e68226c379e97db69f2ef743cd8b14443ccab2debf",
+      "rescued_casts": 0,
+      "seed": 21770857,
+      "source_sha256": "a16f3409837d2cc090097a50f87ba9f4ce3d56e5c9f6660a7d51a4b035f53822",
+      "stage1_end_tick": 7236,
+      "stage2_stock": null,
+      "terminal_stock": [
+        0,
+        0
+      ],
+      "value_rmse": {
+        "contact": 0.3021146995575948,
+        "miss": 0.29982088717198885
+      }
+    },
+    {
+      "costable_nonrescue_casts": 9,
+      "decisions": 1759,
+      "discounted_start_return": -0.7705973295227919,
+      "maximum_logp_error": 5.9604644775390625e-06,
+      "maximum_value_error": 4.172325134277344e-07,
+      "native_bombs": 9,
+      "native_stage2": false,
+      "onsets": [
+        {
+          "bombs_at_contact": 0.0,
+          "contact_tick": 2315,
+          "delta": 15,
+          "disposition": "committed_miss",
+          "original_countdown": 15.0,
+          "original_x": 120.568558,
+          "original_y": 76.6679764,
+          "phase": "Stage 1",
+          "spares_at_contact": 2.0,
+          "subsequent_tick": 2330
+        },
+        {
+          "bombs_at_contact": 0.0,
+          "contact_tick": 4205,
+          "delta": 15,
+          "disposition": "committed_miss",
+          "original_countdown": 15.0,
+          "original_x": 24.8463058,
+          "original_y": 365.378906,
+          "phase": "Stage 1",
+          "spares_at_contact": 1.0,
+          "subsequent_tick": 4220
+        },
+        {
+          "bombs_at_contact": 0.0,
+          "contact_tick": 7009,
+          "delta": 15,
+          "disposition": "committed_miss",
+          "original_countdown": 15.0,
+          "original_x": 38.9763947,
+          "original_y": 335.450928,
+          "phase": "Stage 1",
+          "spares_at_contact": 0.0,
+          "subsequent_tick": 7024
+        }
+      ],
+      "raw_stage_sha256": "516705e45c04c86e4e8d99bc70536b93bd248adda5f0b2d04b7703d859959c56",
+      "rescued_casts": 0,
+      "seed": 21770858,
+      "source_sha256": "8aeabc0dda485fc6ec2d7efcf453581fe1a8dddaaedb9469779a313a9ce812a5",
+      "stage1_end_tick": 7040,
+      "stage2_stock": null,
+      "terminal_stock": [
+        0,
+        0
+      ],
+      "value_rmse": {
+        "contact": 0.400367956516734,
+        "miss": 0.4030612286091805
+      }
+    }
+  ],
+  "technical_exclusions": [
+    {
+      "exact_fraction": 0.9988857938718663,
+      "original_receipt_sha256": "26184f60d185d0c96183b49412f9f12d245291f3f3b7f70040b69236bc9ffc4f",
+      "reason": "Not a complete exact four-tick behavior tape",
+      "seed": 21770824,
+      "skipped_decisions": 1
+    }
+  ],
+  "wall_seconds": 10.265000000130385
+}

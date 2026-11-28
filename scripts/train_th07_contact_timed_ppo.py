@@ -14,6 +14,7 @@ from torch.nn import functional as F
 
 from scripts.fit_th07_stage1_movement_head import hidden
 from scripts.score_th07_ordinary_contact_training import events, qualified_ticks
+from scripts.th07_phase_reward import load_labels, native_damage_reward
 from scripts.th07_retail_fragment_intake import HEADS, PARENT, camera_rows, require, sha, table
 from scripts.th08_camera_history import reconstruct
 from scripts.train_full_resolution_camera_ppo import chosen
@@ -214,7 +215,7 @@ def intake(study, registration, lane, certified, base, root, device, behavior_sh
         spend[slot] += amount * GAMMA ** ((native_tick - tick[slot] - 1) / 4.)
     discounted = np.r_[1., np.cumprod(discount[:-1])]
     require(abs(discounted @ (r0 - r1)) < 1e-10, "Retiming changed the starting discounted payoff")
-    return dict(seed=seed, x=x, old=logits, action=action, lp=lp.float(), locked=torch.from_numpy(fully_locked),
+    return dict(seed=seed, x=x, old=logits, action=action, lp=lp.float(), locked=torch.from_numpy(fully_locked), tick=tick,
                 pre=torch.from_numpy(pre), spend=spend,
                 r={"miss": r0, "contact": r1}, discount=discount, duration=duration,
                 audit=dict(seed=seed, decisions=len(x), stage1_end_tick=end, native_bombs=int(native[-1]["bombs_used"]),
@@ -335,19 +336,21 @@ def optimize(sources, arm, scale, device, protected):
     return layer.cpu().eval(), log
 
 
-def mechanism(sources, scale, device):
+def policy_gradient(sources, arm, scale, device):
     x, logits, action = (torch.cat([e[key] for e in sources]).to(device) for key in ("x", "old", "action"))
-    pre = torch.cat([e["pre"] for e in sources])
-    a, b = (torch.cat([e["adv"][arm] for e in sources]) for arm in ARMS)
     dummy = nn.Linear(x.shape[1], sum(HEADS), device=device)
     nn.init.zeros_(dummy.weight)
     nn.init.zeros_(dummy.bias)
-    derivatives = []
-    for arm in ARMS:
-        adv, mask = actor_batches(sources, arm, scale, device, True)
-        lp = chosen((logits + dummy(x)).split(HEADS, dim=1), action)
-        gradient = torch.autograd.grad((lp * adv * mask).mean(0).sum(), tuple(dummy.parameters()))
-        derivatives.append(torch.cat((gradient[0], gradient[1][:, None]), 1))
+    adv, mask = actor_batches(sources, arm, scale, device, True)
+    lp = chosen((logits + dummy(x)).split(HEADS, dim=1), action)
+    gradient = torch.autograd.grad((lp * adv * mask).mean(0).sum(), tuple(dummy.parameters()))
+    return torch.cat((gradient[0], gradient[1][:, None]), 1)
+
+
+def mechanism(sources, scale, device):
+    pre = torch.cat([e["pre"] for e in sources])
+    a, b = (torch.cat([e["adv"][arm] for e in sources]) for arm in ARMS)
+    derivatives = [policy_gradient(sources, arm, scale, device) for arm in ARMS]
     parts = [gradient.split(HEADS, dim=0) for gradient in derivatives]
     return dict(precontact_8_to_48_native_ticks=int(pre.sum()),
                 precontact_advantage_rms_delta=float((a[pre] - b[pre]).square().mean().sqrt()),
@@ -357,15 +360,47 @@ def mechanism(sources, scale, device):
                                          for a, b in zip(*parts, strict=True)])
 
 
+def add_boss_damage(sources, labels, scale, device):
+    ordinary_gradient = policy_gradient(sources, "contact", scale, device)
+    ordinary_advantage = torch.cat([e["adv"]["contact"] for e in sources])
+    changed = set()
+    for e in sources:
+        seed = e["seed"]
+        if seed not in labels:
+            continue
+        signed = labels[seed]
+        require(signed["source_transfer_sha256"] == e["audit"]["source_sha256"],
+                "A reward observation belongs to a different physical original")
+        reward, details = native_damage_reward(e["tick"], e["duration"], signed, GAMMA)
+        require(details["qualified_damage_ticks"] > 0, "No qualified lower boss health in a labeled credit")
+        for arm in ARMS:
+            e["r"][arm] += reward
+        e["audit"]["letty_damage_reward"] = details
+        changed.add(seed)
+    require(changed == labels.keys(), "Damage labels do not match the admitted original credit roster")
+    add_advantages(sources, protected=True, bomb_spend_cost=0.)
+    new_gradient = policy_gradient(sources, "contact", scale, device)
+    after = torch.cat([e["adv"]["contact"] for e in sources])
+    return dict(admitted_sourced_boss_traces=len(changed), unchanged_reward_without_witness=len(sources) - len(changed),
+                matched_advantage_rms=float((ordinary_advantage - after).square().mean().sqrt()),
+                paired_initial_gradient_cosine=float(F.cosine_similarity(ordinary_gradient.flatten(), new_gradient.flatten(), dim=0)))
+
+
 def run(study, parent, output, device, protected, next_registration, extra_registration,
         momentum_registration, child_registration, bomb_spend_cost, root_expanded,
-        root_momentum_registration, root_entropy_registration):
+        root_momentum_registration, root_entropy_registration, local_rollout_host, damage_manifest, damage_registration):
     require(0 <= bomb_spend_cost <= .1 and (protected or not bomb_spend_cost),
             "The Bomb-only cost requires protected factorized PPO and the small registered range")
     behavior_sha = sha(parent)
     rosters = ROSTERS
+    require(bool(damage_manifest) == bool(damage_registration)
+            and (not damage_manifest or (protected and root_expanded and not bomb_spend_cost and not local_rollout_host)),
+            "A matched boss-damage update requires the same protected root behavior without another reward experiment")
     require(root_expanded or not any((root_momentum_registration, root_entropy_registration)),
             "Only the original behavior root uses the root-specific original rosters")
+    require(not local_rollout_host or (next_registration and extra_registration and momentum_registration
+                                        and protected and not bomb_spend_cost),
+            "A local update must share the exact no-cost three-host PPO protocol")
     if root_expanded:
         require(protected and behavior_sha == PARENT
                 and not any((next_registration, extra_registration, momentum_registration, child_registration)),
@@ -432,6 +467,8 @@ def run(study, parent, output, device, protected, next_registration, extra_regis
                        "There is no penalty for a rescued contact, no generic Bomb penalty, and zero terminal bootstrap.",
                 model="Frozen legacy camera and value. Zero-initialized linear logit residual on all four sampled action heads; "
                        "leave-one-original-out ridge value nuisance is used only during actor fitting.")
+    if local_rollout_host:
+        plan["local_rollout_host"] = local_rollout_host
     if protected:
         plan.update(head_kl_caps=HEAD_KL_CAPS,
                     bomb="Both arms use the exact same miss-clock values and advantages for Bomb. PPO clips each factor "
@@ -441,6 +478,11 @@ def run(study, parent, output, device, protected, next_registration, extra_regis
         plan["conservation"] = ("Only the Bomb advantage includes a cost per verified original Bomb expenditure. "
                                 "Official deathbomb rescues and sampled inputs that spend no item carry zero cost. "
                                 "The other heads and the shared updated-actor KL anchors use unchanged targets.")
+    if damage_manifest:
+        plan.update(damage_registration=damage_registration,
+                    damage_reward="Verified within-phase Letty HP drops receive 0.25 times the fraction of observed entry HP, "
+                                  "scaled in native time. No HP bonus is claimed for unavailable evidence or transition resets. "
+                                  "Use the control advantage scale and identical model update settings.")
     write(output / "protocol.json", plan)
     sources = []
     exclusions = []
@@ -450,6 +492,8 @@ def run(study, parent, output, device, protected, next_registration, extra_regis
         summary = load(dataset / "direct-contact-summary.json")
         require(summary["parent_sha256"] == behavior_sha and summary["protocol_sha256"] == digest, "Contact report has wrong provenance")
         for lane, proof in zip(load(dataset / "protocol.json")["lanes"], summary["originals"], strict=True):
+            if local_rollout_host and lane["host"] != local_rollout_host:
+                continue
             require(lane["seed"] == proof["seed"] and proof["contact_input_qualified"], "Original role or contact admission differs")
             if next_registration or child_registration or root_expanded:
                 case = dataset / "raw" / f"{lane['seed']}-parent"
@@ -472,6 +516,10 @@ def run(study, parent, output, device, protected, next_registration, extra_regis
     add_advantages(sources, protected=protected, bomb_spend_cost=bomb_spend_cost)
     a, b = (torch.cat([e["adv"][arm] for e in sources]) for arm in ARMS)
     scale = torch.cat((a, b)).std()
+    damage_diagnostic = None
+    if damage_manifest:
+        damage_diagnostic = add_boss_damage(sources, load_labels(damage_manifest, damage_registration), scale, device)
+        a, b = (torch.cat([e["adv"][arm] for e in sources]) for arm in ARMS)
     layers, arms = {}, {}
     for arm in ARMS:
         layers[arm], history = optimize(sources, arm, scale, device, protected)
@@ -517,6 +565,8 @@ def run(study, parent, output, device, protected, next_registration, extra_regis
                   wall_seconds=time.monotonic() - started)
     if protected:
         report["mechanism"] = mechanism(sources, scale, device)
+    if damage_diagnostic is not None:
+        report["damage_diagnostic"] = damage_diagnostic
     write(output / "report.json", report)
     print_row(report)
 
@@ -535,4 +585,7 @@ if __name__ == "__main__":
     parser.add_argument("--root-expanded", action="store_true")
     parser.add_argument("--root-momentum-registration")
     parser.add_argument("--root-entropy-registration")
+    parser.add_argument("--local-rollout-host", choices=("accelerator", "endeavor", "momentum"))
+    parser.add_argument("--damage-manifest", type=Path)
+    parser.add_argument("--damage-registration")
     run(**vars(parser.parse_args()))

@@ -1,0 +1,89 @@
+{
+  "exported_sha256": "a15d16881578fdaecc82e01c383a81c000fa00833ab92655d58ccac2a09da0a4",
+  "local_optimizer_description": "Three separately initialized optimizer processes. Each saw original rollouts from only its designated host. Optimizers themselves ran on the same learner machine.",
+  "max_weighted_logit_reconstruction_error": 2.1457672119140625e-06,
+  "merged_original_decisions": 20770,
+  "old_to_merged_kl_by_head": [
+    0.0003350893207642256,
+    0.00010513522015527735,
+    5.380763045723112e-05,
+    2.9212692988607407e-05
+  ],
+  "parent_sha256": "cfb209eae1ca74ee4d1bd88389469f5aa4c436b6d7a4487b408bc3ff4e74fe73",
+  "pooled_sha256": "297d78ef981e77c42992fe7e5ecadd5b36edecab7c140ca6d2f986833a0c65ad",
+  "pooled_to_merged_tv_by_head": [
+    0.012988796585671418,
+    0.0027305102366165872,
+    0.002279975209090644,
+    0.0007171412126494974
+  ],
+  "role": "offline merge and original shadow",
+  "sample_weights": {
+    "accelerator": 0.41410688493018777,
+    "endeavor": 0.3956668271545498,
+    "momentum": 0.1902262879152624
+  },
+  "shadow_decisions": 6534,
+  "shadow_sources": [
+    {
+      "decisions": 1663,
+      "seed": 21770633,
+      "source_sha256": "637c969dda9c34d535531a41e4b14fad82fcdbeee6d0dc809b3aad04a06389d0"
+    },
+    {
+      "decisions": 1245,
+      "seed": 21770635,
+      "source_sha256": "fa63dbadf493c021b285453eaaf0f1981e85b0875bb18c73052ea3f6f8a370b8"
+    },
+    {
+      "decisions": 1548,
+      "seed": 21770634,
+      "source_sha256": "25a5ca6c5f136e073ede90e9cd026413caf4ebd0e6e977333cbd2ea69ca0954c"
+    },
+    {
+      "decisions": 2078,
+      "seed": 21770636,
+      "source_sha256": "d227a8f23e8db1bedf692b8acb1cfbd35963bd06f30e9ddee3115ff1a8eec0a0"
+    }
+  ],
+  "workers": {
+    "accelerator": {
+      "artifact_sha256": "55e1a7346341e2ebe63804264dd1fd1ef5251f849174fbe56a47e97e04e4e3d9",
+      "exact_decisions": 8601,
+      "fit_device": "cuda",
+      "fit_sha256": "5bdc85598b3042ba3b71e54ecdd2db1a4a554fcb072d1dace510ad7a4e36620a",
+      "originals": [
+        21770821,
+        21770822,
+        21770851,
+        21770852,
+        21770853,
+        21770854
+      ]
+    },
+    "endeavor": {
+      "artifact_sha256": "5f7cc1060359b55794ce88b621453b382d737df855dc03d28ae8c11bdc571fbf",
+      "exact_decisions": 8218,
+      "fit_device": "cuda",
+      "fit_sha256": "0952437cbdb2aab9d1d265443c18c5837fe6b32a843fe91624f1b5d80ae2fd10",
+      "originals": [
+        21770823,
+        21770855,
+        21770856,
+        21770857,
+        21770858
+      ]
+    },
+    "momentum": {
+      "artifact_sha256": "e4996b3b5c49f3b088ee30b6274f2ba578e21d964873d55c946aec3277fa2661",
+      "exact_decisions": 3951,
+      "fit_device": "cuda",
+      "fit_sha256": "67c34c06266b03d9c7b0b8a74f403b4136f48566c0ff90ac052a4f874c9fc995",
+      "originals": [
+        21771211,
+        21771213,
+        21771214
+      ]
+    }
+  }
+}
