@@ -16,6 +16,7 @@ GAME = "35467eaf8dc7fc85f024f16fb2037255f151cefda33cf4867bc9122aaa2e80ca"
 DATA = "5fe8d772191505bf208f966da8070ee0a9e0d0ee8567a8827ef3a362bcb0c287"
 PARENT = "a6e1dec1625af50e214f141a4e405795fbdae905d78c4b887e423de0bca6a77e"
 FRAME = (112, 96)
+HUD_RGB = (3, 16, 64)
 HEADS = (9, 2, 2, 2)
 OBSERVER = (Path(__file__).resolve().parents[1]
             / "tools/rollout-worker-probe/th07-retail100b/live/observer-v2")
@@ -45,13 +46,13 @@ def frame_pairs(current, previous):
     return torch.from_numpy(np.stack((current, difference), axis=1)).float() / 255.0
 
 
-def forward(actor, frames, earlier, action):
+def forward(actor, frames, earlier, action, hud_rgb=None):
     taken_logp, critic_values = [], []
     with torch.inference_mode():
         for start in range(0, len(action), 64):
             end = start + 64
             x = frame_pairs(frames[start:end], earlier[start:end])
-            y = actor(x)
+            y = actor(x) if hud_rgb is None else actor(x, torch.from_numpy(hud_rgb[start:end]).float() / 255)
             require([tuple(t.shape) for t in y] == [(len(x), width) for width in (*HEADS, 1)],
                     "The frozen actor does not have the original four heads and critic")
             chosen = torch.from_numpy(action[start:end])
@@ -290,7 +291,7 @@ def native_controls(current, following, requested, slots, losses, outcome, stage
 
 
 def intake_fragment(folder, checkpoint, output, *, endpoint=None, start_index=0, horizon=None,
-                    expected_policy_sha=PARENT):
+                    expected_policy_sha=PARENT, use_rgb_hud=False):
     folder, checkpoint = map(Path, (folder, checkpoint))
     output = Path(output) if output is not None else None
     finish = Path(endpoint) if endpoint else folder / "finished-game.json"
@@ -327,7 +328,12 @@ def intake_fragment(folder, checkpoint, output, *, endpoint=None, start_index=0,
     with np.load(trace_path, allow_pickle=False) as loaded:
         trace = {key: loaded[key] for key in ("frames", "action", "logp", "value", "native_tick", "camera_ns")}
         prior = loaded["predecessor_frame"] if "predecessor_frame" in loaded else None
+        hud_rgb = loaded["hud_rgb"] if use_rgb_hud else None
     n = len(trace["native_tick"])
+    if use_rgb_hud:
+        require(spec["policy_observation"] == "playfield-rgb-stock-hud" and sha(trace_path) == spec["policy_trace_sha256"]
+                and hud_rgb.shape == (n, *HUD_RGB) and hud_rgb.dtype == np.uint8,
+                "The original two-input policy requires exact same-clock RGB HUD bytes")
     frames, acts, lp, value = (trace[key] for key in ("frames", "action", "logp", "value"))
     require(frames.shape == (n, *FRAME) and frames.dtype == np.uint8 and acts.shape == (n, 4)
             and np.issubdtype(acts.dtype, np.integer) and np.all((0 <= acts) & (acts < HEADS))
@@ -383,7 +389,8 @@ def intake_fragment(folder, checkpoint, output, *, endpoint=None, start_index=0,
     start_frame = prior if start_index == 0 and prior is not None else frames[max(0, start_index - 1)]
     pairs = np.concatenate((start_frame[None], frames[selected][:-1]))
     actor = torch.jit.load(str(checkpoint), map_location="cpu").eval()
-    actual_lp, actual_value = forward(actor, frames[selected], pairs, acts[selected])
+    actual_lp, actual_value = forward(actor, frames[selected], pairs, acts[selected],
+                                      hud_rgb=None if hud_rgb is None else hud_rgb[selected])
     logp_error = float(np.max(np.abs(actual_lp - lp[selected])))
     value_error = float(np.max(np.abs(actual_value - value[selected])))
     require(logp_error <= 8e-4 and value_error <= 3e-4, "Frozen actor log-probability or critic re-forward failed")
@@ -392,9 +399,20 @@ def intake_fragment(folder, checkpoint, output, *, endpoint=None, start_index=0,
     cap[-1], transition[-1], practice_clear[-1] = (outcome == name for name in
         ("native_tick_cutoff", "stage2_entry", "practice_stage_clear"))
     bootstrap = 0.
+    boundary_hud_path = None
     if not terminal[-1]:
+        original_inputs = (frame_pairs(image[None], frames[end - 1:end]),)
+        if use_rgb_hud:
+            if end < len(hud_rgb):
+                final_hud = hud_rgb[end]
+            else:
+                boundary_hud_path = folder / "boundary-hud-rgb.npy"
+                require(sha(boundary_hud_path) == spec["boundary_hud_rgb_sha256"], "The original next RGB HUD changed")
+                final_hud = np.load(boundary_hud_path, allow_pickle=False)
+            require(final_hud.shape == HUD_RGB and final_hud.dtype == np.uint8, "Original next RGB HUD is malformed")
+            original_inputs += (torch.from_numpy(final_hud[None]).float() / 255,)
         with torch.inference_mode():
-            bootstrap = float(actor(frame_pairs(image[None], frames[end - 1:end]))[-1].item())
+            bootstrap = float(actor(*original_inputs)[-1].item())
         require(np.isfinite(bootstrap) and (recorded_value is None or abs(bootstrap - recorded_value) <= 3e-4),
                 "Original boundary critic re-forward failed")
     arrays.update(frames=frames[selected], predecessor_frame=start_frame, action=acts[selected],
@@ -406,6 +424,10 @@ def intake_fragment(folder, checkpoint, output, *, endpoint=None, start_index=0,
                   practice_stage_clear=practice_clear, practice_clear_reward=practice_clear.astype(np.float32),
                   stage_transition_reward=transition.astype(np.float32), boundary_frame=image,
                   boundary_value=np.float32(bootstrap), boundary_playable=np.bool_(not terminal[-1]))
+    if use_rgb_hud:
+        arrays["hud_rgb"] = hud_rgb[selected]
+        if not terminal[-1]:
+            arrays["boundary_hud_rgb"] = final_hud
     for field, source in STOCK.items():
         arrays[field], arrays[f"next_{field}"] = current[source], following[source]
     if output is not None:
@@ -418,7 +440,7 @@ def intake_fragment(folder, checkpoint, output, *, endpoint=None, start_index=0,
                  folder / "official-policy.rpy",
                  folder / "native-continue.png", folder / "native-practice-result.png", folder / "native-cutoff.csv",
                  folder / "practice-result-visual.json", folder / "qualification.json",
-                 folder / "ui-verified.json", verification_path, boundary_source):
+                 folder / "ui-verified.json", verification_path, boundary_source, boundary_hud_path):
         if path and path.is_file():
             sources[path.name] = sha(path)
     receipt = dict(seed=spec["seed"], policy_sha256=policy_sha, game_sha256=GAME, role=spec["role"],
@@ -433,6 +455,8 @@ def intake_fragment(folder, checkpoint, output, *, endpoint=None, start_index=0,
                    native_source_sha256=sources, endpoint_sha256=sha(finish), archive=archive,
                    policy_logp_max_abs_error=logp_error, policy_critic_max_abs_error=value_error, **control)
     receipt.update({name: spec[name] for name in ("host", "lane", "scenario", "registration_sha256") if name in spec})
+    if use_rgb_hud:
+        receipt["policy_observation"] = spec["policy_observation"]
     if output is not None:
         receipt.update(sha256=sha(output), file=output.name)
         receipt_path = output.with_suffix(".json")

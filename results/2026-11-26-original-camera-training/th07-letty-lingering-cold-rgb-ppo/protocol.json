@@ -1,0 +1,599 @@
+{
+  "critic_crossfit": {
+    "by_scene": {
+      "letty_lingering_cold": {
+        "conditioned": 0.5712209939956665,
+        "vision": 0.7434862852096558
+      }
+    },
+    "complete_credits_for_rmse": 16,
+    "folds": [
+      {
+        "held": [
+          21750321,
+          21750336,
+          21750332,
+          21750331
+        ],
+        "train": [
+          21750325,
+          21750329,
+          21750323,
+          21750322,
+          21750334,
+          21750326,
+          21750330,
+          21750328,
+          21750327,
+          21750333,
+          21750324,
+          21750335
+        ]
+      },
+      {
+        "held": [
+          21750325,
+          21750329,
+          21750323,
+          21750322
+        ],
+        "train": [
+          21750321,
+          21750336,
+          21750332,
+          21750331,
+          21750334,
+          21750326,
+          21750330,
+          21750328,
+          21750327,
+          21750333,
+          21750324,
+          21750335
+        ]
+      },
+      {
+        "held": [
+          21750334,
+          21750326,
+          21750330,
+          21750328
+        ],
+        "train": [
+          21750321,
+          21750336,
+          21750332,
+          21750331,
+          21750325,
+          21750329,
+          21750323,
+          21750322,
+          21750327,
+          21750333,
+          21750324,
+          21750335
+        ]
+      },
+      {
+        "held": [
+          21750327,
+          21750333,
+          21750324,
+          21750335
+        ],
+        "train": [
+          21750321,
+          21750336,
+          21750332,
+          21750331,
+          21750325,
+          21750329,
+          21750323,
+          21750322,
+          21750334,
+          21750326,
+          21750330,
+          21750328
+        ]
+      }
+    ],
+    "rmse": {
+      "conditioned": 0.5712209939956665,
+      "vision": 0.7434862852096558
+    },
+    "selected": "conditioned",
+    "timeout_critic_refits": 2
+  },
+  "discount": 0.999,
+  "enrolled": [
+    21750321,
+    21750322,
+    21750323,
+    21750324,
+    21750325,
+    21750326,
+    21750327,
+    21750328,
+    21750329,
+    21750330,
+    21750331,
+    21750332,
+    21750333,
+    21750334,
+    21750335,
+    21750336
+  ],
+  "excluded": {},
+  "input_mode": "rgb",
+  "joint_kl_cap": 0.01,
+  "lambda_gae": 0.985,
+  "minimum_target_kl": 0.004,
+  "parent_sha256": "a6e1dec1625af50e214f141a4e405795fbdae905d78c4b887e423de0bca6a77e",
+  "phase_reward": "Original Sub39 and ID7 add 0.5 each, genuine Stage Clear adds 1 with remaining-life terminal utility. Score-menu spell captures and Bomb spend receive no separate boss reward.",
+  "rate_candidates": [
+    1.5e-05,
+    3e-05,
+    6e-05
+  ],
+  "registration_sha256": "4e4ae5fc2fd8611a8f2acbd008b7bb725936a6fd9aac3bbb4810fa1f9b251ec3",
+  "seed": 21750300,
+  "source_receipts_sha256": "beee004188e1a8818dcc298f9c8088b125fdc2a9008e4275c88c88135bfe22b5",
+  "train_credits": [
+    {
+      "actual_key_matched": 749,
+      "completed_phases": 1,
+      "decisions": 749,
+      "max_logp_error": 6.4373016357421875e-06,
+      "max_value_error": 3.5762786865234375e-07,
+      "outcome": "game_over",
+      "ppo_bootstrap": 0.0,
+      "seed": 21750321,
+      "spells": [
+        0
+      ],
+      "verified_progress": [
+        {
+          "phase": "nonspell2_sub39",
+          "stock": [
+            1,
+            0
+          ],
+          "tick": 1884
+        }
+      ]
+    },
+    {
+      "actual_key_matched": 1119,
+      "completed_phases": 2,
+      "decisions": 1119,
+      "max_logp_error": 4.76837158203125e-06,
+      "max_value_error": 4.172325134277344e-07,
+      "outcome": "game_over",
+      "ppo_bootstrap": 0.0,
+      "seed": 21750322,
+      "spells": [
+        0
+      ],
+      "verified_progress": [
+        {
+          "phase": "nonspell2_sub39",
+          "stock": [
+            2,
+            0
+          ],
+          "tick": 1678
+        },
+        {
+          "phase": "normal_final_spell_id7",
+          "stock": [
+            0,
+            2
+          ],
+          "tick": 3199
+        }
+      ]
+    },
+    {
+      "actual_key_matched": 1198,
+      "completed_phases": 2,
+      "decisions": 1198,
+      "max_logp_error": 4.0531158447265625e-06,
+      "max_value_error": 2.980232238769531e-07,
+      "outcome": "game_over",
+      "ppo_bootstrap": 0.0,
+      "seed": 21750323,
+      "spells": [
+        0
+      ],
+      "verified_progress": [
+        {
+          "phase": "nonspell2_sub39",
+          "stock": [
+            1,
+            1
+          ],
+          "tick": 2034
+        },
+        {
+          "phase": "normal_final_spell_id7",
+          "stock": [
+            0,
+            0
+          ],
+          "tick": 3674
+        }
+      ]
+    },
+    {
+      "actual_key_matched": 1065,
+      "completed_phases": 3,
+      "decisions": 1065,
+      "max_logp_error": 3.2186508178710938e-06,
+      "max_value_error": 2.682209014892578e-07,
+      "outcome": "practice_stage_clear",
+      "ppo_bootstrap": 0.0,
+      "seed": 21750324,
+      "spells": [
+        0
+      ],
+      "verified_progress": [
+        {
+          "phase": "nonspell2_sub39",
+          "stock": [
+            2,
+            0
+          ],
+          "tick": 1748
+        },
+        {
+          "phase": "normal_final_spell_id7",
+          "stock": [
+            2,
+            0
+          ],
+          "tick": 2385
+        }
+      ]
+    },
+    {
+      "actual_key_matched": 1219,
+      "completed_phases": 3,
+      "decisions": 1219,
+      "max_logp_error": 3.4570693969726562e-06,
+      "max_value_error": 3.5762786865234375e-07,
+      "outcome": "practice_stage_clear",
+      "ppo_bootstrap": 0.0,
+      "seed": 21750325,
+      "spells": [
+        0
+      ],
+      "verified_progress": [
+        {
+          "phase": "nonspell2_sub39",
+          "stock": [
+            2,
+            0
+          ],
+          "tick": 1671
+        },
+        {
+          "phase": "normal_final_spell_id7",
+          "stock": [
+            2,
+            0
+          ],
+          "tick": 2258
+        }
+      ]
+    },
+    {
+      "actual_key_matched": 930,
+      "completed_phases": 1,
+      "decisions": 930,
+      "max_logp_error": 2.86102294921875e-06,
+      "max_value_error": 3.5762786865234375e-07,
+      "outcome": "game_over",
+      "ppo_bootstrap": 0.0,
+      "seed": 21750326,
+      "spells": [
+        0
+      ],
+      "verified_progress": [
+        {
+          "phase": "nonspell2_sub39",
+          "stock": [
+            0,
+            1
+          ],
+          "tick": 2639
+        }
+      ]
+    },
+    {
+      "actual_key_matched": 1204,
+      "completed_phases": 2,
+      "decisions": 1204,
+      "max_logp_error": 5.0067901611328125e-06,
+      "max_value_error": 3.5762786865234375e-07,
+      "outcome": "game_over",
+      "ppo_bootstrap": 0.0,
+      "seed": 21750327,
+      "spells": [
+        0
+      ],
+      "verified_progress": [
+        {
+          "phase": "nonspell2_sub39",
+          "stock": [
+            1,
+            1
+          ],
+          "tick": 1906
+        },
+        {
+          "phase": "normal_final_spell_id7",
+          "stock": [
+            0,
+            2
+          ],
+          "tick": 3762
+        }
+      ]
+    },
+    {
+      "actual_key_matched": 996,
+      "completed_phases": 2,
+      "decisions": 996,
+      "max_logp_error": 2.86102294921875e-06,
+      "max_value_error": 3.5762786865234375e-07,
+      "outcome": "game_over",
+      "ppo_bootstrap": 0.0,
+      "seed": 21750328,
+      "spells": [
+        0
+      ],
+      "verified_progress": [
+        {
+          "phase": "nonspell2_sub39",
+          "stock": [
+            2,
+            0
+          ],
+          "tick": 1742
+        },
+        {
+          "phase": "normal_final_spell_id7",
+          "stock": [
+            1,
+            2
+          ],
+          "tick": 3269
+        }
+      ]
+    },
+    {
+      "actual_key_matched": 809,
+      "completed_phases": 1,
+      "decisions": 809,
+      "max_logp_error": 3.814697265625e-06,
+      "max_value_error": 2.980232238769531e-07,
+      "outcome": "game_over",
+      "ppo_bootstrap": 0.0,
+      "seed": 21750329,
+      "spells": [
+        0
+      ],
+      "verified_progress": [
+        {
+          "phase": "nonspell2_sub39",
+          "stock": [
+            0,
+            0
+          ],
+          "tick": 2594
+        }
+      ]
+    },
+    {
+      "actual_key_matched": 1302,
+      "completed_phases": 3,
+      "decisions": 1303,
+      "max_logp_error": 4.0531158447265625e-06,
+      "max_value_error": 2.980232238769531e-07,
+      "outcome": "practice_stage_clear",
+      "ppo_bootstrap": 0.0,
+      "seed": 21750330,
+      "spells": [
+        0
+      ],
+      "verified_progress": [
+        {
+          "phase": "nonspell2_sub39",
+          "stock": [
+            2,
+            0
+          ],
+          "tick": 1560
+        },
+        {
+          "phase": "normal_final_spell_id7",
+          "stock": [
+            1,
+            2
+          ],
+          "tick": 2840
+        }
+      ]
+    },
+    {
+      "actual_key_matched": 1348,
+      "completed_phases": 3,
+      "decisions": 1348,
+      "max_logp_error": 3.5762786865234375e-06,
+      "max_value_error": 2.980232238769531e-07,
+      "outcome": "practice_stage_clear",
+      "ppo_bootstrap": 0.0,
+      "seed": 21750331,
+      "spells": [
+        0
+      ],
+      "verified_progress": [
+        {
+          "phase": "nonspell2_sub39",
+          "stock": [
+            1,
+            2
+          ],
+          "tick": 1983
+        },
+        {
+          "phase": "normal_final_spell_id7",
+          "stock": [
+            1,
+            0
+          ],
+          "tick": 3504
+        }
+      ]
+    },
+    {
+      "actual_key_matched": 1384,
+      "completed_phases": 3,
+      "decisions": 1384,
+      "max_logp_error": 3.6954879760742188e-06,
+      "max_value_error": 2.980232238769531e-07,
+      "outcome": "practice_stage_clear",
+      "ppo_bootstrap": 0.0,
+      "seed": 21750332,
+      "spells": [
+        0
+      ],
+      "verified_progress": [
+        {
+          "phase": "nonspell2_sub39",
+          "stock": [
+            2,
+            0
+          ],
+          "tick": 1710
+        },
+        {
+          "phase": "normal_final_spell_id7",
+          "stock": [
+            2,
+            0
+          ],
+          "tick": 3354
+        }
+      ]
+    },
+    {
+      "actual_key_matched": 915,
+      "completed_phases": 1,
+      "decisions": 915,
+      "max_logp_error": 3.814697265625e-06,
+      "max_value_error": 2.980232238769531e-07,
+      "outcome": "game_over",
+      "ppo_bootstrap": 0.0,
+      "seed": 21750333,
+      "spells": [
+        0
+      ],
+      "verified_progress": [
+        {
+          "phase": "nonspell2_sub39",
+          "stock": [
+            1,
+            0
+          ],
+          "tick": 2480
+        }
+      ]
+    },
+    {
+      "actual_key_matched": 1189,
+      "completed_phases": 2,
+      "decisions": 1189,
+      "max_logp_error": 3.5762786865234375e-06,
+      "max_value_error": 2.980232238769531e-07,
+      "outcome": "game_over",
+      "ppo_bootstrap": 0.0,
+      "seed": 21750334,
+      "spells": [
+        0
+      ],
+      "verified_progress": [
+        {
+          "phase": "nonspell2_sub39",
+          "stock": [
+            0,
+            1
+          ],
+          "tick": 2088
+        },
+        {
+          "phase": "normal_final_spell_id7",
+          "stock": [
+            0,
+            0
+          ],
+          "tick": 3816
+        }
+      ]
+    },
+    {
+      "actual_key_matched": 938,
+      "completed_phases": 1,
+      "decisions": 938,
+      "max_logp_error": 2.9802322387695312e-06,
+      "max_value_error": 2.384185791015625e-07,
+      "outcome": "game_over",
+      "ppo_bootstrap": 0.0,
+      "seed": 21750335,
+      "spells": [
+        0
+      ],
+      "verified_progress": [
+        {
+          "phase": "nonspell2_sub39",
+          "stock": [
+            0,
+            0
+          ],
+          "tick": 2797
+        }
+      ]
+    },
+    {
+      "actual_key_matched": 1309,
+      "completed_phases": 2,
+      "decisions": 1309,
+      "max_logp_error": 3.5762786865234375e-06,
+      "max_value_error": 3.5762786865234375e-07,
+      "outcome": "game_over",
+      "ppo_bootstrap": 0.0,
+      "seed": 21750336,
+      "spells": [
+        0
+      ],
+      "verified_progress": [
+        {
+          "phase": "nonspell2_sub39",
+          "stock": [
+            1,
+            2
+          ],
+          "tick": 1781
+        },
+        {
+          "phase": "normal_final_spell_id7",
+          "stock": [
+            1,
+            0
+          ],
+          "tick": 3381
+        }
+      ]
+    }
+  ]
+}

@@ -123,7 +123,7 @@ def phase_timeline(folder, measured, scenario):
     return result
 
 
-def verify(folder, actor, planned, registration_hash, normalized_output=None, *, expected_policy=PARENT):
+def verify(folder, actor, planned, registration_hash, normalized_output=None, *, expected_policy=PARENT, use_rgb_hud=False):
     path = folder / "finished-game.json"
     original = load(path)
     fields = ("seed", "role", "arm", "host", "lane", "scenario", "decision_cap", "initial_spares", "initial_bombs")
@@ -143,7 +143,8 @@ def verify(folder, actor, planned, registration_hash, normalized_output=None, *,
     timeline = phase_timeline(folder, physical, scenario)
     identity = {key: planned[key] for key in fields}
     try:
-        policy = intake_fragment(folder, actor, normalized_output, horizon=horizon, expected_policy_sha=expected_policy)
+        policy = intake_fragment(folder, actor, normalized_output, horizon=horizon, expected_policy_sha=expected_policy,
+                                 use_rgb_hud=use_rgb_hud)
     except (ValueError, OSError, KeyError, AssertionError) as exc:
         return dict(identity, **physical, **timeline, qualified=False, policy_validation_error=str(exc))
     require(policy["outcome"] == physical["outcome"] and policy["native_elapsed_ticks"] == physical["playable_native_ticks"],
