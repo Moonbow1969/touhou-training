@@ -45,9 +45,12 @@ class Stage:
     xy: np.ndarray  # [N, 2], in 384 by 448 native playfield, auxiliary target only
     changed_direction: np.ndarray
     native_tick: np.ndarray
+    replay_words: np.ndarray
+    camera_extent: tuple[int, int]
+    camera_rows: int
 
 
-def _stages(study, source_root, index_sha256, role):
+def _stages(study, source_root, index_sha256, role, *, stage_number=None, optimizer_cap=True):
     study, source_root = Path(study), Path(source_root)
     index = read_json(study / "index.json", index_sha256)
     protocol = read_json(study / "protocol.json", index["protocol_sha256"])
@@ -63,7 +66,7 @@ def _stages(study, source_root, index_sha256, role):
         author = roster[sid]
         if row["role"] != author["role"] or row["author"] != author["author"]:
             raise ValueError("Frozen role/author mismatch")
-        if row["role"] != role:
+        if row["role"] != role or (stage_number is not None and stage != stage_number):
             continue
         folder = source_root / row["native_path"]
         archive = source_root / row["name"]
@@ -92,7 +95,8 @@ def _stages(study, source_root, index_sha256, role):
             exact_cap = np.linspace(0, len(all_rows)-1, min(2000, len(all_rows))).astype(np.int64)
             if not np.array_equal(cap, exact_cap):
                 raise ValueError("Source cap differs from preregistration")
-            j = all_rows[cap]
+            chosen = cap if optimizer_cap else slice(None)
+            j = all_rows[chosen]
             t = ticks[j]
             words = data["stage_replay_words"]
             good = data["xy_qualified"]
@@ -101,7 +105,7 @@ def _stages(study, source_root, index_sha256, role):
                     or not np.array_equal(data["native_word"], words[ticks-1])
                     or not np.array_equal(data["previous_native_word"], words[ticks-2])):
                 raise ValueError("Native input/camera chronology mismatch")
-            actions = data["action_next_fourheads"][cap].astype(np.int64)
+            actions = data["action_next_fourheads"][chosen].astype(np.int64)
             focus = (words[t] >> 2) & 1
             fire = words[t] & 1
             edge = np.diff(((words >> 1) & 1).astype(np.int8), prepend=0) > 0
@@ -112,11 +116,12 @@ def _stages(study, source_root, index_sha256, role):
             change = actions[:, 0] != direction(words[t-4])
         current = frames[j]
         delta = np.abs(current.astype(np.int16) - frames[j-1]).astype(np.uint8)
-        yield Stage(sid, author["author"], stage, np.stack((current, delta), axis=1), actions, xy, change, t)
+        yield Stage(sid, author["author"], stage, np.stack((current, delta), axis=1), actions, xy, change, t,
+                    words, (int(ticks[0]), int(ticks[-1])), len(ticks))
 
 
-def training_stages(study, source_root, index_sha256):
-    return _stages(study, source_root, index_sha256, "train")
+def training_stages(study, source_root, index_sha256, *, stage_number=None, optimizer_cap=True):
+    return _stages(study, source_root, index_sha256, "train", stage_number=stage_number, optimizer_cap=optimizer_cap)
 
 
 def held_stages(study, source_root, index_sha256):
