@@ -1,0 +1,70 @@
+{
+  "checks": [
+    {
+      "archive_sha256": "7414ec6fe7616c785feafec79a7449412ee758ef3a520b3f5afc2842190a3b19",
+      "arm": "move-up",
+      "accepted": true,
+      "audit": {
+        "outcome_exact": true,
+        "state_complete": false,
+        "passive_gaps": [
+          {
+            "tick": 2461,
+            "pose": null,
+            "instantaneous_state": null,
+            "original_word": 145,
+            "original_event": 0,
+            "previous_word_confirmed_by_next_live_row": true,
+            "adjacent_lives_bombs_misses_casts": [
+              1,
+              2,
+              1,
+              4
+            ]
+          }
+        ],
+        "unknown_pose_ticks": [
+          2461
+        ],
+        "applied_decisions": 40,
+        "native_input_slots": 160,
+        "contact_tick": null,
+        "endpoint_tick": 2528
+      }
+    },
+    {
+      "archive_sha256": "52817bc33cba09c5c5a1461048a30ce2ce3b7ee6fc049d3a843573947776effc",
+      "arm": "s1-d8",
+      "accepted": false,
+      "audit": {
+        "error": "a decision clock is missing"
+      }
+    }
+  ],
+  "early_duplicate_fixtures": [
+    {
+      "archive": "21772121",
+      "sha256": "8e6446a687bce4ddaf68bcf7f4005fac430ba4508dcb62d7b8ed153c8e0f0716",
+      "result": {
+        "passed": true,
+        "source_tick": 2200,
+        "end_tick": 2360,
+        "contact_tick": null,
+        "natural_actions": 40,
+        "native_states_exact": 161,
+        "original_words_events_exact": 2361,
+        "gray_exact": 41,
+        "rgb_exact": 41,
+        "frames": 41
+      }
+    },
+    {
+      "archive": "21772162",
+      "sha256": "81f4a44eec50776de2b3af0c3eaa16a0bdbb4aee02493fbcf301ba2ba0ac86a9",
+      "result": {
+        "passed": false,
+        "reason": "unsealed physical branch s0-fixed-tape"
+      }
+    }
+  ]
+}
