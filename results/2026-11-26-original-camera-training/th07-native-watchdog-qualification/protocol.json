@@ -1,0 +1,37 @@
+{
+  "role": "engineering",
+  "scope": "One isolated original game. Add a controller wall delay only, never synthetic ticks or key events.",
+  "expected": "The original consumes the sampled movement exactly after the injected gap. Retain the full native game and proof.",
+  "limits": "One registered full credit, no reroll, timeout is an engineering outcome.",
+  "lanes": [
+    {
+      "seed": 21751701,
+      "arm": "parent",
+      "role": "engineering",
+      "sha256": "a6e1dec1625af50e214f141a4e405795fbdae905d78c4b887e423de0bca6a77e",
+      "native_rank": 1,
+      "host": "endeavor",
+      "physical_cpu_ids": [
+        4,
+        6,
+        8
+      ],
+      "budget_ms": 1500,
+      "delay_sequence": 16,
+      "delay_seconds": 1.05
+    }
+  ],
+  "assets": {
+    "input/th07.exe": "35467eaf8dc7fc85f024f16fb2037255f151cefda33cf4867bc9122aaa2e80ca",
+    "input/th07.dat": "5fe8d772191505bf208f966da8070ee0a9e0d0ee8567a8827ef3a362bcb0c287",
+    "record/tool/record_actor": "7da382fbce318dd6929cc99182a4ee1e25c1712cbb9883030f81d6265ab07120",
+    "record/tool/boot.py": "b0b08fc722e15ff0c2f7fb2947ac9b78440fdcc4851008253d66a7c32a215ae2",
+    "record/tool/play_record.py": "2c4aed3902960eeca76affd3883f9bf4b4a1c65546b459283ed55c3da851387b",
+    "record/tool/post.py": "1f0bc7f690edbebdcf7b2772ed505fb7f9d8872be48156a03533b71c17c8d6c5",
+    "record/tool/verify_record.py": "89f10c9593c3c76cd271107a5bee4c1c7910c49826aed9bfadff81292fce1681",
+    "record/tool/run_ordinary_movement_pairs.py": "5cd425f07d5439bed6c96014f5c78148316c210446c89f10d6d02096fe49c8ef",
+    "record/policies/parent.ts": "a6e1dec1625af50e214f141a4e405795fbdae905d78c4b887e423de0bca6a77e",
+    "record/tool/record_actor.c": "e096ea725b6903e1e2b3bebc317078c1f51f73e79b83aa242c8da868fb263f7a",
+    "record/tool/run_watchdog_trial.py": "e7b51903bcbba27eadefca860844ce8573e08eeaac6d65bc4b75274c6748da59"
+  }
+}
