@@ -10,6 +10,8 @@ Prospective rows bind prefix_camera_sha256 (the full prior original camera tape)
 Each label describes one direction applied for eight verified native ticks,
 followed by the frozen parent. Risk covers 64 original ticks from intervention.
 Later observed misses are reported separately from the model's 64-tick target.
+The optional minimum_mixed_source_groups and compare_direction_prior fields
+freeze the development intake and the same-fold nonvisual comparison.
 """
 
 import argparse
@@ -40,6 +42,8 @@ HEADER = struct.Struct("<6IQ")
 HEADER_KEYS = ("kind", "index", "tick", "word", "spares", "bombs", "camera_ns")
 SEED = 21769530
 STEPS = 300
+H160 = 160
+MAX_KL_NATS = 0.02
 
 
 def load(path):
@@ -249,7 +253,63 @@ def calibration(risk, miss):
                 reliability_bins=bins)
 
 
-def evaluate_cohort(data, parent):
+def paired_source_interval(values):
+    values = np.asarray(values, dtype=np.float64)
+    rng = np.random.default_rng(SEED)
+    draws = values[rng.integers(len(values), size=(20_000, len(values)))].mean(1)
+    return dict(source_count=len(values), mean=float(values.mean()),
+                descriptive_95_interval=np.quantile(draws, (.025, .975)).tolist(), resamples=20_000)
+
+
+def constrained_direction_weights(logits, risk):
+    def weights(tilt):
+        shifted = logits - tilt * risk
+        logp = shifted - np.logaddexp.reduce(shifted)
+        return np.exp(logp), logp
+
+    parent, base = weights(0)
+    lo, hi = 0., 128.
+    for _ in range(36):
+        mid = (lo + hi) / 2
+        candidate, logp = weights(mid)
+        if candidate @ (logp - base) <= MAX_KL_NATS:
+            lo = mid
+        else:
+            hi = mid
+    candidate, logp = weights(lo)
+    return parent, candidate, float(candidate @ (logp - base))
+
+
+def exact_h160_distribution_diagnostic(data, folds):
+    observed = {}
+    for row in data:
+        timed = row["followup"]
+        if all(item["first_native_miss_relative_tick"] is not None or item["observed_native_ticks"] >= H160 for item in timed):
+            observed[(row["seed"], row["tick"])] = np.array([min(item["first_native_miss_relative_tick"] or H160, H160)
+                                                             for item in timed], dtype=np.float64)
+    case_groups = []
+    for fold in folds:
+        cases = []
+        for row in fold["snapshots"]:
+            time_to_miss = observed.get((row["seed"], row["native_tick"]))
+            if time_to_miss is None:
+                continue
+            weights, tilted, kl = constrained_direction_weights(np.asarray(row["parent_movement_logits"]),
+                                                                 np.asarray(row["predicted_miss_by_64"]))
+            cases.append(dict(seed=row["seed"], parent_expected_ticks=float(weights @ time_to_miss),
+                              candidate_expected_ticks=float(tilted @ time_to_miss), actual_restricted_ticks=time_to_miss.tolist(),
+                              parent_direction_weights=weights.tolist(), kl_tilted_direction_weights=tilted.tolist(), kl_nats=kl))
+        if cases:
+            gain = float(np.mean([row["candidate_expected_ticks"] - row["parent_expected_ticks"] for row in cases]))
+            case_groups.append(dict(source_group=fold["original_source_group"], expected_ticks_gain=gain, cases=cases))
+    if len(case_groups) < 20:
+        return dict(exact_groups=len(case_groups), required_groups=20)
+    return dict(max_kl_nats=MAX_KL_NATS, groups=case_groups,
+                forced_eight_tick_intervention=True, learned_tilt_uses_out_of_fold_h64_scores=True,
+                cross_source_difference=paired_source_interval([row["expected_ticks_gain"] for row in case_groups]))
+
+
+def evaluate_cohort(data, parent, compare_direction_prior=False):
     torch.set_num_threads(1)
     torch.manual_seed(SEED)
     actor = torch.jit.load(str(parent), map_location="cpu").eval()
@@ -275,12 +335,27 @@ def evaluate_cohort(data, parent):
         mixed = [r for r in rows if r["model_pair_accuracy"] is not None]
         summary = {key: float(np.mean([r[key] for r in mixed])) if mixed else None
                    for key in ("model_pair_accuracy", "parent_pair_accuracy")}
-        folds.append(dict(original_source_group=group, training_groups=sorted(set(groups[train].tolist())),
-                          chance_pair_accuracy=0.5 if mixed else None, calibration_h64=calibration(risk, miss[test]),
-                          mixed_snapshot_count=len(mixed), snapshots=rows, **fit_record, **summary))
+        fold = dict(original_source_group=group, training_groups=sorted(set(groups[train].tolist())),
+                    chance_pair_accuracy=0.5 if mixed else None, calibration_h64=calibration(risk, miss[test]),
+                    mixed_snapshot_count=len(mixed), snapshots=rows, **fit_record, **summary)
+        if compare_direction_prior:
+            prior_risk, _, _ = fold_fit(torch.zeros_like(features[:, :1]), torch.from_numpy(miss), ticks, groups, train, test)
+            for row, j, probabilities in zip(rows, test, prior_risk, strict=True):
+                row.update(prior_pair_accuracy=pair_rank(-probabilities, miss[j]), prior_miss_by_64=probabilities.tolist())
+            fold["prior_pair_accuracy"] = float(np.mean([r["prior_pair_accuracy"] for r in mixed])) if mixed else None
+            fold["prior_calibration_h64"] = calibration(prior_risk, miss[test])
+        folds.append(fold)
     scored = [r for r in folds if r["mixed_snapshot_count"]]
-    means = {key: float(np.mean([r[key] for r in scored])) for key in ("model_pair_accuracy", "parent_pair_accuracy")}
-    return dict(max_frozen_representation_error=delta, folds=folds, mixed_source_macro=means)
+    keys = ("model_pair_accuracy", "parent_pair_accuracy", "prior_pair_accuracy") if compare_direction_prior else (
+        "model_pair_accuracy", "parent_pair_accuracy")
+    means = {key: float(np.mean([r[key] for r in scored])) for key in keys}
+    report = dict(max_frozen_representation_error=delta, folds=folds, mixed_source_macro=means)
+    if compare_direction_prior and len(scored) >= 8:
+        report["paired_source_visual_minus_prior"] = paired_source_interval(
+            [row["model_pair_accuracy"] - row["prior_pair_accuracy"] for row in scored])
+    if compare_direction_prior and len(folds) >= 20:
+        report["offline_exact_h160_direction_distribution"] = exact_h160_distribution_diagnostic(data, folds)
+    return report
 
 
 def run(manifest, expected_sha, parent, output):
@@ -288,6 +363,10 @@ def run(manifest, expected_sha, parent, output):
     cohort = load(manifest)
     require(cohort["schema"] == SCHEMA and cohort["role"] == "train" and cohort["parent_sha256"] == PARENT and
             cohort["horizon_native_ticks"] == HORIZON, "Wrong signed protocol for native direction safety")
+    minimum_groups = cohort.get("minimum_mixed_source_groups", 2)
+    compare_prior = cohort.get("compare_direction_prior", False)
+    require(type(minimum_groups) is int and minimum_groups >= 2 and type(compare_prior) is bool,
+            "Invalid frozen development gate or prior comparison")
     data = [verify_binding(r, manifest.parent) for r in cohort["rows"]]
     require(len({(r["group"], r["tick"]) for r in data}) == len(data) and
             len({r["camera"] for r in data}) == len(data) and len({r["prefix_sha256"] for r in data}) == len(data),
@@ -309,10 +388,10 @@ def run(manifest, expected_sha, parent, output):
                   method="Frozen gray/diff features plus true RGB HUD, group-balanced discrete-time hazard; "
                          "leave one original credit out, score safe-vs-miss ranking within each snapshot.",
                   fit_performed=False, runtime_policy_exported=False)
-    if len(mixed) >= 2:
-        result.update(evaluate_cohort(data, parent), fit_performed=True, status="offline_grouped_fit")
+    if len(mixed) >= minimum_groups:
+        result.update(evaluate_cohort(data, parent, compare_prior), fit_performed=True, status="offline_grouped_fit")
     else:
-        result.update(status="insufficient_independent_mixed_sources", required_mixed_source_groups=2)
+        result.update(status="insufficient_independent_mixed_sources", required_mixed_source_groups=minimum_groups)
     output.parent.mkdir(parents=True, exist_ok=True)
     save(output, result)
     print(json.dumps({k: v for k, v in result.items() if k != "folds"}, indent=2))
