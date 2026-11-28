@@ -1,0 +1,81 @@
+{
+  "host": "Entropy",
+  "credit_id": 21772151,
+  "role": "engineering",
+  "disposition": "preflight-blocked",
+  "frozen_protocol_sha256": "fcec31963e038567c3ed5e52354b62f82379912c102689917bc10e7234b958a0",
+  "physical_game_starts": 0,
+  "physical_branches": 0,
+  "scientific_train_rows": 0,
+  "immutable_runtime_and_retail_media_matched": true,
+  "exact_guest_qmp_checks_completed": false,
+  "first_boot_guard": "Host full memory PSI avg10 exceeded 1% for longer than 4 seconds.",
+  "prior_overlay_ssh_evidence": "Guest serial prints repeated ssh.service startup failure; no loopback SSH keyscan.",
+  "host_final": {
+    "owned_guest_states": [
+      {
+        "state": "exited",
+        "oom_killed": false,
+        "memory_bytes": 2411724800,
+        "memory_and_swap_bytes": 2411724800
+      },
+      {
+        "state": "exited",
+        "oom_killed": false,
+        "memory_bytes": 2411724800,
+        "memory_and_swap_bytes": 2411724800
+      }
+    ],
+    "owned_allocated_bytes_deduplicated": 1992966144,
+    "filesystem_available_bytes": 77333504000,
+    "loopback_reserved_port_listeners": 0
+  },
+  "attempts": [
+    {
+      "variant": "initial-fresh-overlay",
+      "proof_sha256": "8bd5c7c659cf027c42b6c5cfebd34bbc8ea51ea7cd370c49324ddbe0f4904fc5",
+      "telemetry_sha256": "034275872ad9aeaeb580737afec1f6dee8dfbb5a3207f1b1b78192ad541664d1",
+      "minimum_host_mem_available_kib": 3984864,
+      "peak_host_full_psi_avg10_percent": 3.26,
+      "passed": false,
+      "failure": "host memory reservation crossed its sustained floor"
+    },
+    {
+      "variant": "restart",
+      "proof_sha256": "dd3a927fbded86672cbe394d7e6fcddf5644d2d7f6ee651fe9959d51cceaa9df",
+      "telemetry_sha256": "c89ff8b42b65a2695cec8c7d594f079d72afb461e96f849e9874f4ce3634b462",
+      "minimum_host_mem_available_kib": 4012516,
+      "peak_host_full_psi_avg10_percent": 0.36,
+      "passed": false,
+      "failure": "restart-guest.log exited with 1"
+    },
+    {
+      "variant": "pin-reconciled",
+      "proof_sha256": "8da154b122d324a66db12ee3a72832c153ca58eb516fca1f1424ae2f60b5b4cd",
+      "telemetry_sha256": "4416ae22f88e16479933b87dee886c8ec8e501e754be3502dfee527c9029b7ed",
+      "minimum_host_mem_available_kib": 4150852,
+      "peak_host_full_psi_avg10_percent": 0.62,
+      "passed": false,
+      "failure": "pin-reconciled-guest.log exited with 1"
+    },
+    {
+      "variant": "boot-auth-wait",
+      "proof_sha256": "107b41688c6e6c724caa411b69dfc2030231cffd63ec9f51fd51df188bc8533f",
+      "telemetry_sha256": "01a9fa8461dd8c0f965c7a038ff90bdc8d251bb12b8284e6b2b72831c3ea9279",
+      "minimum_host_mem_available_kib": 3180308,
+      "peak_host_full_psi_avg10_percent": 0.72,
+      "passed": false,
+      "failure": "boot-auth-wait-guest.log exited with 1"
+    },
+    {
+      "variant": "fresh-overlay",
+      "proof_sha256": "c6f6cd70e1dbaaff0d15dfca1ceccf988730f4f743ac0a2cadf8c6269c4b81f2",
+      "telemetry_sha256": "51a18935c8c884dbd4a4f684061592e69772ae674d6585427a71f22d0ad97ed5",
+      "minimum_host_mem_available_kib": 4370036,
+      "peak_host_full_psi_avg10_percent": 3.43,
+      "passed": false,
+      "failure": "host memory reservation crossed its sustained floor"
+    }
+  ],
+  "closed_utc": "2026-11-28T20:51:51.429229+00:00"
+}
