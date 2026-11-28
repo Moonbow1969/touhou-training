@@ -10,14 +10,14 @@ from scripts.score_th07_held_practice import load
 from scripts.th07_retail_fragment_intake import require, sha
 
 
-def plot(result, intake, output, *, common_prefix=None):
+def plot(result, intake, output, *, common_prefix=None, purity_report=None):
     report = load(result)
     records = {(r["seed"], r["arm"]): r for entry in load(intake)["rows"] if (r := load(intake.parent / entry["file"]))}
     seeds = sorted({seed for seed, _ in records})
     colors = ("#265E85", "#9B533D")
     enrolled = report["arm_assigned_outcome_bounds"]
     if "ppo" in enrolled and "parent" in enrolled:
-        arms, labels, intervention = ("parent", "ppo"), ("Original parent", "Locomotion PPO"), "original-parent PPO"
+        arms, labels, intervention = ("parent", "ppo"), ("Original parent", "Locomotion PPO"), "parent vs locomotion PPO"
     elif "ppo" in enrolled:
         arms, labels, intervention = ("persistence", "ppo"), ("Persistence SFT", "Locomotion PPO"), "locomotion PPO update"
     elif "persistence" in enrolled:
@@ -65,8 +65,14 @@ def plot(result, intake, output, *, common_prefix=None):
         axis.grid(axis="x" if axis is progress else "y", color="#DCE4EB", linewidth=.7)
         axis.set_axisbelow(True)
     fig.suptitle(f"TH07 Normal · Original Game Start {intervention} pilot", x=.075, ha="left", fontsize=16, weight="bold")
-    text = (f"{report['physical_endpoints']}/8 true endpoints · {report['original_complete_pairs']['pairs']}/4 complete pairs · "
-            f"{report['strict_paired_sensitivity']['pairs']} strict pairs. Missing glyph leaves boss entry unknown.")
+    text = f"{report['physical_endpoints']}/8 true endpoints · {report['original_complete_pairs']['pairs']}/4 complete pairs · "
+    if purity_report is None:
+        text += f"{report['strict_paired_sensitivity']['pairs']} strict pairs. Missing glyph leaves boss entry unknown."
+    else:
+        purity = load(purity_report)
+        require(purity["independent_outcome_sha256"] == sha(result), "Timing sensitivity does not match the original outcome report")
+        exact = purity["exact_fixed_four_tick_paired_sensitivity"]["pairs"]
+        text += f"{exact} pairs with all complete four-tick windows exact and no skipped decisions."
     fig.text(.076, .022, text, fontsize=9, color="#4B555F")
     fig.subplots_adjust(left=.10, right=.975, top=.83, bottom=.24, wspace=.36)
     fig.savefig(output, dpi=180, facecolor="white")
@@ -78,4 +84,5 @@ if __name__ == "__main__":
     for name in ("result", "intake", "output"):
         cli.add_argument(name, type=Path)
     cli.add_argument("--common-prefix", type=Path)
+    cli.add_argument("--purity-report", type=Path)
     plot(**vars(cli.parse_args()))
