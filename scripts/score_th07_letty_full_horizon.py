@@ -16,7 +16,8 @@ from scripts.th07_retail_fragment_intake import (
 )
 
 
-SCENARIOS = {"letty-2-3": (2, 3), "letty-0-1": (0, 1), "letty-0-0": (0, 0)}
+LINGERING_COLD = "letty-lingering-cold-2-3"
+SCENARIOS = {"letty-2-3": (2, 3), "letty-0-1": (0, 1), "letty-0-0": (0, 0), LINGERING_COLD: (2, 3)}
 PHASE_ORDER = ("nonspell1_sub38", "normal_spell1_id3", "nonspell2_sub39", "normal_final_spell_id7")
 REQUIRED = (*MARKERS, "spell-monitor-closure.csv", "spell-phase.csv")
 HELD_SEEDS = set(range(21750001, 21750029))
@@ -39,7 +40,8 @@ def phase_timeline(folder, measured, scenario):
     qualification = load(qualification_path)
     native_path = folder / "native-input.csv"
     menu = folder / "configured-practice.png"
-    require(qualification["scenario"] == scenario and qualification["warp"] == "End Boss"
+    warp = "Lingering Cold" if scenario == LINGERING_COLD else "End Boss"
+    require(qualification["scenario"] == scenario and qualification["warp"] == warp
             and qualification["rank"] == "Normal" and qualification["team"] == "Reimu A"
             and qualification["game_sha256"] == GAME and qualification["data_sha256"] == DATA
             and qualification["stage"] == qualification["native_first_tick"] == 1
@@ -48,6 +50,14 @@ def phase_timeline(folder, measured, scenario):
             and sha(menu) == qualification["source_sha256"]["configured-practice.png"]
             and sha(native_path) == qualification["source_sha256"]["native-input.csv"],
             "Native full Letty practice reset does not match its exact original roster")
+    literal_attestation = None
+    if scenario == LINGERING_COLD:
+        path = folder / "lingering-cold-original-menu.json"
+        attestation = load(path)
+        require(attestation["original_sha256"] == sha(menu) and attestation["section"] == "TH07_ST1_BOSS2"
+                and attestation["reviewed_literal"] == 'Cold Sign "Lingering Cold"',
+                "Literal original Lingering Cold selection was not independently authenticated")
+        literal_attestation = sha(path)
     native = table(native_path)
     live, slots = slot_words(folder, native, "practice")
     stage1 = slots[1]
@@ -72,7 +82,10 @@ def phase_timeline(folder, measured, scenario):
     last_phase_start = 0
     previous_phase_seen = True
     prefix = []
-    for label, match in zip(PHASE_ORDER, phase_signatures(phase), strict=True):
+    start_phase = int(scenario == LINGERING_COLD)
+    phases = PHASE_ORDER[start_phase:]
+    signatures = phase_signatures(phase)[start_phase:]
+    for label, match in zip(phases, signatures, strict=True):
         ticks = sorted({int(tick) for tick in phase["stage_tick"][match] if int(tick) in stage_state})
         ticks_after_prior = [tick for tick in ticks if tick > last_phase_start]
         if len(ticks) >= 2:
@@ -87,14 +100,16 @@ def phase_timeline(folder, measured, scenario):
             witnesses[label]["first_ordered_tick"] = last_phase_start
         else:
             previous_phase_seen = False
+    if scenario == LINGERING_COLD:
+        require(prefix and prefix[0] == "normal_spell1_id3", "Original independent slots did not witness active Normal spell ID3")
     if measured["outcome"] == "practice_stage_clear":
         visual = load(folder / "practice-result-visual.json")
         tally_tick = visual["tally_native_tick"]
         tally = phase[(phase["stage_tick"] <= tally_tick) & (phase["finished_stage"] == 2)]
-        require(tuple(prefix) == PHASE_ORDER and last_phase_start < tally_tick and len(tally)
+        require(tuple(prefix) == phases and last_phase_start < tally_tick and len(tally)
                 and visual["native_phase"]["phase_sha256"] == sha(path) and tally_tick <= end,
-                "Actual Stage Clear lacks the independently matched full Normal Sub38/ID3/Sub39/ID7 sequence")
-    return dict(
+                "Actual Stage Clear lacks the registered independently matched Normal boss phase sequence")
+    result = dict(
         spell_phase_sha256=sha(path), observed_phase_native_clock_rows=len(phase),
         observer_closure_sha256=sha(closure_path), observer_last_passive_tick=int(closure[0]["last_stage_tick"]),
         samples_after_original_boundary=int(np.count_nonzero(observed["stage_tick"] > end)),
@@ -103,6 +118,9 @@ def phase_timeline(folder, measured, scenario):
         observed_original_spell_counts=sorted({int(x) for x in phase["spell_count"] if x >= 0}),
         reset_menu_sha256=sha(menu), reset_qualification_sha256=sha(qualification_path),
     )
+    if literal_attestation is not None:
+        result["original_lingering_cold_literal_sha256"] = literal_attestation
+    return result
 
 
 def verify(folder, actor, planned, registration_hash):
@@ -164,7 +182,8 @@ def read_registration(study, filename, expected, actor):
 def watch(study, actor, filename, expected):
     plan = read_registration(study, filename, expected, actor)
     require(len(plan["rows"]) == len(HELD_SEEDS) and {row["seed"] for row in plan["rows"]} == HELD_SEEDS
-            and all(row["role"] == "held" for row in plan["rows"]) and plan["cap_native_elapsed"] == 15000,
+            and all(row["role"] == "held" and row["scenario"] != LINGERING_COLD for row in plan["rows"])
+            and plan["cap_native_elapsed"] == 15000,
             "Full horizon scoring requires the complete disjoint 28-original diagnostic roster")
     output = study / "independent"
     output.mkdir(exist_ok=True)
