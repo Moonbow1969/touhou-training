@@ -1,0 +1,2103 @@
+{
+  "checkpoint_sha256": "10ae5c4eeb1b7598da3712270d6a345c19ef73d0c4e61056367abf59e3f469bd",
+  "elapsed_seconds": 24.171000000089407,
+  "folds": {
+    "21771241": {
+      "arms": {
+        "gray": {
+          "optimizer": [
+            {
+              "loss": 1.3390027284622192,
+              "update": 1
+            },
+            {
+              "loss": 0.2977416515350342,
+              "update": 60
+            },
+            {
+              "loss": 0.4374667704105377,
+              "update": 120
+            },
+            {
+              "loss": 0.3594455420970917,
+              "update": 180
+            }
+          ],
+          "scores": {
+            "32": {
+              "auroc": 0.6856343283582089,
+              "average_precision": 0.3960684335965061,
+              "brier": 0.02398546942166231,
+              "eligible_contact_events": 2,
+              "fixed_thresholds": [
+                {
+                  "background_above": 48,
+                  "background_decisions": 603,
+                  "early_leads_native_ticks": [
+                    30
+                  ],
+                  "events_detected": 1,
+                  "positive_decisions": 16,
+                  "threshold": 0.05
+                },
+                {
+                  "background_above": 1,
+                  "background_decisions": 603,
+                  "early_leads_native_ticks": [],
+                  "events_detected": 0,
+                  "positive_decisions": 16,
+                  "threshold": 0.1
+                },
+                {
+                  "background_above": 0,
+                  "background_decisions": 603,
+                  "early_leads_native_ticks": [],
+                  "events_detected": 0,
+                  "positive_decisions": 16,
+                  "threshold": 0.2
+                }
+              ],
+              "horizon_native_ticks": 32,
+              "mean_probability": 0.02091955096703113,
+              "nll": 0.11052399445000384,
+              "observed_rate": 0.0258481428027153
+            },
+            "64": {
+              "auroc": 0.656763925729443,
+              "average_precision": 0.19579718516290553,
+              "brier": 0.05896354618353679,
+              "eligible_contact_events": 3,
+              "fixed_thresholds": [
+                {
+                  "background_above": 336,
+                  "background_decisions": 580,
+                  "early_leads_native_ticks": [
+                    25,
+                    62,
+                    61
+                  ],
+                  "events_detected": 3,
+                  "positive_decisions": 39,
+                  "threshold": 0.05
+                },
+                {
+                  "background_above": 178,
+                  "background_decisions": 580,
+                  "early_leads_native_ticks": [
+                    62,
+                    61
+                  ],
+                  "events_detected": 2,
+                  "positive_decisions": 39,
+                  "threshold": 0.1
+                },
+                {
+                  "background_above": 44,
+                  "background_decisions": 580,
+                  "early_leads_native_ticks": [
+                    42
+                  ],
+                  "events_detected": 1,
+                  "positive_decisions": 39,
+                  "threshold": 0.2
+                }
+              ],
+              "horizon_native_ticks": 64,
+              "mean_probability": 0.08803511634830127,
+              "nll": 0.23089992431835962,
+              "observed_rate": 0.06300484389066696
+            }
+          }
+        },
+        "intercept": {
+          "optimizer": [],
+          "scores": {
+            "32": {
+              "auroc": 0.5,
+              "average_precision": 0.025848142164781908,
+              "brier": 0.025180170703151216,
+              "eligible_contact_events": 2,
+              "fixed_thresholds": [
+                {
+                  "background_above": 0,
+                  "background_decisions": 603,
+                  "early_leads_native_ticks": [],
+                  "events_detected": 0,
+                  "positive_decisions": 16,
+                  "threshold": 0.05
+                },
+                {
+                  "background_above": 0,
+                  "background_decisions": 603,
+                  "early_leads_native_ticks": [],
+                  "events_detected": 0,
+                  "positive_decisions": 16,
+                  "threshold": 0.1
+                },
+                {
+                  "background_above": 0,
+                  "background_decisions": 603,
+                  "early_leads_native_ticks": [],
+                  "events_detected": 0,
+                  "positive_decisions": 16,
+                  "threshold": 0.2
+                }
+              ],
+              "horizon_native_ticks": 32,
+              "mean_probability": 0.025454452261328697,
+              "nll": 0.12000258277556797,
+              "observed_rate": 0.0258481428027153
+            },
+            "64": {
+              "auroc": 0.5,
+              "average_precision": 0.06300484652665589,
+              "brier": 0.05903576195208199,
+              "eligible_contact_events": 3,
+              "fixed_thresholds": [
+                {
+                  "background_above": 580,
+                  "background_decisions": 580,
+                  "early_leads_native_ticks": [
+                    61,
+                    62,
+                    61
+                  ],
+                  "events_detected": 3,
+                  "positive_decisions": 39,
+                  "threshold": 0.05
+                },
+                {
+                  "background_above": 0,
+                  "background_decisions": 580,
+                  "early_leads_native_ticks": [],
+                  "events_detected": 0,
+                  "positive_decisions": 39,
+                  "threshold": 0.1
+                },
+                {
+                  "background_above": 0,
+                  "background_decisions": 580,
+                  "early_leads_native_ticks": [],
+                  "events_detected": 0,
+                  "positive_decisions": 39,
+                  "threshold": 0.2
+                }
+              ],
+              "horizon_native_ticks": 64,
+              "mean_probability": 0.062279511243104935,
+              "nll": 0.23516112708461107,
+              "observed_rate": 0.06300484389066696
+            }
+          }
+        },
+        "rgb": {
+          "optimizer": [
+            {
+              "loss": 1.3384695053100586,
+              "update": 1
+            },
+            {
+              "loss": 0.29788583517074585,
+              "update": 60
+            },
+            {
+              "loss": 0.43982115387916565,
+              "update": 120
+            },
+            {
+              "loss": 0.3642055094242096,
+              "update": 180
+            }
+          ],
+          "scores": {
+            "32": {
+              "auroc": 0.6816956882255389,
+              "average_precision": 0.1514016365038886,
+              "brier": 0.02433702347660547,
+              "eligible_contact_events": 2,
+              "fixed_thresholds": [
+                {
+                  "background_above": 57,
+                  "background_decisions": 603,
+                  "early_leads_native_ticks": [
+                    30
+                  ],
+                  "events_detected": 1,
+                  "positive_decisions": 16,
+                  "threshold": 0.05
+                },
+                {
+                  "background_above": 3,
+                  "background_decisions": 603,
+                  "early_leads_native_ticks": [],
+                  "events_detected": 0,
+                  "positive_decisions": 16,
+                  "threshold": 0.1
+                },
+                {
+                  "background_above": 0,
+                  "background_decisions": 603,
+                  "early_leads_native_ticks": [],
+                  "events_detected": 0,
+                  "positive_decisions": 16,
+                  "threshold": 0.2
+                }
+              ],
+              "horizon_native_ticks": 32,
+              "mean_probability": 0.021589825219461192,
+              "nll": 0.11310117733100923,
+              "observed_rate": 0.0258481428027153
+            },
+            "64": {
+              "auroc": 0.6422192749778957,
+              "average_precision": 0.12129550569848514,
+              "brier": 0.06046408441359237,
+              "eligible_contact_events": 3,
+              "fixed_thresholds": [
+                {
+                  "background_above": 285,
+                  "background_decisions": 580,
+                  "early_leads_native_ticks": [
+                    9,
+                    62,
+                    61
+                  ],
+                  "events_detected": 3,
+                  "positive_decisions": 39,
+                  "threshold": 0.05
+                },
+                {
+                  "background_above": 161,
+                  "background_decisions": 580,
+                  "early_leads_native_ticks": [
+                    50
+                  ],
+                  "events_detected": 1,
+                  "positive_decisions": 39,
+                  "threshold": 0.1
+                },
+                {
+                  "background_above": 50,
+                  "background_decisions": 580,
+                  "early_leads_native_ticks": [
+                    42
+                  ],
+                  "events_detected": 1,
+                  "positive_decisions": 39,
+                  "threshold": 0.2
+                }
+              ],
+              "horizon_native_ticks": 64,
+              "mean_probability": 0.08222645764902643,
+              "nll": 0.2364905903848489,
+              "observed_rate": 0.06300484389066696
+            }
+          }
+        }
+      },
+      "evaluation_role": "external diagnostic",
+      "train_seeds": [
+        21771242,
+        21771251,
+        21771252,
+        21771351,
+        21771352
+      ]
+    },
+    "21771242": {
+      "arms": {
+        "gray": {
+          "optimizer": [
+            {
+              "loss": 1.5084749460220337,
+              "update": 1
+            },
+            {
+              "loss": 0.4636693596839905,
+              "update": 60
+            },
+            {
+              "loss": 0.15956854820251465,
+              "update": 120
+            },
+            {
+              "loss": 0.41238725185394287,
+              "update": 180
+            }
+          ],
+          "scores": {
+            "32": {
+              "auroc": 0.8386936339522546,
+              "average_precision": 0.11256722560868511,
+              "brier": 0.039737273328145,
+              "eligible_contact_events": 2,
+              "fixed_thresholds": [
+                {
+                  "background_above": 0,
+                  "background_decisions": 377,
+                  "early_leads_native_ticks": [],
+                  "events_detected": 0,
+                  "positive_decisions": 16,
+                  "threshold": 0.05
+                },
+                {
+                  "background_above": 0,
+                  "background_decisions": 377,
+                  "early_leads_native_ticks": [],
+                  "events_detected": 0,
+                  "positive_decisions": 16,
+                  "threshold": 0.1
+                },
+                {
+                  "background_above": 0,
+                  "background_decisions": 377,
+                  "early_leads_native_ticks": [],
+                  "events_detected": 0,
+                  "positive_decisions": 16,
+                  "threshold": 0.2
+                }
+              ],
+              "horizon_native_ticks": 32,
+              "mean_probability": 0.009161246446394966,
+              "nll": 0.18526417870008494,
+              "observed_rate": 0.040712468326091766
+            },
+            "64": {
+              "auroc": 0.8757790368271955,
+              "average_precision": 0.3078501738743945,
+              "brier": 0.09332445195197533,
+              "eligible_contact_events": 3,
+              "fixed_thresholds": [
+                {
+                  "background_above": 32,
+                  "background_decisions": 353,
+                  "early_leads_native_ticks": [
+                    62,
+                    64
+                  ],
+                  "events_detected": 2,
+                  "positive_decisions": 40,
+                  "threshold": 0.05
+                },
+                {
+                  "background_above": 0,
+                  "background_decisions": 353,
+                  "early_leads_native_ticks": [],
+                  "events_detected": 0,
+                  "positive_decisions": 40,
+                  "threshold": 0.1
+                },
+                {
+                  "background_above": 0,
+                  "background_decisions": 353,
+                  "early_leads_native_ticks": [],
+                  "events_detected": 0,
+                  "positive_decisions": 40,
+                  "threshold": 0.2
+                }
+              ],
+              "horizon_native_ticks": 64,
+              "mean_probability": 0.030046517072060637,
+              "nll": 0.33996226955800707,
+              "observed_rate": 0.10178116708993912
+            }
+          }
+        },
+        "intercept": {
+          "optimizer": [],
+          "scores": {
+            "32": {
+              "auroc": 0.5,
+              "average_precision": 0.04071246819338423,
+              "brier": 0.03942992550136719,
+              "eligible_contact_events": 2,
+              "fixed_thresholds": [
+                {
+                  "background_above": 0,
+                  "background_decisions": 377,
+                  "early_leads_native_ticks": [],
+                  "events_detected": 0,
+                  "positive_decisions": 16,
+                  "threshold": 0.05
+                },
+                {
+                  "background_above": 0,
+                  "background_decisions": 377,
+                  "early_leads_native_ticks": [],
+                  "events_detected": 0,
+                  "positive_decisions": 16,
+                  "threshold": 0.1
+                },
+                {
+                  "background_above": 0,
+                  "background_decisions": 377,
+                  "early_leads_native_ticks": [],
+                  "events_detected": 0,
+                  "positive_decisions": 16,
+                  "threshold": 0.2
+                }
+              ],
+              "horizon_native_ticks": 32,
+              "mean_probability": 0.02134852297604084,
+              "nll": 0.1773127481262815,
+              "observed_rate": 0.040712468326091766
+            },
+            "64": {
+              "auroc": 0.5,
+              "average_precision": 0.10178117048346055,
+              "brier": 0.09388487565894608,
+              "eligible_contact_events": 3,
+              "fixed_thresholds": [
+                {
+                  "background_above": 353,
+                  "background_decisions": 353,
+                  "early_leads_native_ticks": [
+                    61,
+                    62,
+                    64
+                  ],
+                  "events_detected": 3,
+                  "positive_decisions": 40,
+                  "threshold": 0.05
+                },
+                {
+                  "background_above": 0,
+                  "background_decisions": 353,
+                  "early_leads_native_ticks": [],
+                  "events_detected": 0,
+                  "positive_decisions": 40,
+                  "threshold": 0.1
+                },
+                {
+                  "background_above": 0,
+                  "background_decisions": 353,
+                  "early_leads_native_ticks": [],
+                  "events_detected": 0,
+                  "positive_decisions": 40,
+                  "threshold": 0.2
+                }
+              ],
+              "horizon_native_ticks": 64,
+              "mean_probability": 0.05215142294764519,
+              "nll": 0.3487303192392775,
+              "observed_rate": 0.10178116708993912
+            }
+          }
+        },
+        "rgb": {
+          "optimizer": [
+            {
+              "loss": 1.5082346200942993,
+              "update": 1
+            },
+            {
+              "loss": 0.46176379919052124,
+              "update": 60
+            },
+            {
+              "loss": 0.17031076550483704,
+              "update": 120
+            },
+            {
+              "loss": 0.38848769664764404,
+              "update": 180
+            }
+          ],
+          "scores": {
+            "32": {
+              "auroc": 0.8300729442970822,
+              "average_precision": 0.10931331816381795,
+              "brier": 0.039529294149452825,
+              "eligible_contact_events": 2,
+              "fixed_thresholds": [
+                {
+                  "background_above": 0,
+                  "background_decisions": 377,
+                  "early_leads_native_ticks": [],
+                  "events_detected": 0,
+                  "positive_decisions": 16,
+                  "threshold": 0.05
+                },
+                {
+                  "background_above": 0,
+                  "background_decisions": 377,
+                  "early_leads_native_ticks": [],
+                  "events_detected": 0,
+                  "positive_decisions": 16,
+                  "threshold": 0.1
+                },
+                {
+                  "background_above": 0,
+                  "background_decisions": 377,
+                  "early_leads_native_ticks": [],
+                  "events_detected": 0,
+                  "positive_decisions": 16,
+                  "threshold": 0.2
+                }
+              ],
+              "horizon_native_ticks": 32,
+              "mean_probability": 0.013442464196537893,
+              "nll": 0.17905047349429537,
+              "observed_rate": 0.040712468326091766
+            },
+            "64": {
+              "auroc": 0.8810198300283286,
+              "average_precision": 0.36410105123021747,
+              "brier": 0.09104639852014793,
+              "eligible_contact_events": 3,
+              "fixed_thresholds": [
+                {
+                  "background_above": 62,
+                  "background_decisions": 353,
+                  "early_leads_native_ticks": [
+                    57,
+                    62,
+                    64
+                  ],
+                  "events_detected": 3,
+                  "positive_decisions": 40,
+                  "threshold": 0.05
+                },
+                {
+                  "background_above": 0,
+                  "background_decisions": 353,
+                  "early_leads_native_ticks": [],
+                  "events_detected": 0,
+                  "positive_decisions": 40,
+                  "threshold": 0.1
+                },
+                {
+                  "background_above": 0,
+                  "background_decisions": 353,
+                  "early_leads_native_ticks": [],
+                  "events_detected": 0,
+                  "positive_decisions": 40,
+                  "threshold": 0.2
+                }
+              ],
+              "horizon_native_ticks": 64,
+              "mean_probability": 0.04326568934924275,
+              "nll": 0.321755046035617,
+              "observed_rate": 0.10178116708993912
+            }
+          }
+        }
+      },
+      "evaluation_role": "held TRAIN origin",
+      "train_seeds": [
+        21771251,
+        21771252,
+        21771351,
+        21771352
+      ]
+    },
+    "21771251": {
+      "arms": {
+        "gray": {
+          "optimizer": [
+            {
+              "loss": 1.2794711589813232,
+              "update": 1
+            },
+            {
+              "loss": 0.3887973427772522,
+              "update": 60
+            },
+            {
+              "loss": 0.2963302731513977,
+              "update": 120
+            },
+            {
+              "loss": 0.24077890813350677,
+              "update": 180
+            }
+          ],
+          "scores": {
+            "32": {
+              "auroc": 0.804251269035533,
+              "average_precision": 0.055829949242991825,
+              "brier": 0.01595361268024812,
+              "eligible_contact_events": 2,
+              "fixed_thresholds": [
+                {
+                  "background_above": 147,
+                  "background_decisions": 985,
+                  "early_leads_native_ticks": [
+                    32
+                  ],
+                  "events_detected": 1,
+                  "positive_decisions": 16,
+                  "threshold": 0.05
+                },
+                {
+                  "background_above": 2,
+                  "background_decisions": 985,
+                  "early_leads_native_ticks": [],
+                  "events_detected": 0,
+                  "positive_decisions": 16,
+                  "threshold": 0.1
+                },
+                {
+                  "background_above": 0,
+                  "background_decisions": 985,
+                  "early_leads_native_ticks": [],
+                  "events_detected": 0,
+                  "positive_decisions": 16,
+                  "threshold": 0.2
+                }
+              ],
+              "horizon_native_ticks": 32,
+              "mean_probability": 0.03831225674000237,
+              "nll": 0.08558591855144171,
+              "observed_rate": 0.01598401553928852
+            },
+            "64": {
+              "auroc": 0.8248040940348632,
+              "average_precision": 0.19367232504409104,
+              "brier": 0.036811183605256086,
+              "eligible_contact_events": 3,
+              "fixed_thresholds": [
+                {
+                  "background_above": 763,
+                  "background_decisions": 962,
+                  "early_leads_native_ticks": [
+                    61,
+                    64,
+                    62
+                  ],
+                  "events_detected": 3,
+                  "positive_decisions": 39,
+                  "threshold": 0.05
+                },
+                {
+                  "background_above": 214,
+                  "background_decisions": 962,
+                  "early_leads_native_ticks": [
+                    57,
+                    64,
+                    62
+                  ],
+                  "events_detected": 3,
+                  "positive_decisions": 39,
+                  "threshold": 0.1
+                },
+                {
+                  "background_above": 7,
+                  "background_decisions": 962,
+                  "early_leads_native_ticks": [
+                    8
+                  ],
+                  "events_detected": 1,
+                  "positive_decisions": 39,
+                  "threshold": 0.2
+                }
+              ],
+              "horizon_native_ticks": 64,
+              "mean_probability": 0.08089964126388391,
+              "nll": 0.16220685231894214,
+              "observed_rate": 0.03896103799343109
+            }
+          }
+        },
+        "intercept": {
+          "optimizer": [],
+          "scores": {
+            "32": {
+              "auroc": 0.5,
+              "average_precision": 0.015984015984015984,
+              "brier": 0.015865821953256223,
+              "eligible_contact_events": 2,
+              "fixed_thresholds": [
+                {
+                  "background_above": 0,
+                  "background_decisions": 985,
+                  "early_leads_native_ticks": [],
+                  "events_detected": 0,
+                  "positive_decisions": 16,
+                  "threshold": 0.05
+                },
+                {
+                  "background_above": 0,
+                  "background_decisions": 985,
+                  "early_leads_native_ticks": [],
+                  "events_detected": 0,
+                  "positive_decisions": 16,
+                  "threshold": 0.1
+                },
+                {
+                  "background_above": 0,
+                  "background_decisions": 985,
+                  "early_leads_native_ticks": [],
+                  "events_detected": 0,
+                  "positive_decisions": 16,
+                  "threshold": 0.2
+                }
+              ],
+              "horizon_native_ticks": 32,
+              "mean_probability": 0.027701299637556076,
+              "nll": 0.08496628247267121,
+              "observed_rate": 0.01598401553928852
+            },
+            "64": {
+              "auroc": 0.5,
+              "average_precision": 0.03896103896103896,
+              "brier": 0.03828599520206292,
+              "eligible_contact_events": 3,
+              "fixed_thresholds": [
+                {
+                  "background_above": 962,
+                  "background_decisions": 962,
+                  "early_leads_native_ticks": [
+                    61,
+                    64,
+                    62
+                  ],
+                  "events_detected": 3,
+                  "positive_decisions": 39,
+                  "threshold": 0.05
+                },
+                {
+                  "background_above": 0,
+                  "background_decisions": 962,
+                  "early_leads_native_ticks": [],
+                  "events_detected": 0,
+                  "positive_decisions": 39,
+                  "threshold": 0.1
+                },
+                {
+                  "background_above": 0,
+                  "background_decisions": 962,
+                  "early_leads_native_ticks": [],
+                  "events_detected": 0,
+                  "positive_decisions": 39,
+                  "threshold": 0.2
+                }
+              ],
+              "horizon_native_ticks": 64,
+              "mean_probability": 0.06799410283565521,
+              "nll": 0.17241294845914248,
+              "observed_rate": 0.03896103799343109
+            }
+          }
+        },
+        "rgb": {
+          "optimizer": [
+            {
+              "loss": 1.2809957265853882,
+              "update": 1
+            },
+            {
+              "loss": 0.39027315378189087,
+              "update": 60
+            },
+            {
+              "loss": 0.2981415390968323,
+              "update": 120
+            },
+            {
+              "loss": 0.2297225296497345,
+              "update": 180
+            }
+          ],
+          "scores": {
+            "32": {
+              "auroc": 0.7855964467005077,
+              "average_precision": 0.10225641822497716,
+              "brier": 0.01560093456110475,
+              "eligible_contact_events": 2,
+              "fixed_thresholds": [
+                {
+                  "background_above": 10,
+                  "background_decisions": 985,
+                  "early_leads_native_ticks": [
+                    8
+                  ],
+                  "events_detected": 1,
+                  "positive_decisions": 16,
+                  "threshold": 0.05
+                },
+                {
+                  "background_above": 0,
+                  "background_decisions": 985,
+                  "early_leads_native_ticks": [],
+                  "events_detected": 0,
+                  "positive_decisions": 16,
+                  "threshold": 0.1
+                },
+                {
+                  "background_above": 0,
+                  "background_decisions": 985,
+                  "early_leads_native_ticks": [],
+                  "events_detected": 0,
+                  "positive_decisions": 16,
+                  "threshold": 0.2
+                }
+              ],
+              "horizon_native_ticks": 32,
+              "mean_probability": 0.025858670988536024,
+              "nll": 0.08015827606486833,
+              "observed_rate": 0.01598401553928852
+            },
+            "64": {
+              "auroc": 0.7988165680473372,
+              "average_precision": 0.19573907486695039,
+              "brier": 0.03568719796299919,
+              "eligible_contact_events": 3,
+              "fixed_thresholds": [
+                {
+                  "background_above": 261,
+                  "background_decisions": 962,
+                  "early_leads_native_ticks": [
+                    64,
+                    62
+                  ],
+                  "events_detected": 2,
+                  "positive_decisions": 39,
+                  "threshold": 0.05
+                },
+                {
+                  "background_above": 28,
+                  "background_decisions": 962,
+                  "early_leads_native_ticks": [
+                    64
+                  ],
+                  "events_detected": 1,
+                  "positive_decisions": 39,
+                  "threshold": 0.1
+                },
+                {
+                  "background_above": 0,
+                  "background_decisions": 962,
+                  "early_leads_native_ticks": [
+                    4
+                  ],
+                  "events_detected": 1,
+                  "positive_decisions": 39,
+                  "threshold": 0.2
+                }
+              ],
+              "horizon_native_ticks": 64,
+              "mean_probability": 0.04687584026509172,
+              "nll": 0.1496562645323171,
+              "observed_rate": 0.03896103799343109
+            }
+          }
+        }
+      },
+      "evaluation_role": "held TRAIN origin",
+      "train_seeds": [
+        21771242,
+        21771252,
+        21771351,
+        21771352
+      ]
+    },
+    "21771252": {
+      "arms": {
+        "gray": {
+          "optimizer": [
+            {
+              "loss": 1.4031161069869995,
+              "update": 1
+            },
+            {
+              "loss": 0.230368971824646,
+              "update": 60
+            },
+            {
+              "loss": 0.4719238877296448,
+              "update": 120
+            },
+            {
+              "loss": 0.34147709608078003,
+              "update": 180
+            }
+          ],
+          "scores": {
+            "32": {
+              "auroc": 0.4804560260586319,
+              "average_precision": 0.016021335356957073,
+              "brier": 0.01814590649153426,
+              "eligible_contact_events": 2,
+              "fixed_thresholds": [
+                {
+                  "background_above": 188,
+                  "background_decisions": 921,
+                  "early_leads_native_ticks": [],
+                  "events_detected": 0,
+                  "positive_decisions": 16,
+                  "threshold": 0.05
+                },
+                {
+                  "background_above": 40,
+                  "background_decisions": 921,
+                  "early_leads_native_ticks": [],
+                  "events_detected": 0,
+                  "positive_decisions": 16,
+                  "threshold": 0.1
+                },
+                {
+                  "background_above": 0,
+                  "background_decisions": 921,
+                  "early_leads_native_ticks": [],
+                  "events_detected": 0,
+                  "positive_decisions": 16,
+                  "threshold": 0.2
+                }
+              ],
+              "horizon_native_ticks": 32,
+              "mean_probability": 0.03304515065965238,
+              "nll": 0.09878385244818955,
+              "observed_rate": 0.01707577332854271
+            },
+            "64": {
+              "auroc": 0.6275919732441472,
+              "average_precision": 0.056781559245771926,
+              "brier": 0.04618065238628689,
+              "eligible_contact_events": 3,
+              "fixed_thresholds": [
+                {
+                  "background_above": 468,
+                  "background_decisions": 897,
+                  "early_leads_native_ticks": [
+                    51,
+                    63,
+                    64
+                  ],
+                  "events_detected": 3,
+                  "positive_decisions": 40,
+                  "threshold": 0.05
+                },
+                {
+                  "background_above": 256,
+                  "background_decisions": 897,
+                  "early_leads_native_ticks": [
+                    63,
+                    64
+                  ],
+                  "events_detected": 2,
+                  "positive_decisions": 40,
+                  "threshold": 0.1
+                },
+                {
+                  "background_above": 66,
+                  "background_decisions": 897,
+                  "early_leads_native_ticks": [
+                    40
+                  ],
+                  "events_detected": 1,
+                  "positive_decisions": 40,
+                  "threshold": 0.2
+                }
+              ],
+              "horizon_native_ticks": 64,
+              "mean_probability": 0.07954528219520791,
+              "nll": 0.19129759946450156,
+              "observed_rate": 0.04268943518400192
+            }
+          }
+        },
+        "intercept": {
+          "optimizer": [],
+          "scores": {
+            "32": {
+              "auroc": 0.5,
+              "average_precision": 0.017075773745997867,
+              "brier": 0.01689120321454009,
+              "eligible_contact_events": 2,
+              "fixed_thresholds": [
+                {
+                  "background_above": 0,
+                  "background_decisions": 921,
+                  "early_leads_native_ticks": [],
+                  "events_detected": 0,
+                  "positive_decisions": 16,
+                  "threshold": 0.05
+                },
+                {
+                  "background_above": 0,
+                  "background_decisions": 921,
+                  "early_leads_native_ticks": [],
+                  "events_detected": 0,
+                  "positive_decisions": 16,
+                  "threshold": 0.1
+                },
+                {
+                  "background_above": 0,
+                  "background_decisions": 921,
+                  "early_leads_native_ticks": [],
+                  "events_detected": 0,
+                  "positive_decisions": 16,
+                  "threshold": 0.2
+                }
+              ],
+              "horizon_native_ticks": 32,
+              "mean_probability": 0.0274204108864069,
+              "nll": 0.08874107049086867,
+              "observed_rate": 0.01707577332854271
+            },
+            "64": {
+              "auroc": 0.5,
+              "average_precision": 0.042689434364994665,
+              "brier": 0.04146073469922362,
+              "eligible_contact_events": 3,
+              "fixed_thresholds": [
+                {
+                  "background_above": 897,
+                  "background_decisions": 897,
+                  "early_leads_native_ticks": [
+                    63,
+                    63,
+                    64
+                  ],
+                  "events_detected": 3,
+                  "positive_decisions": 40,
+                  "threshold": 0.05
+                },
+                {
+                  "background_above": 0,
+                  "background_decisions": 897,
+                  "early_leads_native_ticks": [],
+                  "events_detected": 0,
+                  "positive_decisions": 40,
+                  "threshold": 0.1
+                },
+                {
+                  "background_above": 0,
+                  "background_decisions": 897,
+                  "early_leads_native_ticks": [],
+                  "events_detected": 0,
+                  "positive_decisions": 40,
+                  "threshold": 0.2
+                }
+              ],
+              "horizon_native_ticks": 64,
+              "mean_probability": 0.06705515086650848,
+              "nll": 0.18180324284961033,
+              "observed_rate": 0.04268943518400192
+            }
+          }
+        },
+        "rgb": {
+          "optimizer": [
+            {
+              "loss": 1.3963018655776978,
+              "update": 1
+            },
+            {
+              "loss": 0.2310134470462799,
+              "update": 60
+            },
+            {
+              "loss": 0.4736754298210144,
+              "update": 120
+            },
+            {
+              "loss": 0.34942615032196045,
+              "update": 180
+            }
+          ],
+          "scores": {
+            "32": {
+              "auroc": 0.4839169381107492,
+              "average_precision": 0.016345637476260035,
+              "brier": 0.01762994817417589,
+              "eligible_contact_events": 2,
+              "fixed_thresholds": [
+                {
+                  "background_above": 140,
+                  "background_decisions": 921,
+                  "early_leads_native_ticks": [],
+                  "events_detected": 0,
+                  "positive_decisions": 16,
+                  "threshold": 0.05
+                },
+                {
+                  "background_above": 17,
+                  "background_decisions": 921,
+                  "early_leads_native_ticks": [],
+                  "events_detected": 0,
+                  "positive_decisions": 16,
+                  "threshold": 0.1
+                },
+                {
+                  "background_above": 0,
+                  "background_decisions": 921,
+                  "early_leads_native_ticks": [],
+                  "events_detected": 0,
+                  "positive_decisions": 16,
+                  "threshold": 0.2
+                }
+              ],
+              "horizon_native_ticks": 32,
+              "mean_probability": 0.029182533408031106,
+              "nll": 0.09526561586020245,
+              "observed_rate": 0.01707577332854271
+            },
+            "64": {
+              "auroc": 0.6253901895206243,
+              "average_precision": 0.05965406418904119,
+              "brier": 0.043495269605921046,
+              "eligible_contact_events": 3,
+              "fixed_thresholds": [
+                {
+                  "background_above": 418,
+                  "background_decisions": 897,
+                  "early_leads_native_ticks": [
+                    15,
+                    63,
+                    64
+                  ],
+                  "events_detected": 3,
+                  "positive_decisions": 40,
+                  "threshold": 0.05
+                },
+                {
+                  "background_above": 173,
+                  "background_decisions": 897,
+                  "early_leads_native_ticks": [
+                    63,
+                    52
+                  ],
+                  "events_detected": 2,
+                  "positive_decisions": 40,
+                  "threshold": 0.1
+                },
+                {
+                  "background_above": 31,
+                  "background_decisions": 897,
+                  "early_leads_native_ticks": [],
+                  "events_detected": 0,
+                  "positive_decisions": 40,
+                  "threshold": 0.2
+                }
+              ],
+              "horizon_native_ticks": 64,
+              "mean_probability": 0.06654252173734894,
+              "nll": 0.18310094283835193,
+              "observed_rate": 0.04268943518400192
+            }
+          }
+        }
+      },
+      "evaluation_role": "held TRAIN origin",
+      "train_seeds": [
+        21771242,
+        21771251,
+        21771351,
+        21771352
+      ]
+    },
+    "21771351": {
+      "arms": {
+        "gray": {
+          "optimizer": [
+            {
+              "loss": 1.4000356197357178,
+              "update": 1
+            },
+            {
+              "loss": 0.26143941283226013,
+              "update": 60
+            },
+            {
+              "loss": 0.24651722609996796,
+              "update": 120
+            },
+            {
+              "loss": 0.16202884912490845,
+              "update": 180
+            }
+          ],
+          "scores": {
+            "32": {
+              "auroc": 0.5197179732313576,
+              "average_precision": 0.030404658412954855,
+              "brier": 0.029123098064444373,
+              "eligible_contact_events": 2,
+              "fixed_thresholds": [
+                {
+                  "background_above": 0,
+                  "background_decisions": 523,
+                  "early_leads_native_ticks": [],
+                  "events_detected": 0,
+                  "positive_decisions": 16,
+                  "threshold": 0.05
+                },
+                {
+                  "background_above": 0,
+                  "background_decisions": 523,
+                  "early_leads_native_ticks": [],
+                  "events_detected": 0,
+                  "positive_decisions": 16,
+                  "threshold": 0.1
+                },
+                {
+                  "background_above": 0,
+                  "background_decisions": 523,
+                  "early_leads_native_ticks": [],
+                  "events_detected": 0,
+                  "positive_decisions": 16,
+                  "threshold": 0.2
+                }
+              ],
+              "horizon_native_ticks": 32,
+              "mean_probability": 0.017162675075993245,
+              "nll": 0.14126334475728294,
+              "observed_rate": 0.029684601351618767
+            },
+            "64": {
+              "auroc": 0.5837675350701402,
+              "average_precision": 0.08144391090177747,
+              "brier": 0.07037411567413739,
+              "eligible_contact_events": 3,
+              "fixed_thresholds": [
+                {
+                  "background_above": 144,
+                  "background_decisions": 499,
+                  "early_leads_native_ticks": [
+                    62
+                  ],
+                  "events_detected": 1,
+                  "positive_decisions": 40,
+                  "threshold": 0.05
+                },
+                {
+                  "background_above": 12,
+                  "background_decisions": 499,
+                  "early_leads_native_ticks": [],
+                  "events_detected": 0,
+                  "positive_decisions": 40,
+                  "threshold": 0.1
+                },
+                {
+                  "background_above": 0,
+                  "background_decisions": 499,
+                  "early_leads_native_ticks": [],
+                  "events_detected": 0,
+                  "positive_decisions": 40,
+                  "threshold": 0.2
+                }
+              ],
+              "horizon_native_ticks": 64,
+              "mean_probability": 0.04249510452745686,
+              "nll": 0.27953694374363464,
+              "observed_rate": 0.0742115005850792
+            }
+          }
+        },
+        "intercept": {
+          "optimizer": [],
+          "scores": {
+            "32": {
+              "auroc": 0.5,
+              "average_precision": 0.029684601113172542,
+              "brier": 0.028833735260640186,
+              "eligible_contact_events": 2,
+              "fixed_thresholds": [
+                {
+                  "background_above": 0,
+                  "background_decisions": 523,
+                  "early_leads_native_ticks": [],
+                  "events_detected": 0,
+                  "positive_decisions": 16,
+                  "threshold": 0.05
+                },
+                {
+                  "background_above": 0,
+                  "background_decisions": 523,
+                  "early_leads_native_ticks": [],
+                  "events_detected": 0,
+                  "positive_decisions": 16,
+                  "threshold": 0.1
+                },
+                {
+                  "background_above": 0,
+                  "background_decisions": 523,
+                  "early_leads_native_ticks": [],
+                  "events_detected": 0,
+                  "positive_decisions": 16,
+                  "threshold": 0.2
+                }
+              ],
+              "horizon_native_ticks": 32,
+              "mean_probability": 0.02417917735874653,
+              "nll": 0.13424362972140785,
+              "observed_rate": 0.029684601351618767
+            },
+            "64": {
+              "auroc": 0.5,
+              "average_precision": 0.07421150278293134,
+              "brier": 0.06893253166965739,
+              "eligible_contact_events": 3,
+              "fixed_thresholds": [
+                {
+                  "background_above": 499,
+                  "background_decisions": 499,
+                  "early_leads_native_ticks": [
+                    64,
+                    64,
+                    62
+                  ],
+                  "events_detected": 3,
+                  "positive_decisions": 40,
+                  "threshold": 0.05
+                },
+                {
+                  "background_above": 0,
+                  "background_decisions": 499,
+                  "early_leads_native_ticks": [],
+                  "events_detected": 0,
+                  "positive_decisions": 40,
+                  "threshold": 0.1
+                },
+                {
+                  "background_above": 0,
+                  "background_decisions": 499,
+                  "early_leads_native_ticks": [],
+                  "events_detected": 0,
+                  "positive_decisions": 40,
+                  "threshold": 0.2
+                }
+              ],
+              "horizon_native_ticks": 64,
+              "mean_probability": 0.059099387377500534,
+              "nll": 0.26630677734523905,
+              "observed_rate": 0.0742115005850792
+            }
+          }
+        },
+        "rgb": {
+          "optimizer": [
+            {
+              "loss": 1.3911515474319458,
+              "update": 1
+            },
+            {
+              "loss": 0.27728769183158875,
+              "update": 60
+            },
+            {
+              "loss": 0.23713158071041107,
+              "update": 120
+            },
+            {
+              "loss": 0.19223999977111816,
+              "update": 180
+            }
+          ],
+          "scores": {
+            "32": {
+              "auroc": 0.4796845124282983,
+              "average_precision": 0.028328873095655432,
+              "brier": 0.0295649496344663,
+              "eligible_contact_events": 2,
+              "fixed_thresholds": [
+                {
+                  "background_above": 77,
+                  "background_decisions": 523,
+                  "early_leads_native_ticks": [],
+                  "events_detected": 0,
+                  "positive_decisions": 16,
+                  "threshold": 0.05
+                },
+                {
+                  "background_above": 0,
+                  "background_decisions": 523,
+                  "early_leads_native_ticks": [],
+                  "events_detected": 0,
+                  "positive_decisions": 16,
+                  "threshold": 0.1
+                },
+                {
+                  "background_above": 0,
+                  "background_decisions": 523,
+                  "early_leads_native_ticks": [],
+                  "events_detected": 0,
+                  "positive_decisions": 16,
+                  "threshold": 0.2
+                }
+              ],
+              "horizon_native_ticks": 32,
+              "mean_probability": 0.026359174472274663,
+              "nll": 0.14363185653793684,
+              "observed_rate": 0.029684601351618767
+            },
+            "64": {
+              "auroc": 0.5449398797595191,
+              "average_precision": 0.07478041454934099,
+              "brier": 0.07184584161780264,
+              "eligible_contact_events": 3,
+              "fixed_thresholds": [
+                {
+                  "background_above": 274,
+                  "background_decisions": 499,
+                  "early_leads_native_ticks": [
+                    8,
+                    64,
+                    62
+                  ],
+                  "events_detected": 3,
+                  "positive_decisions": 40,
+                  "threshold": 0.05
+                },
+                {
+                  "background_above": 154,
+                  "background_decisions": 499,
+                  "early_leads_native_ticks": [
+                    36,
+                    62
+                  ],
+                  "events_detected": 2,
+                  "positive_decisions": 40,
+                  "threshold": 0.1
+                },
+                {
+                  "background_above": 7,
+                  "background_decisions": 499,
+                  "early_leads_native_ticks": [],
+                  "events_detected": 0,
+                  "positive_decisions": 40,
+                  "threshold": 0.2
+                }
+              ],
+              "horizon_native_ticks": 64,
+              "mean_probability": 0.07277419118483677,
+              "nll": 0.2776676139738917,
+              "observed_rate": 0.0742115005850792
+            }
+          }
+        }
+      },
+      "evaluation_role": "held TRAIN origin",
+      "train_seeds": [
+        21771242,
+        21771251,
+        21771252,
+        21771352
+      ]
+    },
+    "21771352": {
+      "arms": {
+        "gray": {
+          "optimizer": [
+            {
+              "loss": 1.3283264636993408,
+              "update": 1
+            },
+            {
+              "loss": 0.39772799611091614,
+              "update": 60
+            },
+            {
+              "loss": 0.43462854623794556,
+              "update": 120
+            },
+            {
+              "loss": 0.3589991331100464,
+              "update": 180
+            }
+          ],
+          "scores": {
+            "32": {
+              "auroc": 0.9089446589446589,
+              "average_precision": 0.16670809326761704,
+              "brier": 0.01943748130016873,
+              "eligible_contact_events": 2,
+              "fixed_thresholds": [
+                {
+                  "background_above": 0,
+                  "background_decisions": 777,
+                  "early_leads_native_ticks": [],
+                  "events_detected": 0,
+                  "positive_decisions": 16,
+                  "threshold": 0.05
+                },
+                {
+                  "background_above": 0,
+                  "background_decisions": 777,
+                  "early_leads_native_ticks": [],
+                  "events_detected": 0,
+                  "positive_decisions": 16,
+                  "threshold": 0.1
+                },
+                {
+                  "background_above": 0,
+                  "background_decisions": 777,
+                  "early_leads_native_ticks": [],
+                  "events_detected": 0,
+                  "positive_decisions": 16,
+                  "threshold": 0.2
+                }
+              ],
+              "horizon_native_ticks": 32,
+              "mean_probability": 0.01684690160796629,
+              "nll": 0.09078669575593139,
+              "observed_rate": 0.020176544785499573
+            },
+            "64": {
+              "auroc": 0.9157702523240372,
+              "average_precision": 0.4676846393798845,
+              "brier": 0.046112558295335504,
+              "eligible_contact_events": 3,
+              "fixed_thresholds": [
+                {
+                  "background_above": 80,
+                  "background_decisions": 753,
+                  "early_leads_native_ticks": [
+                    62,
+                    64,
+                    63
+                  ],
+                  "events_detected": 3,
+                  "positive_decisions": 40,
+                  "threshold": 0.05
+                },
+                {
+                  "background_above": 0,
+                  "background_decisions": 753,
+                  "early_leads_native_ticks": [],
+                  "events_detected": 0,
+                  "positive_decisions": 40,
+                  "threshold": 0.1
+                },
+                {
+                  "background_above": 0,
+                  "background_decisions": 753,
+                  "early_leads_native_ticks": [],
+                  "events_detected": 0,
+                  "positive_decisions": 40,
+                  "threshold": 0.2
+                }
+              ],
+              "horizon_native_ticks": 64,
+              "mean_probability": 0.038776893814624035,
+              "nll": 0.18106816951658955,
+              "observed_rate": 0.05044136196374893
+            }
+          }
+        },
+        "intercept": {
+          "optimizer": [],
+          "scores": {
+            "32": {
+              "auroc": 0.5,
+              "average_precision": 0.0201765447667087,
+              "brier": 0.01981100668893534,
+              "eligible_contact_events": 2,
+              "fixed_thresholds": [
+                {
+                  "background_above": 0,
+                  "background_decisions": 777,
+                  "early_leads_native_ticks": [],
+                  "events_detected": 0,
+                  "positive_decisions": 16,
+                  "threshold": 0.05
+                },
+                {
+                  "background_above": 0,
+                  "background_decisions": 777,
+                  "early_leads_native_ticks": [],
+                  "events_detected": 0,
+                  "positive_decisions": 16,
+                  "threshold": 0.1
+                },
+                {
+                  "background_above": 0,
+                  "background_decisions": 777,
+                  "early_leads_native_ticks": [],
+                  "events_detected": 0,
+                  "positive_decisions": 16,
+                  "threshold": 0.2
+                }
+              ],
+              "horizon_native_ticks": 32,
+              "mean_probability": 0.026622852310538292,
+              "nll": 0.09959907683969996,
+              "observed_rate": 0.020176544785499573
+            },
+            "64": {
+              "auroc": 0.5,
+              "average_precision": 0.05044136191677175,
+              "brier": 0.048111833188483215,
+              "eligible_contact_events": 3,
+              "fixed_thresholds": [
+                {
+                  "background_above": 753,
+                  "background_decisions": 753,
+                  "early_leads_native_ticks": [
+                    62,
+                    64,
+                    63
+                  ],
+                  "events_detected": 3,
+                  "positive_decisions": 40,
+                  "threshold": 0.05
+                },
+                {
+                  "background_above": 0,
+                  "background_decisions": 753,
+                  "early_leads_native_ticks": [],
+                  "events_detected": 0,
+                  "positive_decisions": 40,
+                  "threshold": 0.1
+                },
+                {
+                  "background_above": 0,
+                  "background_decisions": 753,
+                  "early_leads_native_ticks": [],
+                  "events_detected": 0,
+                  "positive_decisions": 40,
+                  "threshold": 0.2
+                }
+              ],
+              "horizon_native_ticks": 64,
+              "mean_probability": 0.06509749591350555,
+              "nll": 0.20171687079694184,
+              "observed_rate": 0.05044136196374893
+            }
+          }
+        },
+        "rgb": {
+          "optimizer": [
+            {
+              "loss": 1.350616693496704,
+              "update": 1
+            },
+            {
+              "loss": 0.3960406482219696,
+              "update": 60
+            },
+            {
+              "loss": 0.4343506693840027,
+              "update": 120
+            },
+            {
+              "loss": 0.3664969205856323,
+              "update": 180
+            }
+          ],
+          "scores": {
+            "32": {
+              "auroc": 0.9004182754182755,
+              "average_precision": 0.12572790133954226,
+              "brier": 0.019642315200187548,
+              "eligible_contact_events": 2,
+              "fixed_thresholds": [
+                {
+                  "background_above": 0,
+                  "background_decisions": 777,
+                  "early_leads_native_ticks": [],
+                  "events_detected": 0,
+                  "positive_decisions": 16,
+                  "threshold": 0.05
+                },
+                {
+                  "background_above": 0,
+                  "background_decisions": 777,
+                  "early_leads_native_ticks": [],
+                  "events_detected": 0,
+                  "positive_decisions": 16,
+                  "threshold": 0.1
+                },
+                {
+                  "background_above": 0,
+                  "background_decisions": 777,
+                  "early_leads_native_ticks": [],
+                  "events_detected": 0,
+                  "positive_decisions": 16,
+                  "threshold": 0.2
+                }
+              ],
+              "horizon_native_ticks": 32,
+              "mean_probability": 0.016641623791528004,
+              "nll": 0.09521724805554978,
+              "observed_rate": 0.020176544785499573
+            },
+            "64": {
+              "auroc": 0.8643094289508633,
+              "average_precision": 0.25683509340093014,
+              "brier": 0.047213418689059414,
+              "eligible_contact_events": 3,
+              "fixed_thresholds": [
+                {
+                  "background_above": 39,
+                  "background_decisions": 753,
+                  "early_leads_native_ticks": [
+                    64
+                  ],
+                  "events_detected": 1,
+                  "positive_decisions": 40,
+                  "threshold": 0.05
+                },
+                {
+                  "background_above": 0,
+                  "background_decisions": 753,
+                  "early_leads_native_ticks": [],
+                  "events_detected": 0,
+                  "positive_decisions": 40,
+                  "threshold": 0.1
+                },
+                {
+                  "background_above": 0,
+                  "background_decisions": 753,
+                  "early_leads_native_ticks": [],
+                  "events_detected": 0,
+                  "positive_decisions": 40,
+                  "threshold": 0.2
+                }
+              ],
+              "horizon_native_ticks": 64,
+              "mean_probability": 0.041051062488691205,
+              "nll": 0.19210051493580044,
+              "observed_rate": 0.05044136196374893
+            }
+          }
+        }
+      },
+      "evaluation_role": "held TRAIN origin",
+      "train_seeds": [
+        21771242,
+        21771251,
+        21771252,
+        21771351
+      ]
+    }
+  },
+  "held_repository_subjects_used": 0,
+  "live_controls": 0,
+  "predictions_sha256": "64d5d5d4f84fae48238c00a871871f947e022dcf0213d8151da62714214a7007",
+  "protocol": {
+    "capture_inputs": "same actual gray/RGB96 current frame and absolute t minus t\u22124 difference; no positions, actions or native flags are model inputs",
+    "code_sha256": "25e3e5354afece67130b355d9043f3d8c18c85446babc6c7f3ddb08c4867fdc1",
+    "device": "cuda",
+    "engineering": false,
+    "horizons": [
+      32,
+      64
+    ],
+    "model_parameters": 25370,
+    "models": [
+      "intercept",
+      "gray",
+      "rgb"
+    ],
+    "native_integration": false,
+    "original_holdout": "whole independent origins among TRAIN; 241 external and never fitted",
+    "proposal": "All prospectively assigned slots in the stated host block first reach an immutable disposition. Include every technically qualified TRAIN original in that block and original 242. Original 241 remains external-only. The final block uses all eight original dispositions.",
+    "role": "TRAIN-only offline camera risk probe; timing-failed original 241 is diagnostic only",
+    "roster_sha256": "992b7be682913cfb685601d734f089919b7d18e22cdff111e8ee4957e7eb04c1",
+    "targets": "same state0, no-active-Bomb risk set; independently consumed-clock physically observed 0-to-2 onset in complete next 64 ticks; earliest onset determines both targets",
+    "updates": 180
+  },
+  "source_admission": [
+    {
+      "archive_sha256": "0d887b7d45555a02e6168f796c0d70fc30256f14c7b019781c71c75612aeb7d2",
+      "color_sha256": "cd1d79107d76aa410cdec20cb4b3ed7b6559ab2315a77b47f57538cc9f48deb4",
+      "eligible": 619,
+      "eligible_contact_counts": [
+        2,
+        3
+      ],
+      "excluded": {
+        "current_native_state_not_proven_actionable": 648,
+        "incomplete_future_native_stage_one_record": 9,
+        "missing_exact_prior_camera": 3
+      },
+      "host": "momentum",
+      "label_sha256": "851c4d22104003812d574cfe915e39195ace87728e9e312546e7bd2e15b387e5",
+      "native_clock_conflicts": 0,
+      "native_strict_complete": false,
+      "physical_contact_ticks": [
+        2521,
+        3202,
+        5101
+      ],
+      "physical_sha256": "c8ab877bf397eab6e2e5b18fba1ceca1aa0cef9d8450dc3a7ed257031ee13a46",
+      "positive_counts": [
+        16,
+        39
+      ],
+      "protocol_sha256": "45febd86602c60987fc0af6b42491e511a10ec83a3fba0c7cdeaed346489753f",
+      "raw_camera_rows": 1279,
+      "risk_role": "diagnostic",
+      "seed": 21771241,
+      "transfer_sha256": null
+    },
+    {
+      "archive_sha256": "d4f7e1ccbe9bb66dd7bd9d4a10aab20d992b173827273d7f29f66c996a4a6ddb",
+      "color_sha256": "69ad8b64d471477971f1b1fdc436e33d752752fba92710500768f6b956f1e729",
+      "eligible": 393,
+      "eligible_contact_counts": [
+        2,
+        3
+      ],
+      "excluded": {
+        "current_native_state_not_proven_actionable": 491,
+        "incomplete_future_native_stage_one_record": 8,
+        "missing_exact_prior_camera": 1
+      },
+      "host": "momentum",
+      "label_sha256": "76db8d28fb4b0f61455e4e35acd4daf6cb4ceb1d342afd1f5001d7bf555b9ea6",
+      "native_clock_conflicts": 0,
+      "native_strict_complete": true,
+      "physical_contact_ticks": [
+        2301,
+        3010,
+        3544
+      ],
+      "physical_sha256": "e042c42ff69f4c4b80ff29c673ca35a4e8bb4d97ccbae05521d9b76444da698d",
+      "positive_counts": [
+        16,
+        40
+      ],
+      "protocol_sha256": "68979e8471f71d3f8ee086d1ee4b406d07130e5aa9958cd52de8f3f7a78a1837",
+      "raw_camera_rows": 893,
+      "risk_role": "train",
+      "seed": 21771242,
+      "transfer_sha256": null
+    },
+    {
+      "archive_sha256": "705b316028184ca66c05e5ed4cb0f72eea6b127ad6abf7f4626e14f91dde8f33",
+      "color_sha256": "a91bb12cfcf3632c03bccf6790f2f17c55fd0e26fac0d24fe3ed2d4fa403e37a",
+      "eligible": 1001,
+      "eligible_contact_counts": [
+        2,
+        3
+      ],
+      "excluded": {
+        "current_native_state_not_proven_actionable": 758,
+        "incomplete_future_native_stage_one_record": 8,
+        "missing_exact_prior_camera": 1
+      },
+      "host": "momentum",
+      "label_sha256": "f53200be38fa30e1679b17cfd5cec9a753ada49274b1b6ae61fba15ddeddcffb",
+      "native_clock_conflicts": 0,
+      "native_strict_complete": true,
+      "physical_contact_ticks": [
+        2285,
+        4028,
+        7042
+      ],
+      "physical_sha256": "e6c40fb78fbf8f5a3ca7b4fbacb7e393d29fe391953ac09a7887791b18999f1d",
+      "positive_counts": [
+        16,
+        39
+      ],
+      "protocol_sha256": "fb6691ecb2e6619a3661df8ac04d5131836c722a8c9aeac5ad37dd0e13972c25",
+      "raw_camera_rows": 1768,
+      "risk_role": "train",
+      "seed": 21771251,
+      "transfer_sha256": "41612ecebe8aa0bb5d8550b43d5ea609c029bbf4dfdc6ed10629df84f57f6588"
+    },
+    {
+      "archive_sha256": "076295833ddb95d52f434da1a67120dec18e3c35d25ebec9dbd23d47f020c366",
+      "color_sha256": "39d331209b040138ebbaf4857d93fdf2f7bce72c1e62ca6b3cb7d107679af5c1",
+      "eligible": 937,
+      "eligible_contact_counts": [
+        2,
+        3
+      ],
+      "excluded": {
+        "current_native_state_not_proven_actionable": 824,
+        "incomplete_future_native_stage_one_record": 19,
+        "missing_exact_prior_camera": 2
+      },
+      "host": "momentum",
+      "label_sha256": "a2418814dfdc114808f435140c58516d09e276375273a077cccae4398db418ef",
+      "native_clock_conflicts": 0,
+      "native_strict_complete": true,
+      "physical_contact_ticks": [
+        2611,
+        4863,
+        7104
+      ],
+      "physical_sha256": "b83d5a111f92ad9401959af5abe9250a2e0c4ffb069e9eb2313a81979e9f3dd1",
+      "positive_counts": [
+        16,
+        40
+      ],
+      "protocol_sha256": "fb6691ecb2e6619a3661df8ac04d5131836c722a8c9aeac5ad37dd0e13972c25",
+      "raw_camera_rows": 1782,
+      "risk_role": "train",
+      "seed": 21771252,
+      "transfer_sha256": "f1194e1f37982b65e609f4ace73d29058958680cae5adc0d3528ee030816f921"
+    },
+    {
+      "archive_sha256": "b0705fb8fcc7d202cb966191e4811580009336fe443ca14aead3dd32143e128e",
+      "color_sha256": "0c282ebf240e4e5bfdf221b70eea477e488055c1ec98adbe742c4ab76537069f",
+      "eligible": 539,
+      "eligible_contact_counts": [
+        2,
+        3
+      ],
+      "excluded": {
+        "current_native_state_not_proven_actionable": 709,
+        "incomplete_future_native_stage_one_record": 8,
+        "missing_exact_prior_camera": 1
+      },
+      "host": "entropy",
+      "label_sha256": "2a28a6cb335c52ef3c46ae4db8711632d65891825dab6c36c2f1820ac15cda84",
+      "native_clock_conflicts": 0,
+      "native_strict_complete": true,
+      "physical_contact_ticks": [
+        1672,
+        3104,
+        4998
+      ],
+      "physical_sha256": "fe9ec87e9120d72082a95bb8cbaa86251cbfad3496b02b980b734eca6303a533",
+      "positive_counts": [
+        16,
+        40
+      ],
+      "protocol_sha256": "fb6691ecb2e6619a3661df8ac04d5131836c722a8c9aeac5ad37dd0e13972c25",
+      "raw_camera_rows": 1257,
+      "risk_role": "train",
+      "seed": 21771351,
+      "transfer_sha256": "879092321bc35acffc81dd8ea00d26229a6e91f5d45bb43da6046f923706a842"
+    },
+    {
+      "archive_sha256": "ae7d96ab85838690ce20d44a146585faf1263417c1804224e819ba7740df3265",
+      "color_sha256": "491e5a2c012007d7aab26a8971943e7102b74eded5a1b3fbaf68bbcea8577b81",
+      "eligible": 793,
+      "eligible_contact_counts": [
+        2,
+        3
+      ],
+      "excluded": {
+        "current_native_state_not_proven_actionable": 771,
+        "incomplete_future_native_stage_one_record": 24,
+        "missing_exact_prior_camera": 1
+      },
+      "host": "entropy",
+      "label_sha256": "f336abf7e9c6a080547ce01c92424ff93c1015b19b459acb756d75ac82c61cb5",
+      "native_clock_conflicts": 0,
+      "native_strict_complete": true,
+      "physical_contact_ticks": [
+        2274,
+        4096,
+        6327
+      ],
+      "physical_sha256": "ed8ba3bc7c74a0ea9a25560f3f27eeb7c92655de21f0b91f7d2e84b7218928eb",
+      "positive_counts": [
+        16,
+        40
+      ],
+      "protocol_sha256": "fb6691ecb2e6619a3661df8ac04d5131836c722a8c9aeac5ad37dd0e13972c25",
+      "raw_camera_rows": 1589,
+      "risk_role": "train",
+      "seed": 21771352,
+      "transfer_sha256": "27e89bec298064f883b0b643bfd1e327b41f4e64216272002308a3327037fc33"
+    }
+  ],
+  "train_origin_macro": {
+    "32": {
+      "auroc": {
+        "credit_means": {
+          "gray": 0.7104127122444872,
+          "intercept": 0.5,
+          "rgb": 0.6959378233909825
+        },
+        "paired_credit_bootstrap_95": [
+          -0.027449491118146752,
+          -0.0033785551667691706
+        ],
+        "paired_origins": 5,
+        "rgb_minus_gray": -0.014474888853504642
+      },
+      "average_precision": {
+        "credit_means": {
+          "gray": 0.0763062523778412,
+          "intercept": 0.024726680760655866,
+          "rgb": 0.07639442966005057
+        },
+        "paired_credit_bootstrap_95": [
+          -0.02493841179644416,
+          0.027025567262271434
+        ],
+        "paired_origins": 5,
+        "rgb_minus_gray": 8.81772822093868e-05
+      },
+      "brier": {
+        "credit_means": {
+          "gray": 0.0244794743729081,
+          "intercept": 0.024166338523747805,
+          "rgb": 0.024393488343877463
+        },
+        "paired_credit_bootstrap_95": [
+          -0.0003890504103391326,
+          0.00023554209818824474
+        ],
+        "paired_origins": 5,
+        "rgb_minus_gray": -8.598602903063524e-05
+      },
+      "nll": {
+        "credit_means": {
+          "gray": 0.1203367980425861,
+          "intercept": 0.11697256153018584,
+          "rgb": 0.11866469400257056
+        },
+        "paired_credit_bootstrap_95": [
+          -0.005360186394542596,
+          0.0020465052385871376
+        ],
+        "paired_origins": 5,
+        "rgb_minus_gray": -0.0016721040400155512
+      }
+    },
+    "64": {
+      "auroc": {
+        "credit_means": {
+          "gray": 0.7655425783000765,
+          "intercept": 0.5,
+          "rgb": 0.7428951792613344
+        },
+        "paired_credit_bootstrap_95": [
+          -0.041312896671023225,
+          -0.003981901406461086
+        ],
+        "paired_origins": 5,
+        "rgb_minus_gray": -0.022647399038742154
+      },
+      "average_precision": {
+        "credit_means": {
+          "gray": 0.22148652168918387,
+          "intercept": 0.06161690170183944,
+          "rgb": 0.19022193964729603
+        },
+        "paired_credit_bootstrap_95": [
+          -0.12568302765822886,
+          0.032831177107578345
+        ],
+        "paired_origins": 5,
+        "rgb_minus_gray": -0.03126458204188785
+      },
+      "brier": {
+        "credit_means": {
+          "gray": 0.05856059238259824,
+          "intercept": 0.058135194083674645,
+          "rgb": 0.057857625279186045
+        },
+        "paired_credit_bootstrap_95": [
+          -0.002210171613328679,
+          0.0008042374065042851
+        ],
+        "paired_origins": 5,
+        "rgb_minus_gray": -0.0007029671034121971
+      },
+      "nll": {
+        "credit_means": {
+          "gray": 0.230814366920335,
+          "intercept": 0.23419403173804226,
+          "rgb": 0.22485607646319564
+        },
+        "paired_credit_bootstrap_95": [
+          -0.013942455848835971,
+          0.003340744601066681
+        ],
+        "paired_origins": 5,
+        "rgb_minus_gray": -0.005958290457139354
+      }
+    }
+  }
+}

@@ -29,6 +29,7 @@ UPDATES = 180
 PER_ORIGINAL = 16
 SEED = 21771244
 DIAGNOSTIC = 21771241
+NORMALIZED_WAVE = "fb6691ecb2e6619a3661df8ac04d5131836c722a8c9aeac5ad37dd0e13972c25"
 
 
 def custody(source, item):
@@ -40,8 +41,9 @@ def custody(source, item):
     return filename
 
 
-def archived(source, seed, name, expected=None):
-    content = subprocess.check_output(["tar","-xOf",str(source),f"record/{seed}-parent/{name}"])
+def archived(source, seed, name, expected=None, flat=False):
+    member=name if flat else f"record/{seed}-parent/{name}"
+    content = subprocess.check_output(["tar","-xOf",str(source),member])
     if expected:
         require(hashlib.sha256(content).hexdigest()==expected,f"Live original artifact differs: {name}")
     return content
@@ -52,11 +54,38 @@ def native_state(row):
             and int(row["retry"])==int(row["continues"])==0 and int(row["rank"])==1)
 
 
+def admit(source,item):
+    seed=item["seed"]
+    if not item.get("normalized_wave"):
+        archive=custody(source,item)
+        reg,color,phys=[load(source/name) for name in ("protocol.json","color-qualification.json","physical-and-resource.json")]
+        return archive,source,reg,color,phys
+    case=f"{seed}-parent"
+    normalized=source/"normalized"/case
+    archive=source/"source-bundles"/f"{case}.tar.zst"
+    transfer=source/"raw"/case/"source-transfer.json"
+    for p,key in ((source/"protocol.json","protocol_sha256"),(archive,"archive_sha256"),(transfer,"transfer_sha256"),
+                  (normalized/"admission.json","physical_sha256"),(normalized/"color-qualification.json","color_sha256")):
+        require(sha(p)==item[key],f"Independently signed wave case changed: {seed} {p.name}")
+    require(item["protocol_sha256"]==NORMALIZED_WAVE and item["risk_role"]=="train","Unexpected native RGB registration")
+    reg,color,admission,transfer_data=[load(p) for p in (source/"protocol.json",normalized/"color-qualification.json",normalized/"admission.json",transfer)]
+    require(admission["eligible"] and admission["color_source_checked"] and admission["original_native_gate_passed"]
+            and admission["role"]=="train" and admission["seed"]==seed and admission["actor_sha256"]==PARENT
+            and admission["source_sha256"]==item["transfer_sha256"] and transfer_data["source_bundle_sha256"]==item["archive_sha256"]
+            and admission["protocol_sha256"]==transfer_data["protocol_sha256"]==NORMALIZED_WAVE
+            and admission["normalized_sha256"]==color["outputs_sha256"],"The technical parent or native/visual wave gate failed")
+    verification=json.loads(archived(archive,seed,"verified.json",transfer_data["member_sha256"]["verified.json"],flat=True))
+    require(verification["passed"] and verification["seed"]==seed and verification["sha256"]==PARENT and verification["role"]=="train"
+            and verification["actions"]==admission["matched_policy_windows"]==color["accepted_rows"],"Native ordinary endpoint verification changed")
+    phys=dict(source_seed=seed,continues=0,qualifies_as_100pct_of_sampled=True,upstream_verifier_pass=True)
+    return archive,normalized,reg,color,phys
+
+
 def load_source(data, item):
     source = data/item["study"]
     seed = item["seed"]
-    archive = custody(source,item)
-    reg, color, phys = [load(source/name) for name in ("protocol.json","color-qualification.json","physical-and-resource.json")]
+    archive,normalized,reg,color,phys=admit(source,item)
+    flat=bool(item.get("normalized_wave"))
     entrant = [r for r in reg["lanes"] if r["seed"]==seed]
     require(len(entrant)==1 and entrant[0]["role"]=="train" and entrant[0]["sha256"]==PARENT and entrant[0]["native_rank"]==1
             and reg["actor_sha256"]==PARENT and reg["role"]=="train" and phys["source_seed"]==seed and phys["continues"]==0,
@@ -65,9 +94,9 @@ def load_source(data, item):
     role = item["risk_role"]
     require((role=="train" and seed!=DIAGNOSTIC and strict) or (role=="diagnostic" and seed==DIAGNOSTIC and not strict),
             "A source is assigned to an invalid risk-fit disposition")
-    native = rows(archived(archive,seed,"native-input.csv",color["native_log_sha256"]))
-    contact = archived(archive,seed,"contact-observer/original-contact.csv",color["sensor_sha256"])
-    slots = list(struct.iter_unpack("<HH",archived(archive,seed,"record-stage1.bin")[44:]))
+    native = rows(archived(archive,seed,"native-input.csv",color["native_log_sha256"],flat))
+    contact = archived(archive,seed,"contact-observer/original-contact.csv",color["sensor_sha256"],flat)
+    slots = list(struct.iter_unpack("<HH",archived(archive,seed,"record-stage1.bin",flat=flat)[44:]))
     with TemporaryDirectory() as directory:
         sensor=Path(directory)/"original-contact.csv"
         sensor.write_bytes(contact)
@@ -76,10 +105,10 @@ def load_source(data, item):
     native_ns = np.array([int(row["ns"]) for row in native])
     require((np.diff(native_ns)>=0).all(),"Native camera witness chronology reversed")
     contact_ticks = {r["contact_tick"] for r in events(clock)}
-    raw_tape = archived(archive,seed,"policy-trace.npz",color["policy_trace_sha256"])
+    raw_tape = archived(archive,seed,"policy-trace.npz",color["policy_trace_sha256"],flat)
     with np.load(io.BytesIO(raw_tape),allow_pickle=False) as original:
         gray, tick, stamp = [original[k] for k in ("frames","native_tick","camera_ns")]
-    aligned = source/"aligned-rgb96-and-xy.npz"
+    aligned = normalized/"aligned-rgb96-and-xy.npz"
     require(sha(aligned)==color["outputs_sha256"][aligned.name],"Aligned color bytes changed")
     with np.load(aligned,allow_pickle=False) as original:
         require(np.array_equal(original["native_tick"],tick) and np.array_equal(original["camera_ns"],stamp),"Camera timestamps differ")
@@ -129,6 +158,7 @@ def load_source(data, item):
     y=np.asarray(labels,np.float32)
     audit=dict(seed=seed,risk_role=role,protocol_sha256=item["protocol_sha256"], archive_sha256=item["archive_sha256"],
                color_sha256=item["color_sha256"],physical_sha256=item["physical_sha256"],
+               host=entrant[0]["host"],transfer_sha256=item.get("transfer_sha256"),
                native_strict_complete=bool(strict),raw_camera_rows=count,eligible=len(ix),native_clock_conflicts=ambiguous,
                excluded=dict(exclusions),positive_counts=y.sum(0).astype(int).tolist(),physical_contact_ticks=ordered_contacts,
                eligible_contact_counts=[len(set(np.asarray(event_ids)[y[:,j]==1])) for j in range(2)],
