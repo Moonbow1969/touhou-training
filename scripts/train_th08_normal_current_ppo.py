@@ -66,14 +66,14 @@ def source_rows(manifest, expected_parent):
         yield row, receipt
 
 
-def optimize(model, packed, device, *, kl_cap=KL_CAP, actor_mask=None):
+def optimize(model, packed, device, *, kl_cap=KL_CAP, actor_mask=None, learning_rate=RATE):
     observations, actions, old_logp, advantages, returns, old_heads = packed
     if actor_mask is not None and (actor_mask.shape != advantages.shape or actor_mask.dtype != torch.bool
                                    or not actor_mask.any()):
         raise ValueError("Actor eligibility must identify sampled decisions with verified original controls")
     actor_advantages = advantages if actor_mask is None else advantages[actor_mask]
     advantages = (advantages - actor_advantages.mean()) / (actor_advantages.std(unbiased=False) + 1e-7)
-    optimizer = torch.optim.Adam(model.parameters(), lr=RATE, eps=1e-5)
+    optimizer = torch.optim.Adam(model.parameters(), lr=learning_rate, eps=1e-5)
     epochs = []
     for epoch in range(1, EPOCHS + 1):
         previous = {key: value.detach().clone() for key, value in model.state_dict().items()}
