@@ -41,9 +41,12 @@ def partial_journal(folder):
                 crc_native_rows=counts[0], crc_applied_rows=counts[1], first_unverified_journal_reason=stop)
 
 
-def audit(study, destination):
-    require(sha(study / "protocol.json") == PROTOCOL, "Wrong original movement study")
+def audit(study, destination, *, persistence_protocol=None):
+    protocol_sha256 = PROTOCOL if persistence_protocol is None else persistence_protocol
+    budget_ms = 500 if persistence_protocol is None else 1500
+    require(sha(study / "protocol.json") == protocol_sha256, "Wrong original movement study")
     final = load(study / "independent-results.json")
+    require(final["protocol_sha256"] == protocol_sha256, "The scored study differs from the original enrollment")
     measured = []
     for case in final["unknown_originals"]:
         folder = study / "raw" / case
@@ -79,10 +82,10 @@ def audit(study, destination):
         if len(applied):
             record["last_applied_tick"] = int(applied[-1]["applied_tick"])
         measured.append(record)
-    save(destination, dict(role="held", protocol_sha256=PROTOCOL, assessments=measured,
+    save(destination, dict(role="held", protocol_sha256=protocol_sha256, assessments=measured,
                            scope=("CRC-valid original evidence before an unsealed technical exit. A sampled request without the "
                                   "corresponding original application does not establish consumption. Code 21 denotes failure to "
-                                  "receive a request during the original worker's 500 ms poll. The interval difference does not "
+                                  f"receive a request during the original worker's {budget_ms} ms poll. The interval difference does not "
                                   "attribute delay to CPU inference or a particular transport layer.")))
 
 
@@ -90,4 +93,5 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("study", type=Path)
     cli.add_argument("destination", type=Path)
+    cli.add_argument("--persistence-protocol")
     audit(**vars(cli.parse_args()))

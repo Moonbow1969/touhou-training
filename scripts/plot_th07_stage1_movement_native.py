@@ -14,8 +14,9 @@ def plot(result, intake, output):
     records = {(r["seed"], r["arm"]): r for entry in load(intake)["rows"] if (r := load(intake.parent / entry["file"]))}
     seeds = sorted({seed for seed, _ in records})
     colors = ("#265E85", "#9B533D")
-    labels = ("Parent", "Movement head SFT")
-    arms = ("parent", "movement")
+    persistence = "persistence" in report["arm_assigned_outcome_bounds"]
+    labels = ("Parent", "Learned movement persistence" if persistence else "Movement head SFT")
+    arms = ("parent", "persistence" if persistence else "movement")
     fig, (progress, mechanism) = plt.subplots(1, 2, figsize=(11.6, 4.7), gridspec_kw={"width_ratios": [1.0, 1.1]})
     for i, seed in enumerate(seeds):
         a, b = cases = [records[seed, arm].get("stage1_native_ticks") for arm in arms]
@@ -48,7 +49,8 @@ def plot(result, intake, output):
         axis.spines[["right", "top"]].set_visible(False)
         axis.grid(axis="x" if axis is progress else "y", color="#DCE4EB", linewidth=.7)
         axis.set_axisbelow(True)
-    fig.suptitle("TH07 Normal · Original Game Start movement pilot", x=.075, ha="left", fontsize=16, weight="bold")
+    intervention = "movement-persistence" if persistence else "movement"
+    fig.suptitle(f"TH07 Normal · Original Game Start {intervention} pilot", x=.075, ha="left", fontsize=16, weight="bold")
     text = (f"{report['physical_endpoints']}/8 true endpoints · {report['original_complete_pairs']['pairs']}/4 complete pairs · "
             f"{report['strict_paired_sensitivity']['pairs']} strict pairs. Missing glyph leaves boss entry unknown.")
     fig.text(.076, .022, text, fontsize=9, color="#4B555F")
