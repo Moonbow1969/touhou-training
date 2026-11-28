@@ -73,7 +73,7 @@ def first_nonexact_window(controls, applied, words, end, outcome):
     return None
 
 
-def native_phase_duration_purity(controls, applied, words, end, phase):
+def native_phase_duration_purity(controls, applied, words, end, phase, *, count_slots=False):
     by_phase = {}
     first_impure = None
     ticks = controls["tick"]
@@ -104,6 +104,10 @@ def native_phase_duration_purity(controls, applied, words, end, phase):
         bucket["variable_duration"] += int(variable)
         bucket["pure_variable_duration"] += int(variable and pure)
         bucket["native_ticks"] += len(actual)
+        if count_slots:
+            bucket["recorded_slots"] += sum(word >= 0 for word in actual)
+            bucket["matching_slots"] += sum(control_bound and word == requested for word in actual)
+            bucket["slots_in_pure_windows"] += len(actual) if pure else 0
         if not pure and first_impure is None:
             first_impure = dict(action_index=i, start_tick=start, next_tick=stop,
                                 actual_native_words=actual, requested_native_word=requested)

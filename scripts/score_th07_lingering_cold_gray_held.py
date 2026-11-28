@@ -10,7 +10,7 @@ import numpy as np
 import torch
 
 from scripts.intake_th07_lingering_cold import HUD_SHAPE, RGB_ACTOR, frozen_menu, verify_literal
-from scripts.score_th07_held_practice import bindings, load, native_phase_duration_purity, paired_comparison, save
+from scripts.score_th07_held_practice import bindings, describe, load, native_phase_duration_purity, paired_comparison, save
 from scripts.score_th07_letty_full_horizon import LINGERING_COLD, REQUIRED, verify
 from scripts.score_th07_nonspell2_held import arm_clear
 from scripts.th07_retail_fragment_intake import GAME, PARENT, require, sha, slot_words, table
@@ -20,6 +20,9 @@ ARMS = ("parent", "boss-ppo")
 SEEDS = tuple(range(21750501, 21750509))
 RGB_ARMS = ("parent-hud", "boss-hud-ppo")
 RGB_SEEDS = tuple(range(21750601, 21750613))
+BOMB_ARMS = ("parent-hud", "bomb-only-ppo")
+BOMB_SEEDS = tuple(range(21750701, 21750709))
+BOMB_ORDINAL_TARGET = 0.5
 HORIZON = 12500
 
 
@@ -66,6 +69,34 @@ def resource_handoffs(rows, arms):
     ] for phase in ("nonspell2_sub39", "normal_final_spell_id7")} for arm in arms}
 
 
+def bomb_resources(rows, arms, seeds):
+    lookup = {(row["seed"], row["arm"]): row for row in rows}
+    paired = [seed for seed in seeds if all((seed, arm) in lookup for arm in arms)]
+
+    def stock_misses(row):
+        return sum(event["amount"] for event in row["death_events"] if event["prior_bombs"] > 0)
+
+    def resources(group):
+        counts = describe(group)
+        losses = sum(stock_misses(row) for row in group)
+        total = counts["actual_deaths"]
+        return dict(counts, deaths_with_positive_bomb_stock=losses, deaths_with_stock_measured=total,
+                    death_with_positive_stock_fraction=losses / total if total else None)
+
+    return dict(
+        by_arm_all_known={arm: resources([r for r in rows if r["arm"] == arm]) for arm in arms},
+        by_arm_matched={arm: resources([lookup[seed, arm] for seed in paired]) for arm in arms},
+        per_matched_seed=[dict(seed=seed, arms={arm: dict(
+            deaths_with_positive_bomb_stock=stock_misses(lookup[seed, arm]),
+            actual_deaths=lookup[seed, arm]["actual_deaths"],
+            native_bomb_units_spent=lookup[seed, arm]["native_bomb_units_spent"],
+            end_stock=lookup[seed, arm]["end_stock"],
+        ) for arm in arms}) for seed in paired],
+        definition=("A stocked miss is a signed native miss increment whose preceding playable native sample reports "
+                    "positive Bomb stock. Native stock spends and final inventory come from the same original trace."),
+    )
+
+
 def summarize(rows, index, registration, release, *, arms=ARMS, seeds=SEEDS, rgb=False):
     known = [row for row in rows if row["physical_endpoint_verified"]]
     strict = [row for row in known if row["qualified"]]
@@ -105,6 +136,19 @@ def summarize(rows, index, registration, release, *, arms=ARMS, seeds=SEEDS, rgb
         result["fully_matched_duration_sources"] = {arm: sum(row["arm"] == arm for row in purity_qualified) for arm in arms}
         result["duration_sensitivity_scope"] = ("Every original native slot of a decision must agree with its sampled key mask. "
                                                 "Duration may vary. Qualification occurs after assignment and is descriptive.")
+    if arms == BOMB_ARMS:
+        result["primary_ordinal_delta_target"] = BOMB_ORDINAL_TARGET
+        result["bomb_stock_resources"] = bomb_resources(known, arms, seeds)
+        result["native_slot_purity"] = {}
+        for arm in arms:
+            totals = Counter()
+            for row in known:
+                if row["arm"] == arm:
+                    for phase in row["native_duration_purity"]["by_decision_start_phase"].values():
+                        totals.update(phase)
+            result["native_slot_purity"][arm] = dict(totals)
+        result["native_slot_purity_definition"] = ("A matching slot has a recorded native word equal to its causal signed action. "
+                                                     "Slots in pure windows also require every other slot in the same decision to match.")
     return result
 
 
@@ -128,7 +172,7 @@ def verify_rgb_observation(folder):
     return receipt
 
 
-def diagnose_duration(folder, outcome):
+def diagnose_duration(folder, outcome, *, count_slots=False):
     native, controls, applied = (table(folder / name) for name in ("native-input.csv", "controls.csv", "applied.csv"))
     _, words = slot_words(folder, native, "practice")
     end = outcome["final_native_tick"]
@@ -139,17 +183,20 @@ def diagnose_duration(folder, outcome):
                   last_preceding_tick=preceding.get("last_tick"),
                   first_active_native_tick=final.get("first_ordered_tick"),
                   last_active_native_tick=final.get("last_tick"))
-    return native_phase_duration_purity(controls, applied, words[1], end, bounds)
+    return native_phase_duration_purity(controls, applied, words[1], end, bounds, count_slots=count_slots)
 
 
-def watch(study, models, registration_sha256, release_sha256, rgb=False):
-    arms = RGB_ARMS if rgb else ARMS
-    seeds = RGB_SEEDS if rgb else SEEDS
+def watch(study, models, registration_sha256, release_sha256, rgb=False, bomb_only=False):
+    arms, seeds = (BOMB_ARMS, BOMB_SEEDS) if bomb_only else (RGB_ARMS, RGB_SEEDS) if rgb else (ARMS, SEEDS)
+    rgb = rgb or bomb_only
     recorded, binding = bindings(study, models, registration_sha256=registration_sha256, release_sha256=release_sha256,
                                  seeds=seeds, horizon=HORIZON, arms=arms, expected_parent=sha(models[arms[0]]) if rgb else PARENT)
     if rgb:
         require(recorded["policy_observation"] == "playfield-rgb-stock-hud" and recorded["actor_sha256"] == RGB_ACTOR,
                 "Paired RGB held registry did not bind the original stock-image transport")
+    if bomb_only:
+        require(recorded["primary_ordinal_delta_target"] == BOMB_ORDINAL_TARGET,
+                "Bomb-only held registry changed its prospective phase-score target")
     train_name = "th07-letty-lingering-cold-rgb-train" if rgb else "th07-letty-lingering-cold-train"
     train = study.parent / train_name
     train_file = train / "registration.json"
@@ -180,6 +227,15 @@ def watch(study, models, registration_sha256, release_sha256, rgb=False):
             elif (folder / "attempt-failed.json").is_file():
                 fault = folder / "attempt-failed.json"
                 row = dict(identity, qualified=False, physical_endpoint_verified=False, source_failure_sha256=sha(fault))
+                if bomb_only:
+                    failure = load(fault)
+                    enrollment = order[seed]
+                    require(failure["seed"] == seed and failure["arm"] == arm
+                            and all(failure[key] == enrollment[key] for key in ("lane", "host")),
+                            "Technical failure source differs from its paired original assignment")
+                    raw_controls = folder / "controls.csv"
+                    if raw_controls.is_file() and failure.get("evidence", {}).get(raw_controls.name) == sha(raw_controls):
+                        row["sampled_requests_before_technical_failure"] = len(table(raw_controls))
                 save(receipt, row)
             elif all((folder / name).is_file() for name in (*REQUIRED, "lingering-cold-original-menu.json")):
                 finish = folder / "finished-game.json"
@@ -195,7 +251,7 @@ def watch(study, models, registration_sha256, release_sha256, rgb=False):
                     row.update(identity, ordinal=observed_ordinal(row), literal_menu_recomputed_iou=match)
                     if hud_evidence is not None:
                         row["original_hud_capture"] = hud_evidence
-                        row["native_duration_purity"] = diagnose_duration(folder, row)
+                        row["native_duration_purity"] = diagnose_duration(folder, row, count_slots=bomb_only)
                 except (OSError, ValueError, KeyError, AssertionError) as exc:
                     row = dict(identity, qualified=False, physical_endpoint_verified=False, verification_error=str(exc),
                                source_recorded_endpoint_sha256=sha(finish))
@@ -221,7 +277,7 @@ def watch(study, models, registration_sha256, release_sha256, rgb=False):
                 return
             published = len(complete)
         time.sleep(8)
-    raise TimeoutError("A registered held gray ordinal credit remained unresolved for four hours")
+    raise TimeoutError("A registered Lingering Cold held original remained unresolved for four hours")
 
 
 if __name__ == "__main__":
@@ -230,11 +286,13 @@ if __name__ == "__main__":
         cli.add_argument(name, type=Path)
     cli.add_argument("registration_sha256")
     cli.add_argument("release_sha256")
-    cli.add_argument("--rgb", action="store_true")
+    variant = cli.add_mutually_exclusive_group()
+    variant.add_argument("--rgb", action="store_true")
+    variant.add_argument("--bomb-only", action="store_true")
     args = cli.parse_args()
     torch.set_num_threads(1)
-    if not args.rgb:
+    if not (args.rgb or args.bomb_only):
         require(sha(args.parent) == PARENT, "The frozen original gray parent changed")
-    names = RGB_ARMS if args.rgb else ARMS
+    names = BOMB_ARMS if args.bomb_only else RGB_ARMS if args.rgb else ARMS
     watch(args.study, dict(zip(names, (args.parent, args.candidate), strict=True)),
-          args.registration_sha256, args.release_sha256, args.rgb)
+          args.registration_sha256, args.release_sha256, rgb=args.rgb, bomb_only=args.bomb_only)
