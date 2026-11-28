@@ -1,0 +1,56 @@
+{
+  "checkpoint": "a6e1dec1625af50e214f141a4e405795fbdae905d78c4b887e423de0bca6a77e",
+  "exact_legacy_driver_sha256": "679c68e46ce33ac89e91721684536e5b3544fc17790eac54f787ab3f3270bb61",
+  "host_asset_sha256": {
+    "accelerator": {
+      "input/th07.dat": "5fe8d772191505bf208f966da8070ee0a9e0d0ee8567a8827ef3a362bcb0c287",
+      "input/th07.exe": "35467eaf8dc7fc85f024f16fb2037255f151cefda33cf4867bc9122aaa2e80ca",
+      "record/policies/parent.ts": "a6e1dec1625af50e214f141a4e405795fbdae905d78c4b887e423de0bca6a77e",
+      "record/tool/boot.py": "be48ff6280d6febbd3c91da07ff7df0786ba97ea88c853b38232b76b8e197167",
+      "record/tool/fence.h": "536f483ef8694e042795112e114a4278e139ff2d16c66795765d4c15929b42d4",
+      "record/tool/ordinary_shadow.c": "4a919d777fa22949a1f43a3c7ef61808939b431f452d9ccbf703a69de6615537",
+      "record/tool/ordinary_shadow_observations.py": "fe8571fd5e78810642097cf1057483295a609383efd6d0b783a70c9c08521521",
+      "record/tool/patch_ordinary_shadow.py": "8762f69c475aca2ad949e18fc53a7bd5beb055dc55bbbbb1fd15587613ac63c7",
+      "record/tool/play_record.py": "636d955a0e2ab2ac4d83b3c79cc4265c7cf255c776d7167d1a3aa5b49c6e991d",
+      "record/tool/post.py": "1f0bc7f690edbebdcf7b2772ed505fb7f9d8872be48156a03533b71c17c8d6c5",
+      "record/tool/prepare_persistence_worker.py": "9c0716ac439fb2778bc122df7197341e5a0dd2c402f8fe58ba30f2b54db31a4c",
+      "record/tool/record_actor": "5ae8cc047464c904de1a3798618b14b32cbadfea5b5bf5dd65b5300d1901b8ba",
+      "record/tool/record_actor.c": "e096ea725b6903e1e2b3bebc317078c1f51f73e79b83aa242c8da868fb263f7a",
+      "record/tool/render_fence": "fce122ccba788c540bc59c2a05b1656f81c5d05694c35987e81aa7dc3cd3f769",
+      "record/tool/run_ordinary_movement_pairs.py": "5cd425f07d5439bed6c96014f5c78148316c210446c89f10d6d02096fe49c8ef",
+      "record/tool/run_th07_shadow_credit.py": "a70af9299eda7225d234b6dcfd3dc29ff458039c87f8a1394bab96f91a91ac65",
+      "record/tool/start.sh": "6d1473adee90cb6c2a26fdb3b2c514ef9e15dd69ff8de7dda51c5f4dd4465595",
+      "record/tool/verify_record.py": "89f10c9593c3c76cd271107a5bee4c1c7910c49826aed9bfadff81292fce1681"
+    }
+  },
+  "initial_state": "Original TH07 retail Japanese Normal Reimu A, ordinary Game Start, 2 spares and 3 Bombs",
+  "lanes": [
+    {
+      "action_history": "none",
+      "arm": "parent",
+      "budget_ms": 1500,
+      "host": "accelerator",
+      "native_rank": 1,
+      "physical_cpu_ids": [
+        2,
+        4,
+        6
+      ],
+      "role": "train",
+      "seed": 21770601,
+      "sha256": "a6e1dec1625af50e214f141a4e405795fbdae905d78c4b887e423de0bca6a77e"
+    }
+  ],
+  "paired_shadow": {
+    "arm_tick": 128,
+    "first_tick": 132,
+    "last_tick": 248,
+    "payload": "Legacy 96x112 grayscale remains the only new observation used by the parent",
+    "target_ordinal": "native_tick-130",
+    "verification": "Retain all 30 enrolled time windows. Verify source clock, pre-action availability, original word and legacy camera bytes. No late substitute."
+  },
+  "purpose": "One physical telemetry witness. Record ordinary mismatch, coverage and action timing, without selecting a policy.",
+  "role": "train",
+  "runtime_image": "sha256:e9bb0cd2e582e8b6f841aff4c37f801c83e367cd3457d012f6c69aef0139a475",
+  "type": "Original ordinary parent passive camera measurement"
+}
