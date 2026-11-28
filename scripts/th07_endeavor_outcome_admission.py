@@ -7,8 +7,8 @@ from io import BytesIO
 import numpy as np
 
 from scripts.th07_adaptive_route_admission import (
-    ADAPTIVE_PLAN_SHA, OUTCOME_AMENDMENT_SHA, OUTCOME_VALIDATOR_SHA, OUTCOME_VERIFIER_SHA,
-    POLICY_SHA, SELECTOR_SHA, digest, read_member,
+    ADAPTIVE_PLAN_SHA, EARLY_DUPLICATE_SHA, ENDEAVOR_164_STRICT_SHA, ENDEAVOR_ORDER_SHA,
+    OUTCOME_AMENDMENT_SHA, POLICY_SHA, SELECTOR_SHA, digest, read_member,
 )
 from scripts.th07_retail_fragment_intake import PARENT, require, sha
 
@@ -26,8 +26,8 @@ def receipt_custody(path, archive, registration, checked, central, archive_diges
             and authority["adaptive_registration_sha256"] == ADAPTIVE_PLAN_SHA
             and authority["outcome_amendment_sha256"] == central["outcome_amendment_sha256"] == checked["outcome_amendment_sha256"] == OUTCOME_AMENDMENT_SHA
             and authority["parent_sha256"] == PARENT and authority["strict_prefix"] is True
-            and authority["files"]["verify_adaptive.py"] == checked["outcome_verifier_sha256"] == OUTCOME_VERIFIER_SHA
-            and authority["files"]["outcome_check.py"] == checked["outcome_validator_sha256"] == OUTCOME_VALIDATOR_SHA
+            and authority["files"]["verify_adaptive.py"] == checked["outcome_verifier_sha256"] == registration["portable_verifier_sha256"]
+            and authority["files"]["outcome_check.py"] == checked["outcome_validator_sha256"] == registration["outcome_validator_sha256"]
             and authority["files"]["policy.py"] == POLICY_SHA and authority["files"]["phase_clock.py"] == SELECTOR_SHA
             and checked["case_sha256"] == archive_digest == central["case_sha256"]
             and checked["strict_native_check_sha256"] == central["strict_native_check_sha256"] == sha(strict_path)
@@ -38,6 +38,10 @@ def receipt_custody(path, archive, registration, checked, central, archive_diges
             "Endeavor original, amended outcome verifier, or independent strict state receipt differs")
     require(not checked["state_complete"] or (checked["outcome_exact"] and strict["qualified"]),
             "A complete-state source lacks the unchanged strict gate")
+    if registration.get("order_amendment_sha256")==ENDEAVOR_ORDER_SHA:
+        require(authority["files"]["early_duplicate.py"]==EARLY_DUPLICATE_SHA
+                and checked["strict_verifier_sha256"]==ENDEAVOR_164_STRICT_SHA,
+                "Early duplicate qualifier or strict Endeavor verifier changed")
     return strict
 
 
@@ -95,3 +99,33 @@ def sensitivity_evidence(raw, checked, central, tick):
                 strict_native_check_sha256=checked["strict_native_check_sha256"],
                 state_evidence="strict" if not gaps else "outcome-only-sensitivity",
                 unknown_pose_ticks_by_arm=gaps)
+
+
+def prospective_pair(raw, registration, checked):
+    """Confirm the exact first physical pair and archive its pre-treatment gate."""
+    names={item.name.removeprefix("./") for item in raw.getmembers()}
+    if "early-duplicate-check.json" not in names:
+        require(not checked["outcome_exact"],"Complete E164 result lacks its prospective duplicate check")
+        return {"early_duplicate_executed":False}
+    receipt=read_member(raw,"early-duplicate-check.json")
+    gate=json.loads(receipt)
+    arms=read_member(raw,"physical-arms").decode().splitlines()
+    require(arms==registration["branch_order"][:len(arms)] and len(arms)>=2,
+            "Physical Endeavor arms did not run in their registered order")
+    if gate["passed"]:
+        a,b=[checked["branches"][name] for name in arms[:2]]
+        require(a["state_complete"] and b["state_complete"]
+                and gate["source_tick"]==checked["anchor_tick"]
+                and gate["end_tick"]==a["observed_end_tick"]==b["observed_end_tick"]
+                and gate["contact_tick"]==a["first_contact_tick"]==b["first_contact_tick"]
+                and gate["natural_actions"]==a["actions"]==b["actions"]
+                and gate["native_states_exact"]==gate["end_tick"]-gate["source_tick"]+1
+                and gate["original_words_events_exact"]==gate["end_tick"]+1
+                and checked["duplicate"]["identical_numerical_native_trajectory"]
+                and (not checked["outcome_exact"] or arms==registration["branch_order"]),
+                "Endeavor early pair's authenticated state or endpoint differs")
+    else:
+        require(not checked["outcome_exact"] and arms==registration["branch_order"][:2],
+                "Additional physical branches followed a failed early pair")
+    return dict(early_duplicate_executed=True,early_duplicate_passed=gate["passed"],
+                early_duplicate_sha256=digest(receipt),physical_arms_recorded_in_order=len(arms))

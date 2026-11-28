@@ -19,7 +19,16 @@ OUTCOME_AMENDMENT_SHA = "911c6232df32c904f9515550f44490adefb740631b2a364f2c618eb
 OUTCOME_VERIFIER_SHA = "e9e37653d8ba94806f677062cd4853d98646ea508944d4a02d15907c84c5aacb"
 OUTCOME_VALIDATOR_SHA = "3867e674d5dc2156c4e4c66b845a4dbbc11e6c7ebea8c281bbbe7c478cebf11a"
 OUTCOME_REGRESSION_SHA = "8983d28b495e4e3ff7b57b3b9fb416e1dfa4a6198c86db9dde090fd80f862d91"
-ENDEAVOR_REGISTRATIONS = {21772162: "de96175639fef104b19a13ad2b4e54bba14da2dddc7bf04ced6bcfe6c98d167b"}
+ENDEAVOR_REGISTRATIONS = {
+    21772162: "de96175639fef104b19a13ad2b4e54bba14da2dddc7bf04ced6bcfe6c98d167b",
+    21772164: "839a7d1f0d5fd562a5faa203a7805fa16d34ac963d71b9951f728f319d681388",
+}
+ENDEAVOR_ORDER_SHA = "a4798d4a1dcb7d85af2c781896aba48d1445604c0cce862c4bb7519f9e31b2ea"
+EARLY_DUPLICATE_SHA = "17bce12eb125be50dcee44a8497ce85392bde3f6fc2b0eeaf6c42526c578a0cc"
+ENDEAVOR_164_VERIFIER_SHA = "3c7ace11be604bb461ea8423410781cc1240c4f4ad5af7ea403cc58aa94a98a6"
+ENDEAVOR_164_VALIDATOR_SHA = "fba52bf5cb67e6177ff42dc45ccc1f5cf869ab9b69becad42432ffbf06c4f34b"
+ENDEAVOR_164_REGRESSION_SHA = "8e47d613618611d6810c8c639a1e5db21a483c935da9aee2d37dde4c42c67aa1"
+ENDEAVOR_164_STRICT_SHA = "b5fc32e03c4774089a1a2b081f0cf1ee1aa392d28452cef1c117c8d39fe02d7e"
 REGISTRATIONS = {
     21772161: "e87a239e67504ea48b7b50c7f3330ea4fd11a10ad4739f153ab9d244b8f46e43",
     21772163: "f1803e9ce0ef97d82c2ee25f7ae1441a88d2b7da30054939e4074e8b29ab2cd4",
@@ -47,7 +56,7 @@ def read_member(archive, name):
         return stream.read()
 
 
-def add_adaptive_roster(roster, path, initial_sha, endeavor_amendment=None):
+def add_adaptive_roster(roster, path, initial_sha, endeavor_amendment=None, endeavor_order=None):
     require(sha(path) == ADAPTIVE_PLAN_SHA, "Adaptive source roster is not the prospectively keyed document")
     document = json.loads(path.read_bytes())
     require(document["initial_cohort_plan_sha256"] == initial_sha and document["parent_sha256"] == PARENT,
@@ -62,10 +71,24 @@ def add_adaptive_roster(roster, path, initial_sha, endeavor_amendment=None):
         require(sha(endeavor_amendment) == OUTCOME_AMENDMENT_SHA, "Unknown Endeavor evidence amendment")
         amendment = json.loads(endeavor_amendment.read_bytes())
         require(amendment["initial_adaptive_plan_sha256"] == ADAPTIVE_PLAN_SHA, "Endeavor amended another adaptive roster")
+        allowed = {21772162}
+        if endeavor_order is not None:
+            require(sha(endeavor_order) == ENDEAVOR_ORDER_SHA, "Unknown Endeavor duplicate-first amendment")
+            order = json.loads(endeavor_order.read_bytes())
+            require(order["seed"] == order["controller_seed"] == 21772164
+                    and order["parent_outcome_sha256"] == OUTCOME_AMENDMENT_SHA
+                    and order["prior_adaptive_plan_sha256"] == ADAPTIVE_PLAN_SHA
+                    and order["early_duplicate_sha256"] == EARLY_DUPLICATE_SHA
+                    and order["regression_sha256"] == ENDEAVOR_164_REGRESSION_SHA
+                    and order["fixed_only_prior_to_outcomes"] is True, "Endeavor duplicate-first authority differs")
+            allowed.add(21772164)
         extra = [dict(row, adaptive_scientific_plan_sha256=ADAPTIVE_PLAN_SHA, outcome_amendment_sha256=OUTCOME_AMENDMENT_SHA)
-                 for row in document["sources"] if row["credit_id"] in ENDEAVOR_REGISTRATIONS
+                 for row in document["sources"] if row["credit_id"] in allowed
                  and row["credit_id"] in amendment["future_credit_ids"] and row["host"] == "endeavor"]
-        require(len(extra) == len(ENDEAVOR_REGISTRATIONS), "Keyed Endeavor row missing from the amended roster")
+        require(len(extra) == len(allowed), "Keyed Endeavor row missing from the amended roster")
+        for row in extra:
+            if row["credit_id"] == 21772164:
+                row["order_amendment_sha256"] = ENDEAVOR_ORDER_SHA
         registered.extend(extra)
     roster["anchors"].extend(registered)
 
@@ -76,6 +99,8 @@ def window_binding(registration, enrolled, registration_sha):
     code = registration["policy_code_sha256"]
     endeavor = enrolled.get("outcome_amendment_sha256") == OUTCOME_AMENDMENT_SHA
     keys = ENDEAVOR_REGISTRATIONS if endeavor else REGISTRATIONS
+    early = enrolled.get("order_amendment_sha256") == ENDEAVOR_ORDER_SHA
+    verifier = (ENDEAVOR_164_VERIFIER_SHA if early else OUTCOME_VERIFIER_SHA) if endeavor else VERIFIER_SHA
     require(registration_sha == keys.get(registration["seed"])
             and registration["adaptive_scientific_plan_sha256"] == ADAPTIVE_PLAN_SHA
             and registration["credit_id"] == registration["seed"] == registration["controller_seed"]
@@ -85,14 +110,19 @@ def window_binding(registration, enrolled, registration_sha):
             and registration["nominal_band_upper"] == high
             and registration["anchor_ticks"] == registration["prospective_band"] == [low, high]
             and code["policy.py"] == POLICY_SHA and code["phase_clock.py"] == registration["selector_sha256"] == SELECTOR_SHA
-            and registration["portable_verifier_sha256"] == (OUTCOME_VERIFIER_SHA if endeavor else VERIFIER_SHA)
+            and registration["portable_verifier_sha256"] == verifier
             and 4 <= low <= high and low % 4 == high % 4 == 0,
             "Adaptive original registration, host, selector or nominal band differs")
     if endeavor:
         require(registration["outcome_amendment_sha256"] == OUTCOME_AMENDMENT_SHA
-                and registration["outcome_validator_sha256"] == OUTCOME_VALIDATOR_SHA
-                and registration["tested_regression_sha256"] == OUTCOME_REGRESSION_SHA,
+                and registration["outcome_validator_sha256"] == (ENDEAVOR_164_VALIDATOR_SHA if early else OUTCOME_VALIDATOR_SHA)
+                and registration["tested_regression_sha256"] == (ENDEAVOR_164_REGRESSION_SHA if early else OUTCOME_REGRESSION_SHA),
                 "Endeavor verifier, amendment or original evidence regression changed")
+    if early:
+        require(registration["order_amendment_sha256"] == ENDEAVOR_ORDER_SHA
+                and registration["early_duplicate_qualifier_sha256"] == EARLY_DUPLICATE_SHA
+                and registration["branch_order"][:2] == ["s0-free", "s0-fixed-tape"],
+                "Endeavor early duplicate went outside its registered ordering")
     return low, high
 
 

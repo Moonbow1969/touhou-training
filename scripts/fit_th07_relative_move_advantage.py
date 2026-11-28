@@ -18,7 +18,7 @@ import numpy as np
 import torch
 
 from scripts.fit_th07_focus_only import write
-from scripts.th07_adaptive_route_admission import ADAPTIVE_PLAN_SHA, OUTCOME_AMENDMENT_SHA
+from scripts.th07_adaptive_route_admission import ADAPTIVE_PLAN_SHA, ENDEAVOR_ORDER_SHA, OUTCOME_AMENDMENT_SHA
 from scripts.th07_relative_move_advantage import (
     ADVANTAGE_SCALE_FLOOR, DIRECTIONS, FORCED_TICKS, MIXTURE_SCALE, POSE_PIXELS, SURVIVAL_HORIZON,
     RelativeMoveAdvantage, movement_logits, supervised_loss,
@@ -97,6 +97,12 @@ def read_admission(npz_path,admission_path,expected_sha256):
                     "Unknown suffix state may only enter the explicit outcome sensitivity")
             row.update(state_evidence=kind,state_complete=entry["state_complete"],outcome_exact=True,
                        unknown_pose_ticks_by_arm=gaps)
+            if "order_amendment_sha256" in entry:
+                require(entry["order_amendment_sha256"]==verified["endeavor_order_amendment_sha256"]==ENDEAVOR_ORDER_SHA
+                        and entry["early_duplicate_executed"] is entry["early_duplicate_passed"] is True
+                        and entry["physical_arms_recorded_in_order"]==21 and HEX.fullmatch(entry["early_duplicate_sha256"]),
+                        "Missing prospectively ordered exact free/fixed physical pair")
+                row.update(early_duplicate_sha256=entry["early_duplicate_sha256"],early_duplicate_passed=True)
             counts[kind]+=1
         require(counts["strict"]==verified["complete_state_adaptive_endeavor"]
                 and counts["outcome-only-sensitivity"]==verified["outcome_only_adaptive_endeavor"],
