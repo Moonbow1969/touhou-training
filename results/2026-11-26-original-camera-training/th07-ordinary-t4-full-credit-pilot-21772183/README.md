@@ -1,0 +1,11 @@
+# Second ordinary TH07 credit with an opening snapshot
+
+On Accelerator, the frozen four-head grayscale policy played the original TH07 retail 1.00b on Normal with Reimu A. It reached Letty Whiterock in Stage 1 and got Game Over at native tick 6219. The final result screen shows score 666,740, zero Power, graze 40 and 12/50 point items. Starting with two spare lives and three Bombs, the policy suffered three misses, spent seven Bombs over the credit and used zero Continues. The last screen and native counters both show zero spare lives and Bombs.
+
+The original consumed all 1,554 issued decisions over 6,215 successor ticks. The first 1,553 decisions covered four ticks each. The last covered three ticks before Game Over. The native logger recorded 6,219 consecutive playable clocks with consistent state and stage data. Misses committed at ticks 2612, 3478 and 6203. The physical observer made 277,022 polls, with p99.9 at or below 0.040 ms and a longest synchronous poll of 0.930 ms.
+
+The archived sequence contains 1,554 RGB playfield frames in planar uint8 format (3 × 112 × 96), the stock HUD, the grayscale actor input source, all four sampled actions and their log-probabilities, the critic value, native inventory, contacts and player coordinates. Only the grayscale playfield and temporal difference went to the deployed policy. The MP4 renders these color observations at 15 decisions per second. Its duration differs from physical elapsed time in the virtual machine.
+
+The credit took 165.895 seconds from the original opening to completion, including 9.061 seconds to save the tick-4 state. The early snapshot occupied 2,120,024,064 allocated bytes on creation. Before releasing RAM we independently rehashed all 24 archived source files against the live host and local copies, loaded the retained tick-4 state, exited the original private guest, and cold-reopened its disk in a second paused process. That process exited cleanly. This left the reusable overlay at 2,139,815,936 bytes and increased host MemAvailable from 8,133,896 to 10,376,288 KiB.
+
+This and the preceding 21772181 are two independent, prospectively enrolled TRAIN-source feasibility credits. They supplied 2,772 physically verified decisions, and both finished on Stage 1. Those two outcomes do not estimate the general Stage 2 success rate precisely.

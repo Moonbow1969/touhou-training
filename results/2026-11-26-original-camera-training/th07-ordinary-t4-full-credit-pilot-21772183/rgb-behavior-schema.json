@@ -1,0 +1,156 @@
+{
+  "role": "new technical TRAIN-source feasibility, frozen root policy only",
+  "schema": {
+    "stage": {
+      "shape": [
+        1554
+      ],
+      "dtype": "int32"
+    },
+    "tick": {
+      "shape": [
+        1554
+      ],
+      "dtype": "int32"
+    },
+    "flags": {
+      "shape": [
+        1554
+      ],
+      "dtype": "int32"
+    },
+    "word": {
+      "shape": [
+        1554
+      ],
+      "dtype": "int32"
+    },
+    "spares": {
+      "shape": [
+        1554
+      ],
+      "dtype": "int32"
+    },
+    "bombs": {
+      "shape": [
+        1554
+      ],
+      "dtype": "int32"
+    },
+    "sampled": {
+      "shape": [
+        1554,
+        4
+      ],
+      "dtype": "int32"
+    },
+    "logp": {
+      "shape": [
+        1554,
+        4
+      ],
+      "dtype": "float64"
+    },
+    "value": {
+      "shape": [
+        1554
+      ],
+      "dtype": "float64"
+    },
+    "applied_mask": {
+      "shape": [
+        1554
+      ],
+      "dtype": "int32"
+    },
+    "ns": {
+      "shape": [
+        1554
+      ],
+      "dtype": "int64"
+    },
+    "rgb": {
+      "shape": [
+        1554,
+        3,
+        112,
+        96
+      ],
+      "dtype": "uint8"
+    },
+    "gray": {
+      "shape": [
+        1554,
+        112,
+        96
+      ],
+      "dtype": "uint8"
+    },
+    "hud": {
+      "shape": [
+        1554,
+        3,
+        16,
+        64
+      ],
+      "dtype": "uint8"
+    },
+    "power": {
+      "shape": [
+        1554
+      ],
+      "dtype": "int32"
+    },
+    "misses": {
+      "shape": [
+        1554
+      ],
+      "dtype": "int32"
+    },
+    "state": {
+      "shape": [
+        1554
+      ],
+      "dtype": "int32"
+    },
+    "bomb_active": {
+      "shape": [
+        1554
+      ],
+      "dtype": "int32"
+    },
+    "border": {
+      "shape": [
+        1554
+      ],
+      "dtype": "int32"
+    },
+    "slot_event": {
+      "shape": [
+        1554
+      ],
+      "dtype": "int32"
+    },
+    "x": {
+      "shape": [
+        1554
+      ],
+      "dtype": "float32"
+    },
+    "y": {
+      "shape": [
+        1554
+      ],
+      "dtype": "float32"
+    },
+    "native_pair_known": {
+      "shape": [
+        1554
+      ],
+      "dtype": "bool"
+    }
+  },
+  "note": "Physical event times live in original stage word/event records. Native x,y,stock,phase and RGB were logged separately from legacy grayscale actor inputs. ns is guest monotonic, stage-specific tick is the original engine clock. Verify partial final window from native TSV/audit before any later use.",
+  "original_raw_sha256": "ccc1eb5a3b9626e916054144a05b8fcc11d5f839d791596a44826eba80be9c1a",
+  "npz_sha256": "e21c8dcc40aec04c70860682547cac4422186be03bf3e74cbd5388f349771b4d"
+}
