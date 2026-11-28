@@ -17,6 +17,8 @@ from scripts.th07_retail_fragment_intake import FRAME, PARENT, require, sha
 
 
 PLAN_SHA="4ff72f6a9ab5b1f7ae6d2dd2ebdb066a751d6fdb8371b26ba30a71c316e0e1fc"
+REPLENISHMENT_SHA="27e8fb25237824d56fb360d44fbd743cc7ae28f1f5abe0cfb1c8c9656cb65a1f"
+CLOCK_AMENDMENT_SHA="d10e09f8ea535768d11b7fc147fe8296852c1e04b9118abff4cb38bff28a6f99"
 CAMERA_BYTES=10752
 COLOR_START=13824
 COLOR_END=46080
@@ -159,6 +161,15 @@ def endpoints(registration,central,witness):
     return life,contact,valid
 
 
+def enrolled_match(plan, registration):
+    enrolled = next((row for row in plan["anchors"] if row["credit_id"] == registration["seed"]), None)
+    require(enrolled is not None, "Original credit outside the frozen roster")
+    require(registration.get("supplemental_plan_sha256") == enrolled.get("supplemental_plan_sha256")
+            and registration.get("clock_amendment_sha256") == enrolled.get("clock_amendment_sha256"),
+            "Original replenishment or clock amendment is not bound to this source")
+    return enrolled
+
+
 def intake(path,plan,actor):
     names=("registration.json","raw-closure.json","case-directions.json","physical-native-check.json")
     files={name:path/name for name in names}
@@ -173,7 +184,7 @@ def intake(path,plan,actor):
             and reg_digest==central["registration_sha256"]==independent["registration_sha256"]==closure["registration_sha256"]
             and reg["parent_plan_sha256"]==closure["central_sha256"]==PLAN_SHA and reg["pure_visual_parent_sha256"]==PARENT,
             "Independent source registration, branch authority or original archive differs")
-    match=next((r for r in plan["anchors"] if r["credit_id"]==n),None)
+    match=enrolled_match(plan,reg)
     require(match is not None and reg["host"].lower()==central["host"].lower()==match["host"].lower()
             and reg["tick"]==central["registered_anchor_tick"]==independent["anchor_tick"]==match["tick"]
             and reg["streams"]==[2*n,2*n+1] and reg["intervention_ticks"]==FORCED_TICKS
@@ -199,7 +210,7 @@ def intake(path,plan,actor):
 def skipped_source(path,plan):
     reg,disposition=[load(path/name) for name in ("registration.json","disposition.json")]
     n=reg["seed"]
-    match=next((a for a in plan["anchors"] if a["credit_id"]==n),None)
+    match=enrolled_match(plan,reg)
     require(match is not None and reg["parent_plan_sha256"]==PLAN_SHA and reg["pure_visual_parent_sha256"]==PARENT
             and reg["role"]=="train" and disposition["role"]=="TRAIN" and disposition["credit_id"]==n
             and reg["tick"]==match["tick"] and reg["host"].lower()==match["host"].lower()
@@ -219,7 +230,7 @@ def excluded_source(path,plan):
     reg,transfer,central,checked=[load(p) for p in files]
     arch=path/"native-full-route.tgz"
     n=reg["seed"]
-    match=next((a for a in plan["anchors"] if a["credit_id"]==n),None)
+    match=enrolled_match(plan,reg)
     require(match is not None and reg["parent_plan_sha256"]==PLAN_SHA and reg["pure_visual_parent_sha256"]==PARENT
             and reg["role"]==checked["role"]=="train" and central["role"]=="TRAIN"
             and reg["tick"]==match["tick"]==central["registered_anchor_tick"] and reg["host"].lower()==match["host"].lower()
@@ -238,6 +249,20 @@ def excluded_source(path,plan):
 def run(args):
     require(sha(args.plan)==PLAN_SHA and sha(args.parent)==PARENT,"Frozen cohort or root actor changed")
     roster=load(args.plan)
+    require(bool(args.replenishment_plan)==bool(args.clock_amendment), "Use both registered replenishment documents")
+    if args.replenishment_plan:
+        require(sha(args.replenishment_plan)==REPLENISHMENT_SHA and sha(args.clock_amendment)==CLOCK_AMENDMENT_SHA,
+                "Replenishment source or its prospective clock amendment changed")
+        extra, amend = load(args.replenishment_plan), load(args.clock_amendment)
+        require(extra["initial_plan_sha256"]==PLAN_SHA and amend["replenishment_plan_sha256"]==REPLENISHMENT_SHA,
+                "Replenishment documents do not bind the initial original roster")
+        changed = set(amend["replace_only_unopened_credits"])
+        for prior in extra["anchors"]:
+            new = dict(prior, host=extra["host"], supplemental_plan_sha256=REPLENISHMENT_SHA)
+            if prior["credit_id"] in changed:
+                require(prior["tick"]==amend["old_clock"], "Prospective amended clock differs")
+                new.update(tick=amend["new_clock"], clock_amendment_sha256=CLOCK_AMENDMENT_SHA)
+            roster["anchors"].append(new)
     torch.set_num_threads(1)
     actor=torch.jit.load(str(args.parent),map_location="cpu").eval()
     paths=sorted(args.case,key=lambda p:int(p.name))
@@ -253,6 +278,8 @@ def run(args):
                  forced_native_ticks=FORCED_TICKS,horizon_native_ticks=SURVIVAL_HORIZON,rng_streams=2,no_bomb_training_only=True,
                  arm_order=["baseline",*range(DIRECTIONS)],anchors=list(receipts),unanchored_physical_sources=void,
                  excluded_physical_sources=excluded,packer_sha256=sha(Path(__file__)))
+    if args.replenishment_plan:
+        binding.update(supplemental_plan_sha256=REPLENISHMENT_SHA, clock_amendment_sha256=CLOCK_AMENDMENT_SHA)
     write(args.output/"admission.json",binding)
     print(json.dumps(dict(npz_sha256=binding["npz_sha256"],admission_sha256=sha(args.output/"admission.json"),anchors=list(receipts))),flush=True)
 
@@ -264,4 +291,6 @@ if __name__=="__main__":
     cli.add_argument("--case",type=Path,required=True,action="append")
     cli.add_argument("--void-case",type=Path,action="append",default=[])
     cli.add_argument("--excluded-case",type=Path,action="append",default=[])
+    cli.add_argument("--replenishment-plan",type=Path)
+    cli.add_argument("--clock-amendment",type=Path)
     run(cli.parse_args())

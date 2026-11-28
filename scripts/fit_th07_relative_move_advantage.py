@@ -303,9 +303,9 @@ def fit_and_score(config,train,test,device,initial_pose,pose_x):
     return scores,answers,evidence,state
 
 
-def cross_clock(config,device,initial_pose,pose_x):
+def cross_clock(config,device,initial_pose,pose_x,clocks=NATIVE_CLOCKS):
     outputs={}
-    for left,right in (NATIVE_CLOCKS,NATIVE_CLOCKS[::-1]):
+    for left,right in (clocks,clocks[::-1]):
         test=np.flatnonzero(config["tick"]==right)
         eligible=config["tick"]==left
         excludes=np.unique(config["credit"][test])
@@ -391,6 +391,7 @@ def run(args):
                  initial_eight_credit_point_gate=bool(len(credits)>=8 and a.mean()>0 and rank_gain is not None and rank_gain>0),
                  exploratory_small_cohort=bool(len(credits)<8),
                  cross_clock_2200_3200=cross_clock(config,device,initial_pose,pose_x),
+                 cross_clock_2200_2912=cross_clock(config,device,initial_pose,pose_x,(2200,2912)),
                  conditional_permutation_null=permutation_checks(config["parent"].numpy(),held_estimates,config["outcomes"],config["strong"],config["credit"]),
                  clock_pose_prior_available=initial_pose is not None,
                  folds_archive_sha256=sha(storage),out_of_credit_checkpoints_sha256=sha(fold_weights),
