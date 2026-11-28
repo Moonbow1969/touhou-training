@@ -1,0 +1,19 @@
+{
+  "bank_index_sha256": [
+    "3178f7e13d71e636d01a9a3352bbf50a04bbb39d92231826977a16cc3fd754c3",
+    "cc8a2b41603bc7a60544ea69bd494b0ad72ef9b3f26d4e71708cf6f66b008b32"
+  ],
+  "code_sha256": "eaeb0fb57c5ba8b2509acf975ca6e736a35926cfc3292fc382c8ef5654e4db4c",
+  "comparison": "Leave one TRAIN replay author out, evaluate parent, label marginal, scalar parent intercept and visual parent residual",
+  "early_native_ticks": [
+    0,
+    2000
+  ],
+  "native_gate": "Visual improves author macro overall NLL versus all controls, wins versus the intercept in at least 6 of 8 authors, improves parent early calibration, and improves overall macro Brier versus the scalar intercept.",
+  "objective": "Author-balanced next native tick Focus binary log loss, with an L2 penalty on visual residual weights",
+  "optimizer": "deterministic double precision full-batch L-BFGS",
+  "parent_sha256": "a6e1dec1625af50e214f141a4e405795fbdae905d78c4b887e423de0bca6a77e",
+  "role": "train",
+  "torch_version": "2.5.1+cu124",
+  "visual_ridge": 0.03
+}
