@@ -1,0 +1,206 @@
+{
+  "actual_train_decisions": 6990,
+  "behavior": "ac21f51ecda2763ae348a9f4f96c06d1159e19263ecbc75ea311d422f6472d15",
+  "credit_audits": [
+    {
+      "decisions": 1683,
+      "end_stock": [
+        0,
+        0
+      ],
+      "native_logp_replay_error": 3.337860107421875e-06,
+      "native_value_replay_error": 2.980232238769531e-07,
+      "observed_stage1_native_ticks": 6734,
+      "ppo_bootstrap": 0.0,
+      "reward_sum": -5.635675430297852,
+      "seed": 21752001,
+      "stage1_original_misses": 3,
+      "stage2": false,
+      "verified_receipt_sha256": "0768f7555859b171c8617b59ae99bd685e78a1dee4485168a9975b41b3de8f05"
+    },
+    {
+      "decisions": 874,
+      "end_stock": [
+        0,
+        2
+      ],
+      "native_logp_replay_error": 2.6226043701171875e-06,
+      "native_value_replay_error": 2.384185791015625e-07,
+      "observed_stage1_native_ticks": 3498,
+      "ppo_bootstrap": 0.0,
+      "reward_sum": -4.802275657653809,
+      "seed": 21752002,
+      "stage1_original_misses": 3,
+      "stage2": false,
+      "verified_receipt_sha256": "6c372a65984aa964cd5738a3519520d44ebb8412f6b92a5a081ed4fb7e297660"
+    },
+    {
+      "decisions": 1201,
+      "end_stock": [
+        0,
+        2
+      ],
+      "native_logp_replay_error": 3.0994415283203125e-06,
+      "native_value_replay_error": 2.980232238769531e-07,
+      "observed_stage1_native_ticks": 4805,
+      "ppo_bootstrap": 0.0,
+      "reward_sum": -5.313056945800781,
+      "seed": 21752003,
+      "stage1_original_misses": 3,
+      "stage2": false,
+      "verified_receipt_sha256": "fe5fe61379d06cf737d160f8e0a2345b9713fef4720bcf0323d988b102922987"
+    },
+    {
+      "decisions": 822,
+      "end_stock": [
+        0,
+        2
+      ],
+      "native_logp_replay_error": 3.337860107421875e-06,
+      "native_value_replay_error": 2.384185791015625e-07,
+      "observed_stage1_native_ticks": 3289,
+      "ppo_bootstrap": 0.0,
+      "reward_sum": -4.659818649291992,
+      "seed": 21752004,
+      "stage1_original_misses": 3,
+      "stage2": false,
+      "verified_receipt_sha256": "47301d12650f0db80adbcb8924372ba21c753cbb091bb072db4220251d22113a"
+    },
+    {
+      "decisions": 1193,
+      "end_stock": [
+        0,
+        3
+      ],
+      "native_logp_replay_error": 2.86102294921875e-06,
+      "native_value_replay_error": 3.5762786865234375e-07,
+      "observed_stage1_native_ticks": 4773,
+      "ppo_bootstrap": 0.0,
+      "reward_sum": -5.269049644470215,
+      "seed": 21752005,
+      "stage1_original_misses": 3,
+      "stage2": false,
+      "verified_receipt_sha256": "bc5f3388bd65c4f5d261f83572617bfb4468e947c6bcd0ac0e55efdb654f763d"
+    },
+    {
+      "decisions": 1217,
+      "end_stock": [
+        0,
+        0
+      ],
+      "native_logp_replay_error": 2.6226043701171875e-06,
+      "native_value_replay_error": 2.980232238769531e-07,
+      "observed_stage1_native_ticks": 4869,
+      "ppo_bootstrap": 0.0,
+      "reward_sum": -5.100072383880615,
+      "seed": 21752006,
+      "stage1_original_misses": 3,
+      "stage2": false,
+      "verified_receipt_sha256": "e2f33820a9512243798790d16c73c90c5de17f64a94d6feea890c60d25abe4c3"
+    }
+  ],
+  "critics": {
+    "by_scene": {
+      "stage1": {
+        "conditioned": 0.07999107986688614,
+        "vision": 0.7217352390289307
+      }
+    },
+    "complete_credits_for_rmse": 6,
+    "folds": [
+      {
+        "held": [
+          21752005,
+          21752003
+        ],
+        "train": [
+          21752001,
+          21752002,
+          21752006,
+          21752004
+        ]
+      },
+      {
+        "held": [
+          21752001,
+          21752002
+        ],
+        "train": [
+          21752005,
+          21752003,
+          21752006,
+          21752004
+        ]
+      },
+      {
+        "held": [
+          21752006
+        ],
+        "train": [
+          21752005,
+          21752003,
+          21752001,
+          21752002,
+          21752004
+        ]
+      },
+      {
+        "held": [
+          21752004
+        ],
+        "train": [
+          21752005,
+          21752003,
+          21752001,
+          21752002,
+          21752006
+        ]
+      }
+    ],
+    "rmse": {
+      "conditioned": 0.07999107986688614,
+      "vision": 0.7217352390289307
+    },
+    "selected": "conditioned",
+    "timeout_critic_refits": 2
+  },
+  "excluded": [],
+  "gamma_native_four_ticks": 0.999,
+  "initial_observation": "Original grayscale/current difference and the actor's preceding sampled direction",
+  "kl_ceiling": 0.01,
+  "learner_seconds": 3.702999999979511,
+  "learning_rate": 6e-05,
+  "optimization": [
+    {
+      "accepted": true,
+      "critic_rmse": 1.5260417461395264,
+      "epoch": 1,
+      "kl": 0.0001445100351702422,
+      "mean_loss": 0.2365798271478039,
+      "updates": 73
+    },
+    {
+      "accepted": true,
+      "critic_rmse": 1.428431510925293,
+      "epoch": 2,
+      "kl": 0.0003298853989690542,
+      "mean_loss": 0.21287166440144997,
+      "updates": 73
+    },
+    {
+      "accepted": true,
+      "critic_rmse": 1.3332399129867554,
+      "epoch": 3,
+      "kl": 0.00022867524239700288,
+      "mean_loss": 0.1903654419855304,
+      "updates": 73
+    }
+  ],
+  "parent": "a6e1dec1625af50e214f141a4e405795fbdae905d78c4b887e423de0bca6a77e",
+  "policy_sha256": "96554773823ab3e8aa356e78f4244656840cbdccdf7acc0df02ce3b89ceeba64",
+  "registration_sha256": "a952c376b065f92e41cdc16d278aff38d4cb21f872339fc57ad982a604693146",
+  "reward": "Verified Stage 1 native progress with a one-point Stage 2 entry reward, potential from remaining lives, no Bomb-spend term",
+  "role": "train",
+  "seed": 21752000,
+  "variant": "Train hold and direction residual on true four-native-tick conditional transitions. The three nondirection action heads are frozen."
+}
