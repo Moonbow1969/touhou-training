@@ -75,7 +75,7 @@ def bind_rgb(folder, trace_path, normal, receipt):
     return result
 
 
-def normalize(folder, actor, planned, registration_hash, output, menu):
+def verify_literal(folder, planned, menu):
     fixed, reference_sha, reference = menu
     literal = load(folder / "lingering-cold-original-menu.json")
     actual = menu_mask(folder / "configured-practice.png", fixed["box"])
@@ -85,6 +85,11 @@ def normalize(folder, actor, planned, registration_hash, output, menu):
             and literal["difficulty"] == "Normal" and literal["stage"] == 1 and literal["power"] == 128
             and [literal["spares"], literal["bombs"]] == [planned["initial_spares"], planned["initial_bombs"]],
             "Current original menu does not reproduce the registered literal score or stock")
+    return overlap
+
+
+def normalize(folder, actor, planned, registration_hash, output, menu):
+    overlap = verify_literal(folder, planned, menu)
     path = output / f"{planned['seed']}.npz"
     receipt_path = path.with_suffix(".json")
     if path.is_file() and receipt_path.is_file():

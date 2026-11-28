@@ -248,11 +248,11 @@ def describe(rows):
     )
 
 
-def paired_comparison(rows, *, registered_seeds=SEEDS, bootstrap_seed=BOOTSTRAP_SEED):
+def paired_comparison(rows, *, registered_seeds=SEEDS, bootstrap_seed=BOOTSTRAP_SEED, arms=ARMS):
     lookup = {(row["seed"], row["arm"]): row for row in rows}
-    seeds = [seed for seed in registered_seeds if all((seed, arm) in lookup for arm in ARMS)]
-    groups = [[lookup[seed, arm] for seed in seeds] for arm in ARMS]
-    result = dict(matched_pairs=len(seeds), seeds=seeds, arms={arm: describe(group) for arm, group in zip(ARMS, groups)})
+    seeds = [seed for seed in registered_seeds if all((seed, arm) in lookup for arm in arms)]
+    groups = [[lookup[seed, arm] for seed in seeds] for arm in arms]
+    result = dict(matched_pairs=len(seeds), seeds=seeds, arms={arm: describe(group) for arm, group in zip(arms, groups)})
     if not seeds:
         return dict(result, death_rate_ratio_candidate_parent=None, paired_bootstrap_percentile_95=None)
     deaths = np.asarray([[r["actual_deaths"] for r in group] for group in groups], dtype=np.int64)
@@ -307,21 +307,21 @@ def evaluate(folder, actor, arm, enrollment, binding, arm_digest, *, horizon=HOR
 
 
 def bindings(study, models, *, registration_sha256=REGISTRATION_SHA, release_sha256=RELEASE_SHA,
-             seeds=SEEDS, horizon=HORIZON):
+             seeds=SEEDS, horizon=HORIZON, arms=ARMS):
     path = study / "paired-registration.json"
     registration = load(path)
     release = study / "released-binding.json"
     binding = load(release)
     require(sha(release) == release_sha256 and binding["released"] is True
             and sha(path) == binding["paired_registration_sha256"] == registration_sha256
-            and registration["role"] == "held" and tuple(registration["arms"]) == ARMS
+            and registration["role"] == "held" and tuple(registration["arms"]) == arms
             and tuple(row["seed"] for row in registration["rows"]) == seeds
             and registration["max_native_elapsed_ticks"] == horizon
             and registration["parent_policy_sha256"] == PARENT
-            and binding["policies"] == {arm: sha(models[arm]) for arm in ARMS}
-            and binding["policies"]["parent"] != binding["policies"]["practice-ppo"],
+            and binding["policies"] == {arm: sha(models[arm]) for arm in arms}
+            and binding["policies"][arms[0]] != binding["policies"][arms[1]],
             "Held cohort differs from the exact prospective paired release")
-    for arm in ARMS:
+    for arm in arms:
         path = study / f"arm-{arm}.json"
         source = load(path)
         require(sha(path) == binding["registered_arm_sha256"][arm] and source["arm"] == arm
