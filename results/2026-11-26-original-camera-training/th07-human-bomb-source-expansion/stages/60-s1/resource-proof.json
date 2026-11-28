@@ -1,0 +1,159 @@
+{
+  "role": "train",
+  "author": "XephyrEnigma",
+  "native_name": "Kenneth",
+  "source_id": 60,
+  "source": "https://maribelhearn.com/replays/gensokyo/16352/th7_udXa10.rpy",
+  "source_replay_sha256": "08314cd8f6bab2027b37a4439c6057c5aafad86bf26c47a71191b47a2580d297",
+  "enrollment_sha256": "4ef29166024e40a0a91f061ad4dad41874cfdff0ac4868b452388f33d72c5075",
+  "base_protocol_sha256": "4813aacd3037e2f6d2d473243248dbe626d7683cf0af87de2a203a4f42e464d9",
+  "camera_admission_sha256": "dc625bb70eea88757a63b0da858bffc86f38d29d6b2aee64b3666f8a9d3e962d",
+  "native_log_sha256": "ffd932fb2529d7e38f222358ad5fab0a253ae3c4e414eb3570a160afe3ee81c2",
+  "labels_file_sha256": "ee6210a3ab62776f02778aa2622fe6ca692908cc8252244333b87acf91e5959f",
+  "first_native_tick": 2,
+  "last_native_tick": 10822,
+  "initial_spares": 2,
+  "initial_bombs": 3,
+  "final_spares": 1,
+  "final_bombs": 1,
+  "total_native_misses": 1,
+  "total_native_bomb_spent": 3,
+  "source_X_onsets": 4,
+  "native_key_aligned_samples": 10705,
+  "native_inventory_samples": 10705,
+  "camera_rows": 2620,
+  "causal_training_windows": 2536,
+  "stock_confirmed_onsets": 3,
+  "known_X_non_spends": 1,
+  "unverified_onsets": 0,
+  "usable_requested_X_positive": 4,
+  "usable_native_spend_positive": 3,
+  "true_spends_without_exact_training_image": 0,
+  "usable_physical_training_rows": 2511,
+  "raw_spend_events": [
+    {
+      "first_previous_tick": 3078,
+      "first_changed_tick": 3079,
+      "spent_change": 1,
+      "before_bombs": 3,
+      "after_bombs": 2,
+      "before_misses": 0,
+      "after_misses": 0
+    },
+    {
+      "first_previous_tick": 8170,
+      "first_changed_tick": 8171,
+      "spent_change": 1,
+      "before_bombs": 3,
+      "after_bombs": 2,
+      "before_misses": 1,
+      "after_misses": 1
+    },
+    {
+      "first_previous_tick": 8670,
+      "first_changed_tick": 8671,
+      "spent_change": 1,
+      "before_bombs": 2,
+      "after_bombs": 1,
+      "before_misses": 1,
+      "after_misses": 1
+    }
+  ],
+  "source_x_events": [
+    {
+      "source_input_index": 3078,
+      "native_first_consumed_tick": 3079,
+      "original_direct_current_previous_edge": true,
+      "activation_class": "verified_native_bomb_spend",
+      "continuous_native_neighborhood": false,
+      "spend_counter_transitions": [
+        {
+          "first_previous_tick": 3078,
+          "first_changed_tick": 3079,
+          "spent_change": 1,
+          "before_bombs": 3,
+          "after_bombs": 2,
+          "before_misses": 0,
+          "after_misses": 0
+        }
+      ],
+      "bomb_stock_before": 3,
+      "bomb_stock_after": 2,
+      "fit_row": [
+        717
+      ],
+      "strict_pre_action_camera_tick": [
+        3076
+      ]
+    },
+    {
+      "source_input_index": 7415,
+      "native_first_consumed_tick": 7416,
+      "original_direct_current_previous_edge": true,
+      "activation_class": "verified_X_without_native_bomb_spend",
+      "continuous_native_neighborhood": true,
+      "spend_counter_transitions": [],
+      "bomb_stock_before": 2,
+      "bomb_stock_after": 2,
+      "fit_row": [
+        1745
+      ],
+      "strict_pre_action_camera_tick": [
+        7412
+      ]
+    },
+    {
+      "source_input_index": 8170,
+      "native_first_consumed_tick": 8171,
+      "original_direct_current_previous_edge": true,
+      "activation_class": "verified_native_bomb_spend",
+      "continuous_native_neighborhood": false,
+      "spend_counter_transitions": [
+        {
+          "first_previous_tick": 8170,
+          "first_changed_tick": 8171,
+          "spent_change": 1,
+          "before_bombs": 3,
+          "after_bombs": 2,
+          "before_misses": 1,
+          "after_misses": 1
+        }
+      ],
+      "bomb_stock_before": 3,
+      "bomb_stock_after": 2,
+      "fit_row": [
+        1912
+      ],
+      "strict_pre_action_camera_tick": [
+        8168
+      ]
+    },
+    {
+      "source_input_index": 8670,
+      "native_first_consumed_tick": 8671,
+      "original_direct_current_previous_edge": true,
+      "activation_class": "verified_native_bomb_spend",
+      "continuous_native_neighborhood": false,
+      "spend_counter_transitions": [
+        {
+          "first_previous_tick": 8670,
+          "first_changed_tick": 8671,
+          "spent_change": 1,
+          "before_bombs": 2,
+          "after_bombs": 1,
+          "before_misses": 1,
+          "after_misses": 1
+        }
+      ],
+      "bomb_stock_before": 2,
+      "bomb_stock_after": 1,
+      "fit_row": [
+        2033
+      ],
+      "strict_pre_action_camera_tick": [
+        8668
+      ]
+    }
+  ],
+  "interpretation": "Start resource option measured from original replay memory and validated against retail stage start snapshot. Some receipts have non-default initial spare lives. Only direct native pressed edge plus bounded stock/counter step and stable misses is accepted as an actual spend. Source X and physical spend are separate labels. Unknown physical labels are -1. Case ends at original Stage 2 transition after completing Stage 1; final resource here refers to last measured Stage 1 sample."
+}
