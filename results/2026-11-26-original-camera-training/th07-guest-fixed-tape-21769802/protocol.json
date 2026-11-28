@@ -1,0 +1,72 @@
+{
+  "seed": 21769802,
+  "role": "engineering",
+  "physical_host": "Accelerator",
+  "independent_originals": 1,
+  "snapshots": 1,
+  "restore_order": [
+    "local1",
+    "relay1",
+    "relay2",
+    "local2",
+    "local3",
+    "relay3"
+  ],
+  "maximum_restores_per_mode": 3,
+  "additional_training_or_held_rows": 0,
+  "native_start_tick": 128,
+  "native_end_tick": 248,
+  "minimum_native_tick": 128,
+  "freeze_deadline_ms": 12,
+  "original_scene": "TH07 retail Normal Reimu A Cold Sign Lingering Cold 0 spares 0 Bombs Power 128",
+  "parent_sha256": "a6e1dec1625af50e214f141a4e405795fbdae905d78c4b887e423de0bca6a77e",
+  "known_tape_sha256": "05c544ae282d918519fef582bf33baf90e002cad15b8ef3fc3064b049e2422de",
+  "source_previous": "Endeavor fixed-tape 21769801",
+  "qualified_fixture_output_sha": "d0ba6ca4e59334e53c668fe07ac27747ab3bc8d2669378cb59d17f46065b5d9b",
+  "role_inputs": "identical 30 literal masks in guest; remote sends each fresh request; local releases once; unchanged original native records",
+  "metrics": [
+    "exact full four-tick native inputs",
+    "first 30 fresh policy cameras after cached anchor",
+    "original XY, hitbox and stock",
+    "within-mode and cross-mode frame equality",
+    "guest freeze-to-apply and end-to-end elapsed"
+  ],
+  "unknowns": [
+    "live RNG",
+    "renderer presentation event identity"
+  ],
+  "no_rerolls": true,
+  "resources": {
+    "game_cpus": [
+      22,
+      24
+    ],
+    "coordinator_cpus": [
+      20,
+      21
+    ],
+    "vm_memory_mib": 2200,
+    "loopback_port": 24413,
+    "per_file_limit_gib": 16,
+    "overlay_stop_gib": 12,
+    "evidence_max_mib": 512
+  },
+  "sources_sha256": {
+    "archive.h": "f22f24aa1c1e2c79850f75e237094f768a42714b58d3a337e0a340569ec2eafb",
+    "direction_probe.py": "06e08e9db86e067212b39b0bdd17331701827ad810f244da26f4e7b7b117423c",
+    "guest.py": "82f7a49fdee9fe41dcc36809b2d9c9016ed5be12f5c83ce5045dfe4feb35c36b",
+    "guest_tape.h": "95b4f1a18e3159e001b30e1a0684355f3054368099564ce44cb734fcbcdca08a",
+    "native_input.c": "d96d34dd0d8459620b292e59a192ca4a4eed265c9952c023625c640211b4bb28",
+    "passive_receipts.py": "27974e145b72536214d0cc9a8c6851808651f1f38a051d5f83229284c0d9fa9f",
+    "passive_witness.h": "7c3a455f7b6ef52a6b7616a40f469138942e2c338a5b0ec5d6d50ed09f108872",
+    "qmp.py": "e1bb6812fa402df8234068f186f39f39f4cd8e882ab65fb93c2ec8ff124d85ae",
+    "record_actor.c": "4df0666f4f513ebf64d52503699d00297ffea20570b0a1ca8c6f1a4c4820f879",
+    "record_proof.py": "0b08a450409db2982fdbffe3678e5b754131d96a1fcdaac5287f1c3714a22db7",
+    "reference-words.bin": "05c544ae282d918519fef582bf33baf90e002cad15b8ef3fc3064b049e2422de",
+    "relay.py": "92bc285e376a0d25a23e89c02cdfc01840a266f52eab3cefa1a376e80c13c0b6",
+    "release_tape.py": "193c002d6b7292146a942707106c4303a136005de3d23fbedf735de31be8cd8a",
+    "resource_view.h": "b733ad6890d6cd16560c9889aefc82a17f4b9607bf3e19c078f5bf7bb98d0865",
+    "run.sh": "890d8b671cdbab5e2405dd355c93d7d16ea01f7d17a8dfe4334d944525c23455",
+    "tape_words.h": "31a78d992d64938323707beef85d07dcee3fd291df0cd8f3a2c3e3951deabde3"
+  }
+}

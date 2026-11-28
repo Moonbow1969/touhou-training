@@ -1,0 +1,30 @@
+from pathlib import Path
+import hashlib,json,socket,struct,sys,subprocess,os,time
+v=Path('/var/tmp/th07-original-branch/native-v6');d=v/'capture-direction-21769000';s=socket.socket(socket.AF_UNIX,socket.SOCK_STREAM);sp=d/'policy.sock';s.bind(str(sp));os.chmod(sp,0o600);s.listen(2)
+err=(d/'actor.err').open('xb');p=subprocess.Popen(['chroot',str(v/'wine'),'/usr/bin/env','HOME=/root','DISPLAY=:73','/direction-probe','0','1500'],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=err)
+time.sleep(.2);assert p.poll() is None;(d/'transport-ready').touch()
+def exact(f,n):
+ data=f.read(n)
+ if len(data)!=n:raise EOFError((len(data),n))
+ return data
+def packet():
+ h=exact(p.stdout,32);k,*_=struct.unpack('<6IQ',h);obs=exact(p.stdout,13824) if k in (1,4) else b''
+ return k,h+obs
+def accept():
+ c,_=s.accept();return c,c.makefile('rb')
+try:
+ c,read=accept();(d/'prefix-client-attached').touch()
+ while True:
+  k,body=packet(); c.sendall(body)
+  if k in (2,4,5):break
+  mask=exact(read,4)
+  if mask==struct.pack('<I',0x80000000):
+   p.stdin.write(mask);p.stdin.flush()
+   c.shutdown(socket.SHUT_RDWR);read.close();c.close()
+   (d/'selected-camera.bin').write_bytes(body)
+   (d/'ready-for-snapshot').touch()
+   c,read=accept();c.sendall(body);mask=exact(read,4)
+  p.stdin.write(mask);p.stdin.flush()
+  if mask==struct.pack('<I',0x10000000):break
+finally:
+ p.stdin.close();rc=p.wait(timeout=12);(d/'worker-exit.txt').write_text(str(rc));err.close()
