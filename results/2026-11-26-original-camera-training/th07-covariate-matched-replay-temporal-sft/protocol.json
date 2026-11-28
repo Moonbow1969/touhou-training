@@ -1,0 +1,48 @@
+{
+  "study": "TH07 retail 1.00b Normal Stage 1, source-held gray-only density ratios for imitation",
+  "domain_prior": [
+    0.5,
+    0.5
+  ],
+  "human_registry": "6f18a58d63b4943ea08653c2fabe9e0c3cce90c02c67e6da56f632a6a9679454",
+  "live_registry": "fb6691ecb2e6619a3661df8ac04d5131836c722a8c9aeac5ad37dd0e13972c25",
+  "human_list_sha256": "35a86e16d8ba23f2f7b58ee8aae255874450a60d186d20485ea713a4792cfb7d",
+  "parent_sha256": "a6e1dec1625af50e214f141a4e405795fbdae905d78c4b887e423de0bca6a77e",
+  "source_code_sha256": "4d6d4fad2b664437e45a0337c1b7797b7961cba264d5219c1e2f047087a3314d",
+  "legacy_sha256": "a51027560ffa65a6aa4f98af809e243c2fe160b472d2d016e64cdaed43818e2a",
+  "human_order": [
+    "Green Spell",
+    "lipers",
+    "STL",
+    "SEO",
+    "Talaysen",
+    "SpanishInquiry",
+    "Sitha",
+    "GuppyForce"
+  ],
+  "live_all": [
+    21771251,
+    21771252,
+    21771253,
+    21771254,
+    21771351,
+    21771352,
+    21771353,
+    21771354
+  ],
+  "native_excluded": 21771254,
+  "domain": "512 frozen gray coordinates: u0, u0-u4, u0-u12, u0-u24; RGB, tick, host, actions, stocks excluded",
+  "domain_fit": "equal row-weighted domain priors; train-only standardization floor .03; logistic .025*sum(w^2), LBFGS32",
+  "crossfit": "8 outer folds hold human i and sorted eligible live i%7; each training human's weights separately omit that author AND outer held human and held live; all classifier training exclusively uses other sources",
+  "weight": "clip exp(agent logit) [.1,10] then normalize by outer training mean",
+  "criterion": "primary wide, held-author highest unrounded-logit quartile, ceil(n/4), stable tie within source. Require >=3% reduction in joint movement+focus NLL on >=6/8 authors and minimum outer-training ESS/N>=.20.",
+  "controls": "current and wide; uniform and weighted identical RNG, init, optimizer. Report all, late native tick >=4000, shared early32..3999 and quartile intersections. Clock conditional domains equally weighted 256-tick bins in shared early interval.",
+  "updates": 350,
+  "batch": 192,
+  "seed": 21772020,
+  "learning_rate": 0.0007,
+  "timing": "Both domains are rendered by the original frozen human replay camera protocol. The same exact causal image age gate is used on each source's physically qualified decision rows. Matched renderer acquisition reduces a control difference, and presentation timing remains a measured limitation.",
+  "agent_replay_registry": "32c23209805f1b8e88f88fe18b16cb9c95398316d08a5053290c4c0d27617488",
+  "qualified_replay_list_sha256": "cecf8fbed8ea21d90cad0d7b300fd901f729ba01513a44ce422f0178a9537151",
+  "paired_render_control": "Retrain both classifiers on identical original agent seeds and intersected exact native camera clocks. Hold the same complete agent source and human author out."
+}
