@@ -1,0 +1,1067 @@
+{
+  "arm_assigned_outcome_bounds": {
+    "parent": {
+      "actual_bombs": 25,
+      "actual_deaths": 12,
+      "ending": {
+        "assigned": 4,
+        "counts_with_unknowns_bounds": [
+          0,
+          0
+        ],
+        "exact_known_endpoint_fraction": {
+          "clears": 0,
+          "denominator": 4,
+          "exact_binomial_95": [
+            0.0,
+            0.6023646356164747
+          ],
+          "fraction": 0.0
+        },
+        "known_endpoints": 4
+      },
+      "final_stocks": {
+        "[0, 0]": 2,
+        "[0, 3]": 2
+      },
+      "playable_native_ticks": 23322,
+      "stage1_native_ticks": 23326,
+      "stage2_reached": {
+        "assigned": 4,
+        "counts_with_unknowns_bounds": [
+          0,
+          0
+        ],
+        "exact_known_endpoint_fraction": {
+          "clears": 0,
+          "denominator": 4,
+          "exact_binomial_95": [
+            0.0,
+            0.6023646356164747
+          ],
+          "fraction": 0.0
+        },
+        "known_endpoints": 4
+      },
+      "terminus_counts": {
+        "game_over": 4
+      }
+    },
+    "ppo": {
+      "actual_bombs": 24,
+      "actual_deaths": 12,
+      "ending": {
+        "assigned": 4,
+        "counts_with_unknowns_bounds": [
+          0,
+          0
+        ],
+        "exact_known_endpoint_fraction": {
+          "clears": 0,
+          "denominator": 4,
+          "exact_binomial_95": [
+            0.0,
+            0.6023646356164747
+          ],
+          "fraction": 0.0
+        },
+        "known_endpoints": 4
+      },
+      "final_stocks": {
+        "[0, 0]": 2,
+        "[0, 2]": 2
+      },
+      "playable_native_ticks": 19425,
+      "stage1_native_ticks": 19429,
+      "stage2_reached": {
+        "assigned": 4,
+        "counts_with_unknowns_bounds": [
+          0,
+          0
+        ],
+        "exact_known_endpoint_fraction": {
+          "clears": 0,
+          "denominator": 4,
+          "exact_binomial_95": [
+            0.0,
+            0.6023646356164747
+          ],
+          "fraction": 0.0
+        },
+        "known_endpoints": 4
+      },
+      "terminus_counts": {
+        "game_over": 4
+      }
+    }
+  },
+  "caveat": "An absent Letty glyph leaves entry unknown. Matched starts share controller seed and host, with uncontrolled original RNG. Complete physical outcome, strict control, and visible-boss subsets have separate denominators.",
+  "complete_resource_exposures": 8,
+  "index_sha256": "6bb638d2375a39df7e65883899258907006503dc2b49c7a59fc8bc920202049d",
+  "matching_train_human_mechanism_reference": {
+    "first_384_after_original_Letty": {
+      "actual_native_counts": {
+        "adjacent_words": 1532,
+        "bomb_key_word_ticks": 0,
+        "direction_changes": 83,
+        "focus": 1023,
+        "movement": 473,
+        "native_words": 1536,
+        "no_fire": 0,
+        "no_fire_runs_at_least_24_ticks": 0,
+        "shooting": 1536
+      },
+      "credits": 4,
+      "direction_change_rate_per_adjacent_tick": 0.054177545691906005,
+      "longest_same_credit_no_fire_run": 0,
+      "native_word_rate": {
+        "focus": 0.666015625,
+        "movement": 0.3079427083333333,
+        "no_fire": 0.0,
+        "shooting": 1.0
+      }
+    },
+    "original_audit_sha256": "76bd4cb19074b3baf0256e540d7924c552a762132f341793ee637b1524a506fd"
+  },
+  "native_resource_match": {
+    "arms": {
+      "parent": {
+        "actual_deaths": 12,
+        "end_stock_counts": {
+          "[0, 0]": 2,
+          "[0, 3]": 2
+        },
+        "endpoint_counts": {
+          "game_over": 4
+        },
+        "first_loss_prior_bombs_measured": 4,
+        "first_loss_prior_bombs_positive": 0,
+        "kaplan_meier": [
+          {
+            "at_risk": 4,
+            "censored": 0,
+            "first_losses": 1,
+            "survival": 0.75,
+            "tick": 2253
+          },
+          {
+            "at_risk": 3,
+            "censored": 0,
+            "first_losses": 1,
+            "survival": 0.5,
+            "tick": 2437
+          },
+          {
+            "at_risk": 2,
+            "censored": 0,
+            "first_losses": 1,
+            "survival": 0.25,
+            "tick": 2658
+          },
+          {
+            "at_risk": 1,
+            "censored": 0,
+            "first_losses": 1,
+            "survival": 0.0,
+            "tick": 3955
+          }
+        ],
+        "median_first_loss_ticks": 2437,
+        "native_bomb_spend_events": 25,
+        "native_bomb_units_spent": 25,
+        "native_deaths_per_1000_playable_ticks": 0.5145356315924878,
+        "observed_first_losses": 4,
+        "original_bomb_word_ticks": 284,
+        "physical_exposure_rows": 4,
+        "playable_native_ticks": 23322,
+        "requested_bomb_decisions": 71,
+        "right_censored": 0
+      },
+      "ppo": {
+        "actual_deaths": 12,
+        "end_stock_counts": {
+          "[0, 0]": 2,
+          "[0, 2]": 2
+        },
+        "endpoint_counts": {
+          "game_over": 4
+        },
+        "first_loss_prior_bombs_measured": 4,
+        "first_loss_prior_bombs_positive": 0,
+        "kaplan_meier": [
+          {
+            "at_risk": 4,
+            "censored": 0,
+            "first_losses": 1,
+            "survival": 0.75,
+            "tick": 2039
+          },
+          {
+            "at_risk": 3,
+            "censored": 0,
+            "first_losses": 1,
+            "survival": 0.5,
+            "tick": 2280
+          },
+          {
+            "at_risk": 2,
+            "censored": 0,
+            "first_losses": 1,
+            "survival": 0.25,
+            "tick": 2594
+          },
+          {
+            "at_risk": 1,
+            "censored": 0,
+            "first_losses": 1,
+            "survival": 0.0,
+            "tick": 2660
+          }
+        ],
+        "median_first_loss_ticks": 2280,
+        "native_bomb_spend_events": 24,
+        "native_bomb_units_spent": 24,
+        "native_deaths_per_1000_playable_ticks": 0.6177606177606177,
+        "observed_first_losses": 4,
+        "original_bomb_word_ticks": 256,
+        "physical_exposure_rows": 4,
+        "playable_native_ticks": 19425,
+        "requested_bomb_decisions": 64,
+        "right_censored": 0
+      }
+    },
+    "bootstrap_seed": 21752600,
+    "death_rate_ratio_candidate_parent": 1.2006177606177606,
+    "matched_pairs": 4,
+    "paired_bootstrap_percentile_95": [
+      0.9025341130604289,
+      1.6139574886349675
+    ],
+    "requested_bootstrap_draws": 20000,
+    "seeds": [
+      21752601,
+      21752602,
+      21752603,
+      21752604
+    ],
+    "valid_bootstrap_draws": 20000
+  },
+  "native_switch_and_dwell": {
+    "parent": {
+      "aligned_native_word_totals": {
+        "adjacent_words": 793,
+        "direction_changes": 133,
+        "focus": 621,
+        "movement": 451,
+        "native_words": 796,
+        "shooting": 764
+      },
+      "short_dwell": {
+        "moving": {
+          "duration_ticks_q10_median_q90": [
+            4.0,
+            4.0,
+            8.0
+          ],
+          "physical_dwell_runs": 94,
+          "run_shares_of_one_decision_or_less": 0.8617021276595744
+        },
+        "neutral": {
+          "duration_ticks_q10_median_q90": [
+            4.0,
+            4.0,
+            19.599999999999994
+          ],
+          "physical_dwell_runs": 42,
+          "run_shares_of_one_decision_or_less": 0.6904761904761905
+        }
+      },
+      "stage1_direction_diagnostics": {
+        "stage1_from_tick4000": {
+          "native_dwell": {
+            "moving": {
+              "duration_ticks_q10_median_q90": [
+                4.0,
+                4.0,
+                8.0
+              ],
+              "physical_dwell_runs": 937,
+              "run_shares_of_one_decision_or_less": 0.8815368196371398
+            },
+            "neutral": {
+              "duration_ticks_q10_median_q90": [
+                4.0,
+                4.0,
+                20.0
+              ],
+              "physical_dwell_runs": 379,
+              "run_shares_of_one_decision_or_less": 0.6807387862796834
+            }
+          },
+          "slot_counts": {
+            "adjacent_words": 7361,
+            "direction_changes": 1313,
+            "focus": 3249,
+            "movement": 4366,
+            "native_words": 7364,
+            "shooting": 6124
+          }
+        },
+        "whole_stage1": {
+          "native_dwell": {
+            "moving": {
+              "duration_ticks_q10_median_q90": [
+                4.0,
+                4.0,
+                8.0
+              ],
+              "physical_dwell_runs": 3141,
+              "run_shares_of_one_decision_or_less": 0.8818847500795924
+            },
+            "neutral": {
+              "duration_ticks_q10_median_q90": [
+                4.0,
+                4.0,
+                16.0
+              ],
+              "physical_dwell_runs": 1192,
+              "run_shares_of_one_decision_or_less": 0.7399328859060402
+            }
+          },
+          "slot_counts": {
+            "adjacent_words": 23306,
+            "direction_changes": 4329,
+            "focus": 11053,
+            "movement": 14785,
+            "native_words": 23310,
+            "shooting": 20902
+          }
+        }
+      },
+      "verified_on_camera_letty_name": 3
+    },
+    "ppo": {
+      "aligned_native_word_totals": {
+        "adjacent_words": 383,
+        "direction_changes": 54,
+        "focus": 312,
+        "movement": 184,
+        "native_words": 384,
+        "shooting": 372
+      },
+      "independent_previous_own_direction": [
+        {
+          "challenged_first_batch_movement_logp_difference": 0.060509324073791504,
+          "dtype": "int64",
+          "history_from_other_decisions": 1036,
+          "history_scope": "Initial neutral. Subsequent values equal the previous own sampled movement, even across stage boundaries.",
+          "initial_direction": 4,
+          "other_arm_same_camera_history": {
+            "bit_identical_heads": [
+              "Focus",
+              "Shoot",
+              "Bomb"
+            ],
+            "checked_matched_original_cameras": 64,
+            "max_critic_delta": 1.8354473114013672,
+            "max_movement_logit_delta": 4.54413366317749
+          },
+          "prior_direction_sha256": "4204638b6ccaa759c71fb7df17652c24999d20b666e42c2f0e096ce5d7ec88c2",
+          "priors_consumed_on_all_observed_native_slots": 1036,
+          "priors_consumed_on_some_native_slots": 1036,
+          "seed": 21752601,
+          "strict_control_requires_history_alignment": true
+        },
+        {
+          "challenged_first_batch_movement_logp_difference": 0.11128783226013184,
+          "dtype": "int64",
+          "history_from_other_decisions": 996,
+          "history_scope": "Initial neutral. Subsequent values equal the previous own sampled movement, even across stage boundaries.",
+          "initial_direction": 4,
+          "other_arm_same_camera_history": {
+            "bit_identical_heads": [
+              "Focus",
+              "Shoot",
+              "Bomb"
+            ],
+            "checked_matched_original_cameras": 64,
+            "max_critic_delta": 1.8354473114013672,
+            "max_movement_logit_delta": 4.749821662902832
+          },
+          "prior_direction_sha256": "2fd2b89b1f7ad773372d62093a6a5857aa4a96b9454c80a66e7b3f650252f473",
+          "priors_consumed_on_all_observed_native_slots": 996,
+          "priors_consumed_on_some_native_slots": 996,
+          "seed": 21752602,
+          "strict_control_requires_history_alignment": true
+        },
+        {
+          "challenged_first_batch_movement_logp_difference": 0.03142547607421875,
+          "dtype": "int64",
+          "history_from_other_decisions": 1866,
+          "history_scope": "Initial neutral. Subsequent values equal the previous own sampled movement, even across stage boundaries.",
+          "initial_direction": 4,
+          "other_arm_same_camera_history": {
+            "bit_identical_heads": [
+              "Focus",
+              "Shoot",
+              "Bomb"
+            ],
+            "checked_matched_original_cameras": 64,
+            "max_critic_delta": 1.8354473114013672,
+            "max_movement_logit_delta": 4.136670112609863
+          },
+          "prior_direction_sha256": "0f5fb53121dc6e6c17bb01e0ea19c251ca9a67d452405ff8b8cae8043bf78902",
+          "priors_consumed_on_all_observed_native_slots": 1866,
+          "priors_consumed_on_some_native_slots": 1866,
+          "seed": 21752603,
+          "strict_control_requires_history_alignment": true
+        },
+        {
+          "challenged_first_batch_movement_logp_difference": 0.05025219917297363,
+          "dtype": "int64",
+          "history_from_other_decisions": 953,
+          "history_scope": "Initial neutral. Subsequent values equal the previous own sampled movement, even across stage boundaries.",
+          "initial_direction": 4,
+          "other_arm_same_camera_history": {
+            "bit_identical_heads": [
+              "Focus",
+              "Shoot",
+              "Bomb"
+            ],
+            "checked_matched_original_cameras": 64,
+            "max_critic_delta": 1.8354473114013672,
+            "max_movement_logit_delta": 4.872230052947998
+          },
+          "prior_direction_sha256": "98a3be9139ed4fc0e0ef98d5e2f8d0356634cf1dd1a9cc9f4b8d582e73287f3e",
+          "priors_consumed_on_all_observed_native_slots": 953,
+          "priors_consumed_on_some_native_slots": 953,
+          "seed": 21752604,
+          "strict_control_requires_history_alignment": true
+        }
+      ],
+      "short_dwell": {
+        "moving": {
+          "duration_ticks_q10_median_q90": [
+            4.0,
+            4.0,
+            5.599999999999994
+          ],
+          "physical_dwell_runs": 37,
+          "run_shares_of_one_decision_or_less": 0.8918918918918919
+        },
+        "neutral": {
+          "duration_ticks_q10_median_q90": [
+            4.0,
+            4.0,
+            25.200000000000003
+          ],
+          "physical_dwell_runs": 18,
+          "run_shares_of_one_decision_or_less": 0.5555555555555556
+        }
+      },
+      "stage1_direction_diagnostics": {
+        "stage1_from_tick4000": {
+          "native_dwell": {
+            "moving": {
+              "duration_ticks_q10_median_q90": [
+                4.0,
+                4.0,
+                4.0
+              ],
+              "physical_dwell_runs": 447,
+              "run_shares_of_one_decision_or_less": 0.9038031319910514
+            },
+            "neutral": {
+              "duration_ticks_q10_median_q90": [
+                4.0,
+                4.0,
+                20.0
+              ],
+              "physical_dwell_runs": 181,
+              "run_shares_of_one_decision_or_less": 0.6629834254143646
+            }
+          },
+          "slot_counts": {
+            "adjacent_words": 3619,
+            "direction_changes": 626,
+            "focus": 1840,
+            "movement": 2009,
+            "native_words": 3621,
+            "shooting": 3221
+          }
+        },
+        "whole_stage1": {
+          "native_dwell": {
+            "moving": {
+              "duration_ticks_q10_median_q90": [
+                4.0,
+                4.0,
+                8.0
+              ],
+              "physical_dwell_runs": 2730,
+              "run_shares_of_one_decision_or_less": 0.8923076923076924
+            },
+            "neutral": {
+              "duration_ticks_q10_median_q90": [
+                4.0,
+                4.0,
+                16.0
+              ],
+              "physical_dwell_runs": 922,
+              "run_shares_of_one_decision_or_less": 0.7234273318872018
+            }
+          },
+          "slot_counts": {
+            "adjacent_words": 19409,
+            "direction_changes": 3648,
+            "focus": 8999,
+            "movement": 12654,
+            "native_words": 19413,
+            "shooting": 17961
+          }
+        }
+      },
+      "verified_on_camera_letty_name": 1
+    }
+  },
+  "original_complete_pairs": {
+    "candidate_minus_parent": {
+      "playable_native_ticks": {
+        "matched_pairs": 4,
+        "mean": -974.25,
+        "pair_bootstrap_95": [
+          -2498.5,
+          550.0
+        ],
+        "per_seed": [
+          -2064,
+          -2933,
+          1247,
+          -147
+        ]
+      },
+      "stage1_deaths": {
+        "matched_pairs": 4,
+        "mean": 0.0,
+        "pair_bootstrap_95": [
+          0.0,
+          0.0
+        ],
+        "per_seed": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "stage1_native_bomb_units_spent": {
+        "matched_pairs": 4,
+        "mean": -0.25,
+        "pair_bootstrap_95": [
+          -1.5,
+          0.75
+        ],
+        "per_seed": [
+          -2,
+          0,
+          1,
+          0
+        ]
+      },
+      "stage1_native_ticks": {
+        "matched_pairs": 4,
+        "mean": -974.25,
+        "pair_bootstrap_95": [
+          -2498.5,
+          550.0
+        ],
+        "per_seed": [
+          -2064,
+          -2933,
+          1247,
+          -147
+        ]
+      }
+    },
+    "paired_results": [
+      {
+        "arms": {
+          "parent": {
+            "ending": false,
+            "letty_name_witness": {
+              "native_bombs": 0,
+              "native_spares": 0,
+              "native_tick": 6016,
+              "original_rows": [
+                {
+                  "camera_index": 1503,
+                  "camera_sha256": "7b8117ada8d0b918729176c47cd7f507a708648862d791503dac20a8d687a613",
+                  "native_tick": 6016,
+                  "score": 0.9660379184231521
+                },
+                {
+                  "camera_index": 1504,
+                  "camera_sha256": "586cdceaff6f83c206064b655de958b31b12c3a88368df8808714c2deee4d6b6",
+                  "native_tick": 6020,
+                  "score": 0.963384282651175
+                },
+                {
+                  "camera_index": 1505,
+                  "camera_sha256": "7ea3b61ba74fd0adcbf0b6ac0f5cc94185b349237c0371a0d81d4cc915692523",
+                  "native_tick": 6024,
+                  "score": 0.9285654999725819
+                }
+              ]
+            },
+            "native_bomb_units_spent": 7,
+            "stage1_native_ticks": 6213,
+            "stage2_reached": false,
+            "terminal_stock": [
+              0,
+              0
+            ]
+          },
+          "ppo": {
+            "ending": false,
+            "letty_name_witness": null,
+            "native_bomb_units_spent": 5,
+            "stage1_native_ticks": 4149,
+            "stage2_reached": false,
+            "terminal_stock": [
+              0,
+              2
+            ]
+          }
+        },
+        "seed": 21752601
+      },
+      {
+        "arms": {
+          "parent": {
+            "ending": false,
+            "letty_name_witness": {
+              "native_bombs": 0,
+              "native_spares": 1,
+              "native_tick": 5992,
+              "original_rows": [
+                {
+                  "camera_index": 1497,
+                  "camera_sha256": "adea325c3adc6da5b5d060530ced8c14b16ea96c61d22fbc56b81404c2b2270a",
+                  "native_tick": 5992,
+                  "score": 0.973685431680523
+                },
+                {
+                  "camera_index": 1498,
+                  "camera_sha256": "cc6d26e958142e8f87d55f98d0cf23ada164a266f39a393b6da36ca4e38eebf1",
+                  "native_tick": 5996,
+                  "score": 0.9718379191436155
+                },
+                {
+                  "camera_index": 1499,
+                  "camera_sha256": "2236b2c7a0ea0d3f9797fc9d831e3c286fd4fb7e70bdf4180f88dbd86a67938d",
+                  "native_tick": 6000,
+                  "score": 0.9727499374177002
+                }
+              ]
+            },
+            "native_bomb_units_spent": 6,
+            "stage1_native_ticks": 6925,
+            "stage2_reached": false,
+            "terminal_stock": [
+              0,
+              3
+            ]
+          },
+          "ppo": {
+            "ending": false,
+            "letty_name_witness": null,
+            "native_bomb_units_spent": 6,
+            "stage1_native_ticks": 3992,
+            "stage2_reached": false,
+            "terminal_stock": [
+              0,
+              0
+            ]
+          }
+        },
+        "seed": 21752602
+      },
+      {
+        "arms": {
+          "parent": {
+            "ending": false,
+            "letty_name_witness": {
+              "native_bombs": 3,
+              "native_spares": 0,
+              "native_tick": 6008,
+              "original_rows": [
+                {
+                  "camera_index": 1501,
+                  "camera_sha256": "3a1c9144a1c34c329f1b9c290ea4dc502ac89d355ce84f27eef1375ad298d35a",
+                  "native_tick": 6008,
+                  "score": 0.964488867221415
+                },
+                {
+                  "camera_index": 1502,
+                  "camera_sha256": "29032e9cd508b578f0ac5d7be1e17aaea731c2da697829a075f1be979dc8801c",
+                  "native_tick": 6012,
+                  "score": 0.9635402639625146
+                },
+                {
+                  "camera_index": 1503,
+                  "camera_sha256": "39c905afdeb28ad133c0e35ae1ad245cb171dd439a0d63c2421daee38d738ab9",
+                  "native_tick": 6016,
+                  "score": 0.9665240887586628
+                }
+              ]
+            },
+            "native_bomb_units_spent": 6,
+            "stage1_native_ticks": 6223,
+            "stage2_reached": false,
+            "terminal_stock": [
+              0,
+              3
+            ]
+          },
+          "ppo": {
+            "ending": false,
+            "letty_name_witness": {
+              "native_bombs": 0,
+              "native_spares": 1,
+              "native_tick": 6008,
+              "original_rows": [
+                {
+                  "camera_index": 1501,
+                  "camera_sha256": "f819608e3dc64bb35e8f0a1b5b456cfa6044282f031c8c3ccaaa4dab515430ad",
+                  "native_tick": 6008,
+                  "score": 0.9652924143965752
+                },
+                {
+                  "camera_index": 1502,
+                  "camera_sha256": "77ee09975a87120f5b785b7b6a44f9da8a6baa27e463837a0fbecc97f9e0a0c9",
+                  "native_tick": 6012,
+                  "score": 0.9625401113040573
+                },
+                {
+                  "camera_index": 1503,
+                  "camera_sha256": "8a13bc5e3cea1e2a8f4ebc01665364356e50bbe22980761db63a4f8c3287b291",
+                  "native_tick": 6016,
+                  "score": 0.9673916240777487
+                }
+              ]
+            },
+            "native_bomb_units_spent": 7,
+            "stage1_native_ticks": 7470,
+            "stage2_reached": false,
+            "terminal_stock": [
+              0,
+              2
+            ]
+          }
+        },
+        "seed": 21752603
+      },
+      {
+        "arms": {
+          "parent": {
+            "ending": false,
+            "letty_name_witness": null,
+            "native_bomb_units_spent": 6,
+            "stage1_native_ticks": 3965,
+            "stage2_reached": false,
+            "terminal_stock": [
+              0,
+              0
+            ]
+          },
+          "ppo": {
+            "ending": false,
+            "letty_name_witness": null,
+            "native_bomb_units_spent": 6,
+            "stage1_native_ticks": 3818,
+            "stage2_reached": false,
+            "terminal_stock": [
+              0,
+              0
+            ]
+          }
+        },
+        "seed": 21752604
+      }
+    ],
+    "pairs": 4
+  },
+  "original_dispositions": 8,
+  "physical_endpoints": 8,
+  "protocol_sha256": "c22724219a6f2274f07c390dfa2c1f27589aac06c018b82fba53d016f405fde3",
+  "role": "held",
+  "strict_originals": 8,
+  "strict_paired_sensitivity": {
+    "candidate_minus_parent": {
+      "playable_native_ticks": {
+        "matched_pairs": 4,
+        "mean": -974.25,
+        "pair_bootstrap_95": [
+          -2498.5,
+          550.0
+        ],
+        "per_seed": [
+          -2064,
+          -2933,
+          1247,
+          -147
+        ]
+      },
+      "stage1_deaths": {
+        "matched_pairs": 4,
+        "mean": 0.0,
+        "pair_bootstrap_95": [
+          0.0,
+          0.0
+        ],
+        "per_seed": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "stage1_native_bomb_units_spent": {
+        "matched_pairs": 4,
+        "mean": -0.25,
+        "pair_bootstrap_95": [
+          -1.5,
+          0.75
+        ],
+        "per_seed": [
+          -2,
+          0,
+          1,
+          0
+        ]
+      },
+      "stage1_native_ticks": {
+        "matched_pairs": 4,
+        "mean": -974.25,
+        "pair_bootstrap_95": [
+          -2498.5,
+          550.0
+        ],
+        "per_seed": [
+          -2064,
+          -2933,
+          1247,
+          -147
+        ]
+      }
+    },
+    "paired_results": [
+      {
+        "arms": {
+          "parent": {
+            "ending": false,
+            "letty_name_witness": {
+              "native_bombs": 0,
+              "native_spares": 0,
+              "native_tick": 6016,
+              "original_rows": [
+                {
+                  "camera_index": 1503,
+                  "camera_sha256": "7b8117ada8d0b918729176c47cd7f507a708648862d791503dac20a8d687a613",
+                  "native_tick": 6016,
+                  "score": 0.9660379184231521
+                },
+                {
+                  "camera_index": 1504,
+                  "camera_sha256": "586cdceaff6f83c206064b655de958b31b12c3a88368df8808714c2deee4d6b6",
+                  "native_tick": 6020,
+                  "score": 0.963384282651175
+                },
+                {
+                  "camera_index": 1505,
+                  "camera_sha256": "7ea3b61ba74fd0adcbf0b6ac0f5cc94185b349237c0371a0d81d4cc915692523",
+                  "native_tick": 6024,
+                  "score": 0.9285654999725819
+                }
+              ]
+            },
+            "native_bomb_units_spent": 7,
+            "stage1_native_ticks": 6213,
+            "stage2_reached": false,
+            "terminal_stock": [
+              0,
+              0
+            ]
+          },
+          "ppo": {
+            "ending": false,
+            "letty_name_witness": null,
+            "native_bomb_units_spent": 5,
+            "stage1_native_ticks": 4149,
+            "stage2_reached": false,
+            "terminal_stock": [
+              0,
+              2
+            ]
+          }
+        },
+        "seed": 21752601
+      },
+      {
+        "arms": {
+          "parent": {
+            "ending": false,
+            "letty_name_witness": {
+              "native_bombs": 0,
+              "native_spares": 1,
+              "native_tick": 5992,
+              "original_rows": [
+                {
+                  "camera_index": 1497,
+                  "camera_sha256": "adea325c3adc6da5b5d060530ced8c14b16ea96c61d22fbc56b81404c2b2270a",
+                  "native_tick": 5992,
+                  "score": 0.973685431680523
+                },
+                {
+                  "camera_index": 1498,
+                  "camera_sha256": "cc6d26e958142e8f87d55f98d0cf23ada164a266f39a393b6da36ca4e38eebf1",
+                  "native_tick": 5996,
+                  "score": 0.9718379191436155
+                },
+                {
+                  "camera_index": 1499,
+                  "camera_sha256": "2236b2c7a0ea0d3f9797fc9d831e3c286fd4fb7e70bdf4180f88dbd86a67938d",
+                  "native_tick": 6000,
+                  "score": 0.9727499374177002
+                }
+              ]
+            },
+            "native_bomb_units_spent": 6,
+            "stage1_native_ticks": 6925,
+            "stage2_reached": false,
+            "terminal_stock": [
+              0,
+              3
+            ]
+          },
+          "ppo": {
+            "ending": false,
+            "letty_name_witness": null,
+            "native_bomb_units_spent": 6,
+            "stage1_native_ticks": 3992,
+            "stage2_reached": false,
+            "terminal_stock": [
+              0,
+              0
+            ]
+          }
+        },
+        "seed": 21752602
+      },
+      {
+        "arms": {
+          "parent": {
+            "ending": false,
+            "letty_name_witness": {
+              "native_bombs": 3,
+              "native_spares": 0,
+              "native_tick": 6008,
+              "original_rows": [
+                {
+                  "camera_index": 1501,
+                  "camera_sha256": "3a1c9144a1c34c329f1b9c290ea4dc502ac89d355ce84f27eef1375ad298d35a",
+                  "native_tick": 6008,
+                  "score": 0.964488867221415
+                },
+                {
+                  "camera_index": 1502,
+                  "camera_sha256": "29032e9cd508b578f0ac5d7be1e17aaea731c2da697829a075f1be979dc8801c",
+                  "native_tick": 6012,
+                  "score": 0.9635402639625146
+                },
+                {
+                  "camera_index": 1503,
+                  "camera_sha256": "39c905afdeb28ad133c0e35ae1ad245cb171dd439a0d63c2421daee38d738ab9",
+                  "native_tick": 6016,
+                  "score": 0.9665240887586628
+                }
+              ]
+            },
+            "native_bomb_units_spent": 6,
+            "stage1_native_ticks": 6223,
+            "stage2_reached": false,
+            "terminal_stock": [
+              0,
+              3
+            ]
+          },
+          "ppo": {
+            "ending": false,
+            "letty_name_witness": {
+              "native_bombs": 0,
+              "native_spares": 1,
+              "native_tick": 6008,
+              "original_rows": [
+                {
+                  "camera_index": 1501,
+                  "camera_sha256": "f819608e3dc64bb35e8f0a1b5b456cfa6044282f031c8c3ccaaa4dab515430ad",
+                  "native_tick": 6008,
+                  "score": 0.9652924143965752
+                },
+                {
+                  "camera_index": 1502,
+                  "camera_sha256": "77ee09975a87120f5b785b7b6a44f9da8a6baa27e463837a0fbecc97f9e0a0c9",
+                  "native_tick": 6012,
+                  "score": 0.9625401113040573
+                },
+                {
+                  "camera_index": 1503,
+                  "camera_sha256": "8a13bc5e3cea1e2a8f4ebc01665364356e50bbe22980761db63a4f8c3287b291",
+                  "native_tick": 6016,
+                  "score": 0.9673916240777487
+                }
+              ]
+            },
+            "native_bomb_units_spent": 7,
+            "stage1_native_ticks": 7470,
+            "stage2_reached": false,
+            "terminal_stock": [
+              0,
+              2
+            ]
+          }
+        },
+        "seed": 21752603
+      },
+      {
+        "arms": {
+          "parent": {
+            "ending": false,
+            "letty_name_witness": null,
+            "native_bomb_units_spent": 6,
+            "stage1_native_ticks": 3965,
+            "stage2_reached": false,
+            "terminal_stock": [
+              0,
+              0
+            ]
+          },
+          "ppo": {
+            "ending": false,
+            "letty_name_witness": null,
+            "native_bomb_units_spent": 6,
+            "stage1_native_ticks": 3818,
+            "stage2_reached": false,
+            "terminal_stock": [
+              0,
+              0
+            ]
+          }
+        },
+        "seed": 21752604
+      }
+    ],
+    "pairs": 4
+  },
+  "unknown_originals": []
+}
