@@ -27,3 +27,5 @@ These post-dispatch windows use the physically recorded Stage 1 controller words
 ![Original recorded Focus by Stage 1 tick](native-focus-by-window.png)
 
 The detailed JSON also reports the common exposure of both policies within each seed, true losses by tick 2,000, and directional changes per exact four-tick decision and per adjacent native word.
+
+[Four original camera streams at matched Stage 1 clocks](https://github.com/Moonbow1969/touhou-training/releases/download/camera-training-2026-11-26/th07-wide-vs-current-native-cameras.mp4). The film samples exact model-camera images every 24 native ticks and plays them at 16 fps.
