@@ -1,0 +1,76 @@
+{
+  "checkpoint": "a6e1dec1625af50e214f141a4e405795fbdae905d78c4b887e423de0bca6a77e",
+  "exact_legacy_driver_sha256": {
+    "accelerator": "679c68e46ce33ac89e91721684536e5b3544fc17790eac54f787ab3f3270bb61"
+  },
+  "host_asset_sha256": {
+    "accelerator": {
+      "input/th07.dat": "5fe8d772191505bf208f966da8070ee0a9e0d0ee8567a8827ef3a362bcb0c287",
+      "input/th07.exe": "35467eaf8dc7fc85f024f16fb2037255f151cefda33cf4867bc9122aaa2e80ca",
+      "record/policies/parent.ts": "a6e1dec1625af50e214f141a4e405795fbdae905d78c4b887e423de0bca6a77e",
+      "record/tool/boot.py": "be48ff6280d6febbd3c91da07ff7df0786ba97ea88c853b38232b76b8e197167",
+      "record/tool/fence.h": "8783548d0a75b4a866ccdc6222c57b6294abed97bcb2fee646bf90813767734e",
+      "record/tool/ordinary_shadow.c": "28884f83d0471d470c90760d03032ff72984248f2a9f3738367b0efeede8eed3",
+      "record/tool/ordinary_shadow_observations.py": "7e707cf98d1eb0e1dc6f625bd76daa5f781dd971c75f80b90dfdbb40f9b571cf",
+      "record/tool/patch_ordinary_shadow.py": "13f533503b68174253e5ef5b0d22da27ff0dafc3255fc84e1ff9dbb20531c81b",
+      "record/tool/play_record.py": "a50f28b9f78bbf3d03f6daf9de3526fa3a6dc647a5185f8e60a38671d5332d0c",
+      "record/tool/post.py": "1f0bc7f690edbebdcf7b2772ed505fb7f9d8872be48156a03533b71c17c8d6c5",
+      "record/tool/prepare_persistence_worker.py": "9c0716ac439fb2778bc122df7197341e5a0dd2c402f8fe58ba30f2b54db31a4c",
+      "record/tool/record_actor": "5ae8cc047464c904de1a3798618b14b32cbadfea5b5bf5dd65b5300d1901b8ba",
+      "record/tool/record_actor.c": "e096ea725b6903e1e2b3bebc317078c1f51f73e79b83aa242c8da868fb263f7a",
+      "record/tool/render_fence": "7bc57ba05112683d33434a10daa8c21287e0a2a9d3dcde7103296e312d41f38a",
+      "record/tool/run_ordinary_movement_pairs.py": "5cd425f07d5439bed6c96014f5c78148316c210446c89f10d6d02096fe49c8ef",
+      "record/tool/run_th07_shadow_credit.py": "36dc6baf2b565802925afcee0db8fa9e992c960b32f0b3848d5e8df8533568a8",
+      "record/tool/start.sh": "6d1473adee90cb6c2a26fdb3b2c514ef9e15dd69ff8de7dda51c5f4dd4465595",
+      "record/tool/verify_record.py": "89f10c9593c3c76cd271107a5bee4c1c7910c49826aed9bfadff81292fce1681"
+    }
+  },
+  "initial_state": "Normal Reimu A, two spare lives and three bombs. Zero continues.",
+  "lanes": [
+    {
+      "action_history": "none",
+      "arm": "parent",
+      "budget_ms": 1500,
+      "host": "accelerator",
+      "native_rank": 1,
+      "physical_cpu_ids": [
+        10,
+        12,
+        14
+      ],
+      "role": "train",
+      "seed": 21770614,
+      "sha256": "a6e1dec1625af50e214f141a4e405795fbdae905d78c4b887e423de0bca6a77e",
+      "shadow_arm_tick": 128
+    }
+  ],
+  "measurement": {
+    "arm_tick": 128,
+    "channels": [
+      "primary exact read-age one",
+      "one second physical read at native commit of the same write if needed; both reads match their gray and HUD bytes, server sequence unchanged",
+      "before-forward and before-command separately"
+    ],
+    "duplicate_read_age": "Use latest ordinal with same verified observed read tick that was published before the specific deadline. Do not select by pixel agreement.",
+    "exact_consumer_smoke_sha256": "13bc2a3480bc9d3abd7237c4389215779ca928753b8ca2e1d318b465d00ac264",
+    "external_consumer": "Immediately preceding model forward, actual legacy actor opens expected four-cell atomic ring inode for native tick t-1, reads entire 13944-byte packet, verifies header/word clocks, records digest and completion time. No wait or replacement. Independently match exact receipt and raw gray/HUD bytes against server and native logs. Only legacy input reaches actor.",
+    "first_tick": 132,
+    "last_tick": "last playable Stage1 decision",
+    "original_action_input": "Legacy gray and absolute difference against preceding real camera only",
+    "producer_limits": "Max 22000 original display ordinals, 600s, 160000 X events, 48 MiB compact selected frame body, 120 MiB combined raw. Sealed per-read member offset and both original/corrected proof; if cap encountered record missing.",
+    "publication": "XRecord order of original drawable MIT-SHM write and observer XGetImage, stable before/after native clock and original consumed/previous words, post-rename CLOCK_MONOTONIC certificate",
+    "raw_cap_bytes": 125829120,
+    "reporting": "Every eligible Stage1 decision from tick132 until actual terminal or verified Stage transition, all unavailable rows retained; earlier 132\u20132528 common interval analyzed separately.",
+    "semantics": "Read age is stage tick at decision minus native stage tick during the entire physical read. Internal render or simulation age unobserved.",
+    "step": 4,
+    "timing": [
+      "immediately before legacy actor_forward invocation",
+      "immediately before sending legacy action"
+    ]
+  },
+  "role": "train",
+  "runtime_image": {
+    "accelerator": "sha256:e9bb0cd2e582e8b6f841aff4c37f801c83e367cd3457d012f6c69aef0139a475"
+  },
+  "type": "Passive continuous ordinary Game Start"
+}
