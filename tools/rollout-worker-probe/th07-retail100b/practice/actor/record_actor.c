@@ -71,6 +71,21 @@ static void apply(unsigned next) {
     sync_(display,0);oldmask=next;
 }
 static unsigned char reference[192*28], gray[112*96];
+enum { HUD_X=496, HUD_Y=96, HUD_W=64, HUD_H=16, HUD_CHANNELS=3 };
+static unsigned char hud[HUD_CHANNELS*HUD_H*HUD_W];
+
+/* Raw RGB blocks from the same XImage as the playfield. The receipt's stock
+   counters and the color-threshold display audit do not enter these pixels. */
+static void reduce_hud(const XI *im){
+    for(int y=0;y<HUD_H;y++)for(int x=0;x<HUD_W;x++){
+        const unsigned char *a=(const unsigned char*)im->data+(HUD_Y+2*y)*im->stride+(HUD_X+2*x)*4;
+        const unsigned char *b=a+im->stride;
+        for(int c=0;c<HUD_CHANNELS;c++){
+            int channel=2-c;
+            hud[(c*HUD_H+y)*HUD_W+x]=(a[channel]+a[4+channel]+b[channel]+b[4+channel]+2)/4;
+        }
+    }
+}
 static int terminal(XI *im) {
     int n=0,b=0;
     for(int y=0;y<28;y++)for(int x=0;x<192;x++){
@@ -195,7 +210,8 @@ static int positive_argument(const char *s){
     return (int)value;
 }
 int main(int argc, char **argv){
-    if(argc!=3){fprintf(stderr,"Expected starting-spares and engineering action cap\n");return 1;}
+    int include_hud=argc==4 && strcmp(argv[3],"--rgb-stock-hud")==0;
+    if(argc!=3 && !include_hud){fprintf(stderr,"Expected starting-spares, action cap, and optional --rgb-stock-hud\n");return 1;}
     int starting_spares=positive_argument(argv[1]),cap=positive_argument(argv[2]);
     if(starting_spares<0||starting_spares>8||cap<1||cap>20000)return 1;
     int fd=open_game();if(fd<0)return 2;
@@ -275,9 +291,13 @@ int main(int argc, char **argv){
         if(due&&!first_policy_tick)first_policy_tick=t;
         int is_cap=due&&!is_terminal&&t>=first_policy_tick+4u*(uint32_t)cap;
         Packet packet={is_terminal?2:(is_cap?4:1),seq,t,k,stock(im,1),stock(im,0),(uint64_t)last_capture};
-        if(!is_terminal)reduce(im);
+        if(!is_terminal){
+            reduce(im);
+            if(include_hud)reduce_hud(im);
+        }
         if(fwrite(&packet,1,sizeof(packet),stdout)!=sizeof(packet))return 11;
         if(!is_terminal&&fwrite(gray,1,sizeof(gray),stdout)!=sizeof(gray))return 12;
+        if(!is_terminal&&include_hud&&fwrite(hud,1,sizeof(hud),stdout)!=sizeof(hud))return 12;
         fflush(stdout);
         if(is_terminal){apply(0);dump_stage_buffers(fd,&current);destroy_image(im);resume_game();done=1;continue;}
         if(is_cap){

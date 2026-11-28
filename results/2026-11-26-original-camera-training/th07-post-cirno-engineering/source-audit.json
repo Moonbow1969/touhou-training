@@ -1,0 +1,60 @@
+{
+  "status": "Read-only preflight for the route after Cirno and before Letty in TH07 retail 1.00b Normal. Binary, stage script, practice source and a synthetic observer fixture were inspected. No new original was started for this audit.",
+  "selection": {
+    "tool": "Official thprac 2.3.1.1",
+    "user_visible": "Stage 1 / Warp: Stage Portion / Second Half #1",
+    "localized": "道中 / 后半 #1",
+    "inputs": {"mStage":0,"mWarp":1,"mChapter":3,"thPracParam.section":10103},
+    "derivation": "Stage 1 has 2 first-half and 1 second-half entries. CalcSection computes 10000+(0+1)*100+3. THStageWarp(1,3) calls ECLTimeWarp(2,3107), which initializes the current script clocks on both timelines. This choice bypasses the Cirno encounter. Fresh practice time, stock, item state, power and RNG are separate from a genuine uninterrupted Game Start.",
+    "timeline_current_i32": {"timeline0":"0x12fe0fc","timeline1":"0x12fe10c"},
+    "independent_original_boundaries": [
+      {"timeline":0,"script_time":2667,"sub":20,"meaning":"Cirno spawn; already passed by the warp"},
+      {"timeline":0,"script_time":3167,"sub":19,"meaning":"First post-midboss ordinary enemy, x=32 y=-32, 60 script increments after the warp"},
+      {"timeline":1,"script_time":3531,"sub":4,"meaning":"Second timeline begins its ordinary wave"},
+      {"timeline":1,"script_time":5042,"meaning":"Read Reimu-specific preboss message (op8 arg0=0). Around 1935 ECL ticks from the warp."},
+      {"timeline":1,"script_time":5043,"sub":31,"meaning":"Original message wait, then spawn Letty. Dialogue can hold the ECL clock. Compare later native Sub38 first attack separately."}
+    ],
+    "future_qualification": "Freeze menu/HUD and the first actor image, then obtain a stable pair of timeline readbacks after 3107, plus the Sub19 wave or a decoded stage wave matched on camera. Verify the original replay recording index/Stage 1 clock separately. For a prospective road-only cutoff, preregister first actual boss spawn or First Nonspell 1 engagement, with real next policy frame; report each as a named independent boundary. Stage 2 or boss clear are different endpoints."
+  },
+  "native_resources": {
+    "globals_base": "G = u32(0x626278), GameManager at 0x626270, globals offset 8",
+    "fields": {"stage_points":"i32(G+0x24)","whole_credit_point_total":"i32(G+0x28)","point_extends":"i32(G+0x2c)","next_point_threshold":"i32(G+0x30)","spare_lives":"f32(G+0x5c)","bomb_stock":"f32(G+0x68)","continues":"u8(G+0x20)"},
+    "normal_point_thresholds": [50,125,200,300,450,800,1000,1200],
+    "original_PE_witness": "0x433275 and 0x433289 update stage and total point counters after an ITEM_POINT collision. 0x4333ca calls ExtendFromPoints and 0x4333e0 updates point_extends. Direct ITEM_LIFE calls the same inventory routine at 0x4335ba. Original 0x42d847 and 0x42d891 load the spare and Bomb stock respectively. The routine awards one spare below 8, otherwise one Bomb below 8; at both caps the threshold can be crossed without a stock increase.",
+    "practice_setup_side_effect": "The menu writes separate point_total and point_stage. THSetPoint recomputes next_extend_at based on point_extends and advances point_extends while initial total already meets a threshold. That initialization is not an in-play pickup or earned life. Sample an initial baseline on two stable playable frames after release, authorize no optimizer usage until first original confirmation, and retain actual initialized total/next threshold for each source.",
+    "rule_for_label": "An adjacent aligned native tick with equal positive deltas of point_stage and point_total witnesses actual blue-point collection. Threshold crossing additionally needs prior total < prior threshold <= current total and point_extends increasing. Record stock deltas separately and use the full original HUD plus archived motion around the event. Screen score or item disappearance alone is ambiguous; death resets, concurrent stock spend and cap behavior can obscure a net stock change.",
+    "optional_future_item_lineage": "Original ItemManager at 0x575c70, up to 1100 active slots with stride 0x288, x/y f32 at +0x24c/+0x250, item type u8 at +0x27c, in-use u8 at +0x27d. Type1=blue point,3=Bomb,5=direct life. Losing the active bit may mean falling below the field. The collision path also ORs the generic per-replay event flags with 0x40; this generic bit cannot identify the pickup type. This candidate omits the full item array scan, and supplies no label for an isolated stock increase from an unobserved cause."
+  },
+  "opportunity": {
+    "regular_spawns_before_dialogue":151,
+    "sub19_one_hp_random_table_deaths":140,
+    "fixed_small_power_drop_enemies":11,
+    "point_slots_per_32_table_entries":14,
+    "best_case_table_draws":47,
+    "max_table_blue_items_any_initial_phase":22,
+    "interpretation":"Each third eligible enemy death draws once from the 32-entry table. Exhaustively scanning its starting phases bounds the ordinary -1-category enemies' blue-point yield. At Power 128 fixed small-power drops convert to cherry. This is an upper bound on the specified spawn/drop path only. It does not establish every skill- or ECL-triggered reward source. Carry-in points govern how close the player is to the usual first extend at 50. A future known 49-point setup could test the instrument independently of natural-start data, and cannot measure natural extend frequency."
+  },
+  "policy_and_camera_boundary": "All proposed fields are observer-only. The frozen actor samples the same original playfield crop x=32..415, y=16..463 of a 640x480 client, converted to 96x112 grayscale with a 4x4 reduction. The right-side item/stock HUD remains outside actor input but can be archived for independently timestamped validation; joint in-play timing with HUD and an actual new point/extend in this practice setup remains untested.",
+  "reproducibility": {
+    "retail_exe_sha256":"35467eaf8dc7fc85f024f16fb2037255f151cefda33cf4867bc9122aaa2e80ca",
+    "retail_stage1_ecl_sha256":"c443e28b86cb20eeb7613d786c7ff667c2bd39726bf7ffbb38a3c0e354db1b40",
+    "verify_offline":"python verify_retail.py <local verified th07.exe> <ecldata1.ecl from thdat -x7>",
+    "fixture":"cc -std=c11 -O2 -Wall -Wextra -Werror -DPOINT_OBSERVER_TEST point_observer.c -o fixture && ./fixture",
+    "observer_scope":"Standalone Linux C candidate, no production caller. Reads the named th07.exe through an O_RDONLY descriptor and writes a separate local CSV. Two copies must agree, each bracketed by the native tick and globals pointer. A missed interval is unknown. Files and native disappearance are not treated as positive outcomes. Close on the supplied owner marker; a 900-second wall limit or zero stable samples is a technical failure. Compare its observed overhead and extraction sensitivity in an isolated future engineering source before deployment."
+  },
+  "primary_sources": [
+    "https://github.com/touhouworldcup/thprac/blob/55e6ed1336621e3099e7df1138acc360cf0500fa/thprac/src/thprac/thprac_th07.cpp#L294-L306",
+    "https://github.com/touhouworldcup/thprac/blob/55e6ed1336621e3099e7df1138acc360cf0500fa/thprac/src/thprac/thprac_th07.cpp#L340-L357",
+    "https://github.com/touhouworldcup/thprac/blob/55e6ed1336621e3099e7df1138acc360cf0500fa/thprac/src/thprac/thprac_th07.cpp#L413-L422",
+    "https://github.com/touhouworldcup/thprac/blob/55e6ed1336621e3099e7df1138acc360cf0500fa/thprac/src/thprac/thprac_th07.cpp#L762-L768",
+    "https://github.com/touhouworldcup/thprac/blob/55e6ed1336621e3099e7df1138acc360cf0500fa/thprac/src/thprac/thprac_th07.cpp#L843-L856",
+    "https://github.com/touhouworldcup/thprac/blob/55e6ed1336621e3099e7df1138acc360cf0500fa/thprac/src/thprac/thprac_th07.cpp#L1704-L1747",
+    "https://github.com/touhouworldcup/thprac/blob/55e6ed1336621e3099e7df1138acc360cf0500fa/thprac/src/thprac/thprac_th07.h#L12-L35",
+    "https://github.com/touhouworldcup/thprac/blob/55e6ed1336621e3099e7df1138acc360cf0500fa/thprac/src/thprac/thprac_th07.h#L904-L935",
+    "https://github.com/N0zoM1z0/th07/blob/2694946d17ea0fd1c219ffc255292ef9b79c4ade/src/EnemyManager.cpp#L1048-L1068",
+    "https://github.com/N0zoM1z0/th07/blob/2694946d17ea0fd1c219ffc255292ef9b79c4ade/src/ItemManager.cpp#L21-L48",
+    "https://github.com/N0zoM1z0/th07/blob/2694946d17ea0fd1c219ffc255292ef9b79c4ade/src/ItemManager.cpp#L251-L324",
+    "https://github.com/N0zoM1z0/th07/blob/2694946d17ea0fd1c219ffc255292ef9b79c4ade/src/ItemManager.cpp#L367-L377",
+    "https://github.com/N0zoM1z0/th07/blob/2694946d17ea0fd1c219ffc255292ef9b79c4ade/src/GameManager.cpp#L95-L114"
+  ]
+}

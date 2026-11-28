@@ -1,0 +1,7 @@
+# TH07 Normal original route after Cirno
+
+Momentum ran the original TH07 1.00b practice section **Stage Portion / Second Half #1** (official thprac section 10103). The first playable sample had both ECL timelines at 3108 and original starting stock 2 spares, 3 Bombs, and zero point items. The first ordinary wave was at original tick 60 and script time 3167. The passive observer accessed the clock, point counters and inventory for evidence. The actor used the original playfield camera and sampled all four action heads.
+
+The original Letty spawn occurred at tick 2059, and its first nonspell began at 2478. The visible name appeared 30 native ticks later. Three consecutive original cameras independently confirmed it while the same native phase was active. The original carried 2 spares and 0 Bombs at both the phase start and first visible witness. The point count rose from 0 to 24 through 22 observed positive increments before that transition. No point extend was recorded. The stage plus original points source is separate from the action and image stream.
+
+The 4,000 playable tick endpoint is a censor during active play with a real next camera. The prior Momentum attempt ended before learning input or playable exposure because the title glyph was four pixels right of the original matcher. Its setup-only failure, literal title image and original registration are preserved. The retry used a distinct engineering seed with a narrow title translation check. Neither attempt provides a gameplay evaluation or optimizer sample.

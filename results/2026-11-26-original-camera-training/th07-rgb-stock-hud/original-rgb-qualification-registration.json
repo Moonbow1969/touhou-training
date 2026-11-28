@@ -1,0 +1,89 @@
+{
+  "game_sha256": "35467eaf8dc7fc85f024f16fb2037255f151cefda33cf4867bc9122aaa2e80ca",
+  "practice_tool_sha256": "42536217464b3b9ddf27ce9d8f13f07c0a09d510831ead24d19d0882825f7315",
+  "policy_sha256": "a6e1dec1625af50e214f141a4e405795fbdae905d78c4b887e423de0bca6a77e",
+  "actor_sha256": "15ebd0f4f48998d4bebc2f3adf53fa12b667e5a8abce970edf22242791ef497f",
+  "rank": "Normal",
+  "native_rank": 1,
+  "shot": "Reimu A",
+  "starting_power": 128,
+  "continues": 0,
+  "source_kind": "practice",
+  "pinned_lanes": {
+    "private-practice-d": "4,6,8,14"
+  },
+  "driver_sha256": {
+    "learned-worker.py": "78d31a79092a2a8c47e7070e4ca30c91a0b0098e2525b7654f77e819bc6c29a8",
+    "native_input.c": "7b895c062f8b773dc8caa2c162c9496d4134a689f245353c0d1d8ab68f572121",
+    "practice_reset.py": "33dd15441ecd5d2e65690a17261885f8a37d06f19edefb5be567407d28171f1c",
+    "run-roster.py": "d16edff5027ca3ae2cab3486eb65b050d6a6c43f4a91e382c90b85f0f235ecfb",
+    "scenario-glyphs.npz": "87ba3c2ce8960f0b886d5e90a0a10bd7f3de2e3b063635045e171e1c5473a5fe",
+    "spell-monitor": "d77a8b0f6aa3053cd7a961881e58d89d6b2bb7cbfcfa0f12291a666fffb38d1f",
+    "spell-monitor.c": "2e3e86ad432752e88bcf46a184f6d198e152add372a9a11444b4887b6e56fe06",
+    "start.sh": "c17e858bdae9bcc76aba3d1edf456a6cd0b4a15d8e484a53f2f62ba7ad3b997b"
+  },
+  "host_driver_sha256": {
+    "Endeavor": {
+      "learned-worker.py": "78d31a79092a2a8c47e7070e4ca30c91a0b0098e2525b7654f77e819bc6c29a8",
+      "native_input.c": "7b895c062f8b773dc8caa2c162c9496d4134a689f245353c0d1d8ab68f572121",
+      "practice_reset.py": "33dd15441ecd5d2e65690a17261885f8a37d06f19edefb5be567407d28171f1c",
+      "run-roster.py": "d16edff5027ca3ae2cab3486eb65b050d6a6c43f4a91e382c90b85f0f235ecfb",
+      "scenario-glyphs.npz": "87ba3c2ce8960f0b886d5e90a0a10bd7f3de2e3b063635045e171e1c5473a5fe",
+      "spell-monitor": "d77a8b0f6aa3053cd7a961881e58d89d6b2bb7cbfcfa0f12291a666fffb38d1f",
+      "spell-monitor.c": "2e3e86ad432752e88bcf46a184f6d198e152add372a9a11444b4887b6e56fe06",
+      "start.sh": "c17e858bdae9bcc76aba3d1edf456a6cd0b4a15d8e484a53f2f62ba7ad3b997b"
+    }
+  },
+  "stateful_policy": false,
+  "original_rng_controlled": false,
+  "menu_witness_samples": {
+    "standard": "3674d3ded229d1df12c6c2766f64e3eeb266fa5d80e7a7fbac962d567757ef82",
+    "low": "9a1bc0d8f3fbdd77758e507f2d1c124aa27bac894a917bb72b6d373439537339"
+  },
+  "cap_native_elapsed": 256,
+  "observer_contract": "Independent passive scan after practice menu release until the learned worker returns; atomically write spell-monitor-closure.csv. Wall failsafe is an explicit technical interruption. Confirm all present phase samples before last playable.",
+  "role": "engineering",
+  "rows": [
+    {
+      "seed": 21769514,
+      "role": "engineering",
+      "host": "Endeavor",
+      "lane": "private-practice-d",
+      "arm": "parent",
+      "scenario": "letty-2-3",
+      "initial_spares": 2,
+      "initial_bombs": 3,
+      "decision_cap": 64
+    }
+  ],
+  "objective": "64 physical decisions, all four-tick masks consumed, true next frame, frozen playfield-only parent logp/value and independently recomputed synchronized RGB HUD and playfield from X root originals.",
+  "policy_observation": "capture-rgb-stock-hud",
+  "reference_engineering_seed": 21769513,
+  "public_worker_before_witness_sha256": "238889f597fbd616838a0c22b0a6c30bb840297dac2ca62ed0fa06cfa87176bb",
+  "actor_source_sha256": "73b6fb085c0e5da20f4a7cc0798af3c2351f488116e9f4fade5a4e8f77c88105",
+  "actor_local_headers": {
+    "native_input.c": "7b895c062f8b773dc8caa2c162c9496d4134a689f245353c0d1d8ab68f572121",
+    "archive.h": "f22f24aa1c1e2c79850f75e237094f768a42714b58d3a337e0a340569ec2eafb"
+  },
+  "synchronized_original_x_capture_decisions": [
+    0,
+    16,
+    48
+  ],
+  "rgb_roi": {
+    "source_xywh": [
+      496,
+      96,
+      128,
+      32
+    ],
+    "type": "uint8",
+    "output_chw": [
+      3,
+      16,
+      64
+    ],
+    "downsample": "2x2 integer RGB average rounded half up"
+  },
+  "captured_hud_used_as_policy_input": false
+}

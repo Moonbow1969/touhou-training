@@ -130,6 +130,8 @@ def run(args):
         if args.worker:
             env=dict(os.environ,TH07_PRACTICE_CONTAINER=name,TH07_DISPLAY=":73",TH07_STOCK=str(spares)+","+str(bombs),
                      TH07_SCENARIO=args.scenario,TH07_EVIDENCE=str(out),TH07_WSL=args.wsl or "")
+            if args.actor:
+                env["TH07_PRACTICE_ACTOR_FILE"] = str(args.actor.resolve())
             worker=subprocess.Popen(args.worker,env=env)
             until=time.monotonic()+45
             while not(out/"worker-ready").exists():
