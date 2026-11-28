@@ -6,6 +6,7 @@ from pathlib import Path
 
 import numpy as np
 import torch
+from torch.nn import functional as F
 
 from scripts.audit_th07_normal_letty_reach import load
 from scripts.th07_hud_actor import HudActorCritic
@@ -16,13 +17,15 @@ from scripts.th08_progress_reward import GAMMA
 from scripts.train_full_resolution_camera_ppo import CameraActorCritic, CameraPolicy, chosen, logits_on
 from scripts.train_th07_curriculum_ppo import crossfit, returns
 from scripts.train_th07_route_hud_ppo import FIELD, HUD_SHAPE, PackedPolicy, swap_diagnostic
-from scripts.train_th08_normal_current_ppo import optimize
+from scripts.train_th08_normal_current_ppo import BATCH, MICROBATCH, optimize
 
 
 SEED = 21750300
 KL_CAP = .01
 KL_TARGET = .004
 RATES = (1.5e-5, 3e-5, 6e-5)
+BOMB_RATE = 1.2e-4
+BOMB_ENTROPY = .008
 STAGE_LENGTH = 10694
 PHASES = ("nonspell2_sub39", "normal_final_spell_id7")
 ROSTERS = {"grayscale": tuple(range(21750301, 21750309)), "rgb": tuple(range(21750321, 21750337))}
@@ -110,6 +113,7 @@ def unpack(folder, raw, row, registration_sha, actor, device, use_hud):
     visual = np.concatenate(latent).astype(np.float64)
     return dict(seed=row["seed"], scene="letty_lingering_cold", boundary=None, discounts=discounts,
                 active=torch.from_numpy(pure), reward=reward, y=returns(reward, 0, discounts), vision=visual,
+                can_cast=torch.from_numpy(bomb > 0),
                 conditioned=np.column_stack((visual, spare, bomb, tick / STAGE_LENGTH)),
                 tensors=(packed, torch.from_numpy(a), torch.from_numpy(old_lp.sum(1).astype(np.float32)), torch.cat(heads, 1)),
                 audit=dict(seed=row["seed"], decisions=len(a), actual_key_matched=int(pure.sum()), outcome=measures["outcome"],
@@ -117,8 +121,64 @@ def unpack(folder, raw, row, registration_sha, actor, device, use_hud):
                            verified_progress=advances, max_logp_error=lp_error, max_value_error=v_error))
 
 
-def train(index, study, parent, output, warm=None):
+def optimize_bomb(actor, packed, device, eligible):
+    observations, actions, _, advantage, returns_to_go, old_logits = packed
+    old_bomb = old_logits[:, -2:]
+    old_logp = old_bomb.log_softmax(1).gather(1, actions[:, 3:4])[:, 0]
+    # Compare exact logits using the same model batch partition before and after.
+    # The archived trajectories were individually forwarded with different tail sizes.
+    move, focus, shot, _, _ = logits_on(actor, observations, device)
+    center, scale = advantage[eligible].mean(), advantage[eligible].std(unbiased=False).clamp(min=1e-7)
+    advantage = (advantage - center) / scale
+    optimizer = torch.optim.Adam(actor.parameters(), lr=BOMB_RATE, eps=1e-5)
+    result = []
+    for i in range(3):
+        previous = {name: value.detach().clone() for name, value in actor.state_dict().items()}
+        batches = torch.randperm(len(observations)).split(BATCH)
+        losses = []
+        for batch in batches:
+            optimizer.zero_grad(set_to_none=True)
+            actor_count = max(1, int(eligible[batch].sum()))
+            mean_loss = 0.
+            for selected in batch.split(MICROBATCH):
+                *_, logits, value = actor(observations[selected].to(device).float() / 255)
+                logp = logits.log_softmax(1)
+                choice = actions[selected, 3:4].to(device)
+                admitted = eligible[selected].to(device)
+                ratio = (logp.gather(1, choice)[:, 0] - old_logp[selected].to(device))[admitted].exp()
+                adv = advantage[selected].to(device)[admitted]
+                surrogate = torch.minimum(ratio * adv, ratio.clamp(.9, 1.1) * adv).sum()
+                negative_entropy = (logp.exp() * logp)[admitted].sum()
+                critic = F.smooth_l1_loss(value[:, 0], returns_to_go[selected].to(device))
+                loss = (-surrogate + BOMB_ENTROPY * negative_entropy) / actor_count + .25 * critic * len(selected) / len(batch)
+                loss.backward()
+                mean_loss += float(loss.detach())
+            torch.nn.utils.clip_grad_norm_(actor.parameters(), .5)
+            optimizer.step()
+            losses.append(mean_loss)
+        *new, value = logits_on(actor, observations, device)
+        for old, candidate in zip((move, focus, shot), new[:-1], strict=True):
+            require(torch.equal(candidate, old), "The Bomb-only update altered an unrelated action head")
+        bomb = new[-1]
+        kl = float(F.kl_div(bomb.log_softmax(1)[eligible], old_bomb.softmax(1)[eligible], reduction="batchmean"))
+        accepted = -1e-7 <= kl <= KL_CAP
+        row = dict(epoch=i+1, joint_kl=kl, accepted=accepted, optimizer_steps=len(batches),
+                   mean_loss=float(np.mean(losses)), critic_rmse=float((value[:, 0]-returns_to_go).square().mean().sqrt()),
+                   parent_mean_stocked_bomb_probability=float(old_bomb.softmax(1)[eligible, 1].mean()),
+                   candidate_mean_stocked_bomb_probability=float(bomb.softmax(1)[eligible, 1].mean()))
+        print(json.dumps(row), flush=True)
+        result.append(row)
+        if not accepted:
+            actor.load_state_dict(previous)
+            break
+    if not any(row["accepted"] for row in result):
+        raise ValueError("The fixed Bomb-only update exceeded its preregistered KL cap")
+    return result
+
+
+def train(index, study, parent, output, warm=None, *, bomb_only=False):
     uses_hud = warm is not None
+    require(not bomb_only or uses_hud, "The isolated Bomb experiment starts from the verified visible-stock initialization")
     kind = "rgb" if uses_hud else "grayscale"
     manifest = load(index)
     registration = study / "registration.json"
@@ -165,24 +225,30 @@ def train(index, study, parent, output, warm=None):
             "Require independent original phase or transition-stock variation before a boss policy update")
     diagnostics = crossfit(data)
     batch = tuple(torch.cat(parts) for parts in zip(*(row["packed"] for row in data), strict=True))
-    mask = torch.cat([row["active"] for row in data])
+    mask = torch.cat([row["active"] & row["can_cast"] if bomb_only else row["active"] for row in data])
+    require(mask.any(), "No eligible original actions remain")
     output.mkdir(parents=True, exist_ok=False)
     protocol = dict(parent_sha256=PARENT, input_mode=kind, source_receipts_sha256=sha(index), registration_sha256=sha(registration),
                     enrolled=list(ROSTERS[kind]), train_credits=[row["audit"] for row in data], excluded=excluded,
-                    critic_crossfit=diagnostics, discount=GAMMA, lambda_gae=.985, seed=SEED, rate_candidates=list(RATES),
-                    joint_kl_cap=KL_CAP, minimum_target_kl=KL_TARGET,
+                    critic_crossfit=diagnostics, discount=GAMMA, lambda_gae=.985, seed=SEED,
+                    rate_candidates=[BOMB_RATE] if bomb_only else list(RATES), joint_kl_cap=KL_CAP,
+                    minimum_target_kl=None if bomb_only else KL_TARGET,
+                    actor_objective="Bomb only, pure native windows with positive actual stock" if bomb_only else "All four sampled action heads",
+                    bomb_entropy_coefficient=BOMB_ENTROPY if bomb_only else None,
                     phase_reward="Original Sub39 and ID7 add 0.5 each, genuine Stage Clear adds 1 with remaining-life terminal utility. Score-menu spell captures and Bomb spend receive no separate boss reward.")
     (output / "protocol.json").write_text(json.dumps(protocol, sort_keys=True, indent=2) + "\n", encoding="utf-8")
     initial = {key: value.detach().clone() for key, value in actor.state_dict().items()}
     best = None
     attempts = []
-    for rate in RATES:
+    for rate in (BOMB_RATE,) if bomb_only else RATES:
         actor.load_state_dict(initial)
         torch.manual_seed(SEED)
         try:
-            history = optimize(actor, batch, device, kl_cap=KL_CAP, actor_mask=mask, learning_rate=rate)
+            history = (optimize_bomb(actor, batch, device, mask) if bomb_only else
+                       optimize(actor, batch, device, kl_cap=KL_CAP, actor_mask=mask, learning_rate=rate))
         except ValueError as exc:
             attempts.append(dict(rate=rate, rejected=str(exc)))
+            print(json.dumps(attempts[-1]), flush=True)
             continue
         last = [row for row in history if row["accepted"]][-1]
         attempts.append(dict(rate=rate, epochs=history))
@@ -219,5 +285,6 @@ if __name__ == "__main__":
     for name in ("index", "study", "parent", "output"):
         parser.add_argument(name, type=Path)
     parser.add_argument("--hud-fit", type=Path)
+    parser.add_argument("--bomb-only", action="store_true")
     args = parser.parse_args()
-    train(args.index, args.study, args.parent, args.output, args.hud_fit)
+    train(args.index, args.study, args.parent, args.output, args.hud_fit, bomb_only=args.bomb_only)
