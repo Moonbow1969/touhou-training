@@ -86,8 +86,9 @@ def camera_pair(study, prefix, pivot=None):
         rows = decisions(study / "source/decisions.ndjson")
         offset = pivot["index"] - selected["index"]
         keys = ("index", "tick", "camera_sha256")
-        require(selected["index"] == 0 and frozen_prior == anchor_pixels[:GRAY_BYTES] and
-                0 <= offset < len(rows) and all(rows[0][k] == selected[k] for k in keys) and
+        zero_difference = selected["index"] == 0 and frozen_prior == anchor_pixels[:GRAY_BYTES]
+        require(0 <= offset < len(rows) and (offset > 0 or zero_difference) and
+                all(rows[0][k] == selected[k] for k in keys) and
                 all(rows[offset][k] == pivot[k] for k in keys), "Reference pivot differs from its original camera ledger")
         with (study / "source/original-gray-hud.bin").open("rb") as tape:
             require(tape.read(ORIGINAL_CAMERA_BYTES) == anchor_pixels,
@@ -179,7 +180,9 @@ def verify_binding(row, base):
                              observed_native_ticks=branch["observed_native_ticks"]))
     return dict(seed=result["seed"], group=row["source_group"], tick=state["tick"],
                 camera=state["camera_sha256"], prefix_sha256=row["prefix_sha256"],
-                x=x, hud=hud, miss=miss, duration=tick, followup=followup)
+                x=x, hud=hud, miss=miss, duration=tick, followup=followup,
+                reference_miss_lookback=protocol.get("reference_miss_lookback"),
+                actual_reference_first_miss=result["natural"]["alive_until_tick"] if pivot is not None else None)
 
 
 class DirectionHazard(nn.Module):
@@ -198,7 +201,8 @@ def fold_fit(features, miss, ticks, groups, train, evaluate):
     # Standardization and optimizer weights are computed exclusively from this fold's training credits.
     x = features[train]
     mean = x.mean(0)
-    std = x.std(0, unbiased=False).clamp_min(0.03)
+    spread = x.std(0, unbiased=False)
+    std = spread.clamp_min(0.03)
     x = (x - mean) / std
     group_sizes = Counter(groups[train].tolist())
     weights = torch.tensor([1 / group_sizes[g] for g in groups[train].tolist()], dtype=torch.float32)
@@ -220,12 +224,29 @@ def fold_fit(features, miss, ticks, groups, train, evaluate):
         survival = F.logsigmoid(-model((features[evaluate] - mean) / std)).cumsum(-1).exp()
         risk = (1 - survival[..., -1]).numpy()
         restricted_time = (BIN * (1 + survival[..., :-1].sum(-1))).numpy()
-    return risk, restricted_time
+    fit_record = dict(training_snapshot_count=len(train), training_varying_features=int((spread > 1e-7).sum()),
+                      learned_visual_weight_l2=float(model.movement.weight.detach().norm()))
+    return risk, restricted_time, fit_record
 
 
 def pair_rank(preference, miss):
     differences = preference[~miss, None] - preference[miss]
     return float(((differences > 0) + 0.5 * (differences == 0)).mean()) if differences.size else None
+
+
+def calibration(risk, miss):
+    scores, observed = risk.flatten(), miss.flatten()
+    clipped = scores.clip(1e-7, 1 - 1e-7)
+    bins = []
+    for lower, upper in zip((0, .25, .5, .75), (.25, .5, .75, 1.01), strict=True):
+        held = (lower <= scores) & (scores < upper)
+        if np.any(held):
+            bins.append(dict(bounds=[lower, min(upper, 1.0)], count=int(held.sum()),
+                             mean_risk=float(scores[held].mean()), realized_rate=float(observed[held].mean())))
+    return dict(directions=len(scores), mean_risk=float(scores.mean()), realized_rate=float(observed.mean()),
+                brier=float(np.square(scores - observed).mean()),
+                negative_log_likelihood=float(-np.where(observed, np.log(clipped), np.log1p(-clipped)).mean()),
+                reliability_bins=bins)
 
 
 def evaluate_cohort(data, parent):
@@ -245,7 +266,7 @@ def evaluate_cohort(data, parent):
     for group in sorted(set(groups.tolist())):
         train = np.flatnonzero(groups != group)
         test = np.flatnonzero(groups == group)
-        risk, times = fold_fit(features, torch.from_numpy(miss), ticks, groups, train, test)
+        risk, times, fit_record = fold_fit(features, torch.from_numpy(miss), ticks, groups, train, test)
         rows = [dict(seed=data[i]["seed"], native_tick=data[i]["tick"], miss=miss[i].tolist(),
                      observed_time=ticks[i].tolist(), predicted_miss_by_64=risk[j].tolist(),
                      predicted_restricted_ticks=times[j].tolist(), parent_movement_logits=frozen_preference[i].tolist(),
@@ -255,7 +276,8 @@ def evaluate_cohort(data, parent):
         summary = {key: float(np.mean([r[key] for r in mixed])) if mixed else None
                    for key in ("model_pair_accuracy", "parent_pair_accuracy")}
         folds.append(dict(original_source_group=group, training_groups=sorted(set(groups[train].tolist())),
-                          mixed_snapshot_count=len(mixed), snapshots=rows, **summary))
+                          chance_pair_accuracy=0.5 if mixed else None, calibration_h64=calibration(risk, miss[test]),
+                          mixed_snapshot_count=len(mixed), snapshots=rows, **fit_record, **summary))
     scored = [r for r in folds if r["mixed_snapshot_count"]]
     means = {key: float(np.mean([r[key] for r in scored])) for key in ("model_pair_accuracy", "parent_pair_accuracy")}
     return dict(max_frozen_representation_error=delta, folds=folds, mixed_source_macro=means)
@@ -280,7 +302,9 @@ def run(manifest, expected_sha, parent, output):
                                                  b["first_native_miss_relative_tick"] > HORIZON
                                                  for r in data for b in r["followup"]),
                   source_outcomes=[dict(seed=r["seed"], source_group=r["group"], native_tick=r["tick"],
-                                        camera_sha256=r["camera"], directions=r["followup"]) for r in data],
+                                        camera_sha256=r["camera"], directions=r["followup"],
+                                        reference_miss_lookback=r["reference_miss_lookback"],
+                                        actual_reference_first_miss=r["actual_reference_first_miss"]) for r in data],
                   horizon_native_ticks=HORIZON, hazard_bin_ticks=BIN, steps_per_fold=STEPS,
                   method="Frozen gray/diff features plus true RGB HUD, group-balanced discrete-time hazard; "
                          "leave one original credit out, score safe-vs-miss ranking within each snapshot.",
