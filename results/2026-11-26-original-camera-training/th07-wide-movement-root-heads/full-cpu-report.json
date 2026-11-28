@@ -1,0 +1,591 @@
+{
+  "all_physical_camera_rows": 6534,
+  "benchmark_conditions": {
+    "device": "batch-one local Windows CPU",
+    "excludes": "native camera, packet transfer, sampling and input application",
+    "torch": "2.5.1+cu124",
+    "torch_threads": 1,
+    "warmup": 40
+  },
+  "benchmarks": {
+    "root": {
+      "bare_forward": {
+        "median_ms": 9.011,
+        "n": 600,
+        "p95_ms": 9.418025,
+        "p99_ms": 9.562800999999999
+      },
+      "causal_cache_and_forward": {
+        "median_ms": 9.11055,
+        "n": 600,
+        "p95_ms": 9.507425,
+        "p99_ms": 9.711839
+      }
+    },
+    "transplant": {
+      "bare_forward": {
+        "median_ms": 9.6256,
+        "n": 600,
+        "p95_ms": 10.05293,
+        "p99_ms": 10.288680999999999
+      },
+      "causal_cache_and_forward": {
+        "median_ms": 9.8296,
+        "n": 600,
+        "p95_ms": 10.305075,
+        "p99_ms": 10.503666
+      }
+    },
+    "wide": {
+      "bare_forward": {
+        "median_ms": 18.46495,
+        "n": 600,
+        "p95_ms": 19.175829999999998,
+        "p99_ms": 19.516967
+      },
+      "causal_cache_and_forward": {
+        "median_ms": 18.74805,
+        "n": 600,
+        "p95_ms": 19.461825,
+        "p99_ms": 19.753918000000002
+      }
+    }
+  },
+  "cache_source_sha256": "0164edd939adaa44af5cda28fc40ea53a78a2c155b1216391df73211fa964dc3",
+  "compatible_input": "(float32[N,2,112,96] normalized camera with causal absolute t\u22124 difference; float32[N,3,128] tokens; bool[N,3] present)",
+  "compatible_output": "movement:9, root focus:2, root shoot:2, root bomb:2, root critic:1, current wide token:128",
+  "elapsed_seconds": 776.3589999999385,
+  "frozen_torchscript_sha256": "75fedab3ee63be541c4d11fd2f2469b45ff03cbe53fa7087fd7ac01152ed3298",
+  "full_history_rows": 6510,
+  "native_cases_launched": 0,
+  "original_scope_sha256": "0ca41ffe1969c27606e7fb6c710e8228bf65811acfdd410a428b5d5fd1d058a3",
+  "originals": [
+    {
+      "exact_native_cache_rows": 1663,
+      "full_history_rows": 1657,
+      "host": "accelerator",
+      "live_vs_retrospective_signed_float_delta_max": 5.960464477539063e-08,
+      "original_camera_rows": 1663,
+      "original_trace_sha256": "10890479b06697b941f9b348e41cd804a525cc78360918a4e80a85dc83392e3c",
+      "retrospective_tensor_rows": 1663,
+      "role": "train",
+      "scopes": {
+        "all": {
+          "focus_probability": {
+            "root": 0.4389438331127167,
+            "transplant": 0.4389438331127167,
+            "wide": 0.19007720053195953
+          },
+          "focus_tv_transplant_vs_wide": 0.2677185535430908,
+          "independent_open_loop_movement_switch": {
+            "root": 0.7473630905151367,
+            "transplant": 0.7347986102104187,
+            "wide": 0.7347986102104187
+          },
+          "rows": 1657,
+          "start_end_ticks": [
+            28,
+            6652
+          ]
+        },
+        "early_before_2000": {
+          "focus_probability": {
+            "root": 0.40597280859947205,
+            "transplant": 0.40597280859947205,
+            "wide": 0.11423531174659729
+          },
+          "focus_tv_transplant_vs_wide": 0.3022802770137787,
+          "independent_open_loop_movement_switch": {
+            "root": 0.7373263239860535,
+            "transplant": 0.7661129236221313,
+            "wide": 0.7661129236221313
+          },
+          "rows": 493,
+          "start_end_ticks": [
+            28,
+            1996
+          ]
+        },
+        "first_384_from_verified_letty": {
+          "focus_probability": {
+            "root": 0.950855553150177,
+            "transplant": 0.950855553150177,
+            "wide": 0.9504154324531555
+          },
+          "focus_tv_transplant_vs_wide": 0.04935537651181221,
+          "independent_open_loop_movement_switch": {
+            "root": 0.6865372061729431,
+            "transplant": 0.6698140501976013,
+            "wide": 0.6698140501976013
+          },
+          "rows": 96,
+          "start_end_ticks": [
+            5952,
+            6332
+          ]
+        },
+        "late_from_4000": {
+          "focus_probability": {
+            "root": 0.516102135181427,
+            "transplant": 0.516102135181427,
+            "wide": 0.337362676858902
+          },
+          "focus_tv_transplant_vs_wide": 0.21190299093723297,
+          "independent_open_loop_movement_switch": {
+            "root": 0.7282066345214844,
+            "transplant": 0.6669918298721313,
+            "wide": 0.6669918298721313
+          },
+          "rows": 664,
+          "start_end_ticks": [
+            4000,
+            6652
+          ]
+        },
+        "mid_2000_to_3999": {
+          "focus_probability": {
+            "root": 0.368987113237381,
+            "transplant": 0.368987113237381,
+            "wide": 0.0692620798945427
+          },
+          "focus_tv_transplant_vs_wide": 0.3077637851238251,
+          "independent_open_loop_movement_switch": {
+            "root": 0.7826989889144897,
+            "transplant": 0.7939701080322266,
+            "wide": 0.7939701080322266
+          },
+          "rows": 500,
+          "start_end_ticks": [
+            2000,
+            3996
+          ]
+        }
+      },
+      "seed": 21770633,
+      "source_sha256": "637c969dda9c34d535531a41e4b14fad82fcdbeee6d0dc809b3aad04a06389d0",
+      "verified_letty_glyph": {
+        "three_contiguous_witnesses": [
+          {
+            "gray_sha256": "a6a195c83265aa5d7e10770158e50c8075367d06ef972c31dcd0d1e32bd35d37",
+            "score": 0.966552580288911,
+            "tick": 5952
+          },
+          {
+            "gray_sha256": "ab902b85a11a265fe37ce97806393731447adcc58b50bd26cb6c5c439d4f44ec",
+            "score": 0.9667513008837303,
+            "tick": 5956
+          },
+          {
+            "gray_sha256": "71896624321ac076beeaa2a1e6998306d64c4889ebe9f8975e690e6a2f75ead4",
+            "score": 0.9507011702258579,
+            "tick": 5960
+          }
+        ],
+        "tick": 5952
+      }
+    },
+    {
+      "exact_native_cache_rows": 1245,
+      "full_history_rows": 1239,
+      "host": "accelerator",
+      "live_vs_retrospective_signed_float_delta_max": 5.960464477539063e-08,
+      "original_camera_rows": 1245,
+      "original_trace_sha256": "a6191cbd4f8693676a4cc1a3a428c45a47c1fe523c5c86b17df6bc45068a7811",
+      "retrospective_tensor_rows": 1245,
+      "role": "train",
+      "scopes": {
+        "all": {
+          "focus_probability": {
+            "root": 0.5017114281654358,
+            "transplant": 0.5017114281654358,
+            "wide": 0.16953498125076294
+          },
+          "focus_tv_transplant_vs_wide": 0.34814703464508057,
+          "independent_open_loop_movement_switch": {
+            "root": 0.790463924407959,
+            "transplant": 0.7780951857566833,
+            "wide": 0.7780951857566833
+          },
+          "rows": 1239,
+          "start_end_ticks": [
+            28,
+            4980
+          ]
+        },
+        "early_before_2000": {
+          "focus_probability": {
+            "root": 0.5035226941108704,
+            "transplant": 0.5035226941108704,
+            "wide": 0.15184751152992249
+          },
+          "focus_tv_transplant_vs_wide": 0.35927876830101013,
+          "independent_open_loop_movement_switch": {
+            "root": 0.7719832062721252,
+            "transplant": 0.7551704049110413,
+            "wide": 0.7551704049110413
+          },
+          "rows": 493,
+          "start_end_ticks": [
+            28,
+            1996
+          ]
+        },
+        "late_from_4000": {
+          "focus_probability": {
+            "root": 0.44795581698417664,
+            "transplant": 0.44795581698417664,
+            "wide": 0.0772574171423912
+          },
+          "focus_tv_transplant_vs_wide": 0.37681710720062256,
+          "independent_open_loop_movement_switch": {
+            "root": 0.8318268060684204,
+            "transplant": 0.8078732490539551,
+            "wide": 0.8078732490539551
+          },
+          "rows": 246,
+          "start_end_ticks": [
+            4000,
+            4980
+          ]
+        },
+        "mid_2000_to_3999": {
+          "focus_probability": {
+            "root": 0.5263733863830566,
+            "transplant": 0.5263733863830566,
+            "wide": 0.232375368475914
+          },
+          "focus_tv_transplant_vs_wide": 0.32306548953056335,
+          "independent_open_loop_movement_switch": {
+            "root": 0.7883352637290955,
+            "transplant": 0.7860482335090637,
+            "wide": 0.7860482335090637
+          },
+          "rows": 500,
+          "start_end_ticks": [
+            2000,
+            3996
+          ]
+        }
+      },
+      "seed": 21770635,
+      "source_sha256": "fa63dbadf493c021b285453eaaf0f1981e85b0875bb18c73052ea3f6f8a370b8",
+      "verified_letty_glyph": null
+    },
+    {
+      "exact_native_cache_rows": 1548,
+      "full_history_rows": 1542,
+      "host": "endeavor",
+      "live_vs_retrospective_signed_float_delta_max": 5.960464477539063e-08,
+      "original_camera_rows": 1548,
+      "original_trace_sha256": "5279bab38b8708515e4e680c8d897daac602472d3bfc72711304ad5263e78fd7",
+      "retrospective_tensor_rows": 1548,
+      "role": "train",
+      "scopes": {
+        "all": {
+          "focus_probability": {
+            "root": 0.4495638608932495,
+            "transplant": 0.4495638608932495,
+            "wide": 0.20823924243450165
+          },
+          "focus_tv_transplant_vs_wide": 0.2769492268562317,
+          "independent_open_loop_movement_switch": {
+            "root": 0.728976845741272,
+            "transplant": 0.6948920488357544,
+            "wide": 0.6948920488357544
+          },
+          "rows": 1542,
+          "start_end_ticks": [
+            28,
+            6192
+          ]
+        },
+        "early_before_2000": {
+          "focus_probability": {
+            "root": 0.41230884194374084,
+            "transplant": 0.41230884194374084,
+            "wide": 0.09564608335494995
+          },
+          "focus_tv_transplant_vs_wide": 0.3261466920375824,
+          "independent_open_loop_movement_switch": {
+            "root": 0.6998757719993591,
+            "transplant": 0.6816989183425903,
+            "wide": 0.6816989183425903
+          },
+          "rows": 493,
+          "start_end_ticks": [
+            28,
+            1996
+          ]
+        },
+        "first_384_from_verified_letty": {
+          "focus_probability": {
+            "root": 0.917794942855835,
+            "transplant": 0.917794942855835,
+            "wide": 0.9293169975280762
+          },
+          "focus_tv_transplant_vs_wide": 0.06238400191068649,
+          "independent_open_loop_movement_switch": {
+            "root": 0.6820332407951355,
+            "transplant": 0.5352275371551514,
+            "wide": 0.5352275371551514
+          },
+          "rows": 68,
+          "start_end_ticks": [
+            5924,
+            6192
+          ]
+        },
+        "late_from_4000": {
+          "focus_probability": {
+            "root": 0.4305756688117981,
+            "transplant": 0.4305756688117981,
+            "wide": 0.2355051189661026
+          },
+          "focus_tv_transplant_vs_wide": 0.25006580352783203,
+          "independent_open_loop_movement_switch": {
+            "root": 0.721960186958313,
+            "transplant": 0.6624925136566162,
+            "wide": 0.6624925136566162
+          },
+          "rows": 549,
+          "start_end_ticks": [
+            4000,
+            6192
+          ]
+        },
+        "mid_2000_to_3999": {
+          "focus_probability": {
+            "root": 0.5071463584899902,
+            "transplant": 0.5071463584899902,
+            "wide": 0.28931811451911926
+          },
+          "focus_tv_transplant_vs_wide": 0.2579585611820221,
+          "independent_open_loop_movement_switch": {
+            "root": 0.7653749585151672,
+            "transplant": 0.7434751987457275,
+            "wide": 0.7434751987457275
+          },
+          "rows": 500,
+          "start_end_ticks": [
+            2000,
+            3996
+          ]
+        }
+      },
+      "seed": 21770634,
+      "source_sha256": "25a5ca6c5f136e073ede90e9cd026413caf4ebd0e6e977333cbd2ea69ca0954c",
+      "verified_letty_glyph": {
+        "three_contiguous_witnesses": [
+          {
+            "gray_sha256": "fec11df3d22e46d34f18d374f7b2c02491f87251728fa85409984497dca8731b",
+            "score": 0.9753225597324309,
+            "tick": 5924
+          },
+          {
+            "gray_sha256": "4a752fe9bf583b4f864099e5a1de01bae8b23f2bc118a5072fe3861b266e79cc",
+            "score": 0.9780637102070442,
+            "tick": 5928
+          },
+          {
+            "gray_sha256": "59aa8e370fdf701357f1dad22a75de49ace048d0a568dd932016e25f4c88308a",
+            "score": 0.9788402010433933,
+            "tick": 5932
+          }
+        ],
+        "tick": 5924
+      }
+    },
+    {
+      "exact_native_cache_rows": 2078,
+      "full_history_rows": 2072,
+      "host": "endeavor",
+      "live_vs_retrospective_signed_float_delta_max": 5.960464477539063e-08,
+      "original_camera_rows": 2078,
+      "original_trace_sha256": "9db357a49a6dc7d0bee979d1d4e59b2d4cfb54315e47c3e017e94afb5b2c0db6",
+      "retrospective_tensor_rows": 2078,
+      "role": "train",
+      "scopes": {
+        "all": {
+          "focus_probability": {
+            "root": 0.570651113986969,
+            "transplant": 0.570651113986969,
+            "wide": 0.30131199955940247
+          },
+          "focus_tv_transplant_vs_wide": 0.29599860310554504,
+          "independent_open_loop_movement_switch": {
+            "root": 0.7572039365768433,
+            "transplant": 0.6888477802276611,
+            "wide": 0.6888477802276611
+          },
+          "rows": 2072,
+          "start_end_ticks": [
+            28,
+            8312
+          ]
+        },
+        "early_before_2000": {
+          "focus_probability": {
+            "root": 0.5280192494392395,
+            "transplant": 0.5280192494392395,
+            "wide": 0.1607244312763214
+          },
+          "focus_tv_transplant_vs_wide": 0.38247624039649963,
+          "independent_open_loop_movement_switch": {
+            "root": 0.7701941132545471,
+            "transplant": 0.7146034240722656,
+            "wide": 0.7146034240722656
+          },
+          "rows": 493,
+          "start_end_ticks": [
+            28,
+            1996
+          ]
+        },
+        "first_384_from_verified_letty": {
+          "focus_probability": {
+            "root": 0.8893024921417236,
+            "transplant": 0.8893024921417236,
+            "wide": 0.5763171911239624
+          },
+          "focus_tv_transplant_vs_wide": 0.3133980631828308,
+          "independent_open_loop_movement_switch": {
+            "root": 0.5609202980995178,
+            "transplant": 0.4549049437046051,
+            "wide": 0.4549049437046051
+          },
+          "rows": 96,
+          "start_end_ticks": [
+            5976,
+            6356
+          ]
+        },
+        "late_from_4000": {
+          "focus_probability": {
+            "root": 0.5642341375350952,
+            "transplant": 0.5642341375350952,
+            "wide": 0.33760666847229004
+          },
+          "focus_tv_transplant_vs_wide": 0.251658171415329,
+          "independent_open_loop_movement_switch": {
+            "root": 0.7337105870246887,
+            "transplant": 0.6477642059326172,
+            "wide": 0.6477642059326172
+          },
+          "rows": 1079,
+          "start_end_ticks": [
+            4000,
+            8312
+          ]
+        },
+        "mid_2000_to_3999": {
+          "focus_probability": {
+            "root": 0.6265339255332947,
+            "transplant": 0.6265339255332947,
+            "wide": 0.36160755157470703
+          },
+          "focus_tv_transplant_vs_wide": 0.30641818046569824,
+          "independent_open_loop_movement_switch": {
+            "root": 0.7950941324234009,
+            "transplant": 0.7521110773086548,
+            "wide": 0.7521110773086548
+          },
+          "rows": 500,
+          "start_end_ticks": [
+            2000,
+            3996
+          ]
+        }
+      },
+      "seed": 21770636,
+      "source_sha256": "d227a8f23e8db1bedf692b8acb1cfbd35963bd06f30e9ddee3115ff1a8eec0a0",
+      "verified_letty_glyph": {
+        "three_contiguous_witnesses": [
+          {
+            "gray_sha256": "d8db720fd612067dfbe907e40f91e071d7b201fe50ce082aaa8a3191e93fc1ed",
+            "score": 0.9695983688963705,
+            "tick": 5976
+          },
+          {
+            "gray_sha256": "eef9ffba6963dd436bdc367933b38a3fc3ab1006c0091ca74ec72b5a55c2a01a",
+            "score": 0.9724999304711207,
+            "tick": 5980
+          },
+          {
+            "gray_sha256": "4b1e23243f7ec5b40418fc3fa45b74350b4ed52b46dc7e6d18eb67e6ce0909d7",
+            "score": 0.9714011150043919,
+            "tick": 5984
+          }
+        ],
+        "tick": 5976
+      }
+    }
+  ],
+  "output_bitwise_reference": {
+    "bomb": "root",
+    "focus": "root",
+    "movement": "wide",
+    "shoot": "root",
+    "token": "wide",
+    "value": "root"
+  },
+  "precision": "float32 bit-pattern equality for matching rows and batch sizes on local CPU; streaming float subtraction cache and independently verified retrospective integer differences are both tested",
+  "prior_shadow_sha256": "6bd4b256d2c99f63fd8c34a54a9588d48c53ba665d5a1091738bb23bea8219d1",
+  "role": "TRAIN-source camera shadow only, frozen heads and no live inputs",
+  "root_sha256": "a6e1dec1625af50e214f141a4e405795fbdae905d78c4b887e423de0bca6a77e",
+  "scopes": {
+    "all": {
+      "focus_probability": {
+        "root": 0.4953251878100057,
+        "transplant": 0.4953251878100057,
+        "wide": 0.22587329308329274
+      },
+      "focus_tv_transplant_vs_wide": 0.29421330761799613,
+      "originals": 4,
+      "rows": 6510
+    },
+    "early_before_2000": {
+      "focus_probability": {
+        "root": 0.4624558985233307,
+        "transplant": 0.4624558985233307,
+        "wide": 0.13061333447694778
+      },
+      "focus_tv_transplant_vs_wide": 0.3425454944372177,
+      "originals": 4,
+      "rows": 1972
+    },
+    "first_384_from_verified_letty": {
+      "focus_probability": {
+        "root": 0.9194816479316125,
+        "transplant": 0.9194816479316125,
+        "wide": 0.806768798828125
+      },
+      "focus_tv_transplant_vs_wide": 0.15025554746389388,
+      "originals": 3,
+      "rows": 260
+    },
+    "late_from_4000": {
+      "focus_probability": {
+        "root": 0.5114592692342868,
+        "transplant": 0.5114592692342868,
+        "wide": 0.29022224099500804
+      },
+      "focus_tv_transplant_vs_wide": 0.25304408488872954,
+      "originals": 4,
+      "rows": 2538
+    },
+    "mid_2000_to_3999": {
+      "focus_probability": {
+        "root": 0.5072601959109306,
+        "transplant": 0.5072601959109306,
+        "wide": 0.23814077861607075
+      },
+      "focus_tv_transplant_vs_wide": 0.2988015040755272,
+      "originals": 4,
+      "rows": 2000
+    }
+  },
+  "script_sha256": "684a46f646799e1c60eb76aad5f9351c6a44d8b6aa0c3bd806ff98b30b949f16",
+  "stage_camera_sha256": "6e0d514cf234af25f6d6d1d3e8472fe8c63b86846370e37cc48668419c851c98",
+  "wide_fit_sha256": "5585972df25f7da8666d10eb90883cc2e5a5b250238116b9a10e5cf20ddf04ba",
+  "wide_sha256": "8c6e8cfa0a025025685c2c8f5a2f556bdbc3715bc5dca6222e012c32b8953fff"
+}

@@ -25,6 +25,8 @@ Timing covers 120 warmed decisions per measurement on the local machine with one
 
 A separate real timing-excluded capture had two successive gaps at native ticks 3572 and 3580. Both exports used zero difference and shared the exact available older tokens. The hypothetical shortcut of subtracting the last image across each gap would change 9,157 and 9,327 pixels, and the root Focus probabilities would change from 72.34% to 38.82% and from 1.05% to 52.93%. The 16-frame runtime check stays outside the primary 6,510 contexts. [Signed physical gap check](native-gap-proof.json)
 
+The subsequent full sequential CPU audit matched all 6,534 real rolling-cache rows bitwise. The 600-decision repeat measured cache-inclusive p95 of 9.51 ms for a6e1, 19.46 ms for old wide, and 10.31 ms for the transplant. These are separate local timings taken during the longer validation. [Full CPU report](full-cpu-report.json) · [Full CPU audit log](full-cpu-audit.log)
+
 ## Momentum and Entropy deployment path
 
 Both hosts previously ran the same signed Python packet driver under an isolated original TH07 installation. Offline generation from that byte-identical source produced a single compiled driver SHA `e86cad22b95291547ccfcfd7557f05aeb647b8b54ab25e9981fa74d447bf9a13`. Both arms load through this exact driver and the original `visual_history.py`. The patch leaves the 32-byte native packet, one-thread Torch setup, four stochastic category draws, mask mapping, original controller writer and passive contact observer intact. The C binaries and original game assets stay at their registered digests.
