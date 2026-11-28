@@ -22,6 +22,9 @@ from scripts.th07_relative_move_advantage import (
     ADVANTAGE_SCALE_FLOOR, DIRECTIONS, FORCED_TICKS, MIXTURE_SCALE, POSE_PIXELS, SURVIVAL_HORIZON,
     RelativeMoveAdvantage, movement_logits, supervised_loss,
 )
+from scripts.th07_relative_move_diagnostics import (
+    NATIVE_CLOCKS, clock_priors, frozen_horizontal_pose, per_anchor_rank, permutation_checks, potentials,
+)
 from scripts.th07_retail_fragment_intake import FRAME, PARENT, require, sha
 
 
@@ -44,7 +47,17 @@ def read_admission(npz_path,admission_path,expected_sha256):
             and verified["no_bomb_training_only"] is True
             and verified["arm_order"]==["baseline",*range(DIRECTIONS)],"Unsupported branch, action ordering, source role or original cohort")
     with np.load(npz_path,allow_pickle=False) as arrays:
-        return admit_arrays(arrays,verified["anchors"],expected_sha256)
+        admitted=admit_arrays(arrays,verified["anchors"],expected_sha256)
+    void=verified.get("unanchored_physical_sources",[])
+    excluded=verified.get("excluded_physical_sources",[])
+    outside=void+excluded
+    void_credits={item["credit_id"] for item in outside}
+    require(len(void_credits)==len(outside) and void_credits.isdisjoint(admitted["all_credit_ids"])
+            and all(item["policy_label_rows"]==0 for item in outside),"Technically excluded original leaked into fitted anchor rows")
+    admitted["unanchored_physical_sources"]=void
+    admitted["excluded_physical_sources"]=excluded
+    admitted["all_credit_ids"].update(void_credits)
+    return admitted
 
 
 def describe_native_branches(credit,tick,life,contact,valid):
@@ -251,13 +264,60 @@ def evaluation(block,test,model,device):
     return estimate,dict(radial_rmse_px=float(np.sqrt(np.mean(pose_radius**2))),median_px=float(np.median(pose_radius)))
 
 
-def describe(estimate,root,outcomes,strong):
-    summary=supported_diagnostic(root,estimate,outcomes)
-    return dict(parent_same_intervention_value=float(summary["parent_value"].mean()),candidate_value=float(summary["proposed_value"].mean()),
-                gain_ticks=float(summary["gain"].mean()),gain_per_common_rng=summary["gain"].mean(0).tolist(),
-                mean_kl_nats=float(summary["kl"].mean()),max_kl_nats=float(summary["kl"].max()),
-                direction_concordance=concordance(estimate,outcomes.mean(2)),
+def describe(estimate,root,outcomes,strong,free,free_valid):
+    by_horizon={}
+    rank={}
+    for horizon in (64,SURVIVAL_HORIZON):
+        clipped=np.minimum(outcomes,horizon)
+        summary=supported_diagnostic(root,estimate,clipped)
+        free_limit=np.minimum(free,horizon)
+        by_horizon[str(horizon)]=dict(parent_same_intervention_value=float(summary["parent_value"].mean()),
+               candidate_value=float(summary["proposed_value"].mean()),gain_ticks=float(summary["gain"].mean()),
+               gain_per_common_rng=summary["gain"].mean(0).tolist(),mean_kl_nats=float(summary["kl"].mean()),
+               max_kl_nats=float(summary["kl"].max()),free_matched_rng_cells=int(free_valid.sum()),
+               learned_minus_measured_free_ticks=float((summary["proposed_value"][free_valid]-free_limit[free_valid]).mean()) if free_valid.any() else None,
+               parent_same_intervention_minus_measured_free_ticks=float((summary["parent_value"][free_valid]-free_limit[free_valid]).mean()) if free_valid.any() else None)
+        rank[str(horizon)]=per_anchor_rank(estimate,clipped,strong)
+    return dict(**by_horizon[str(SURVIVAL_HORIZON)], supported_by_horizon=by_horizon,
+                per_anchor_rank_by_horizon=rank,direction_concordance=concordance(estimate,outcomes.mean(2)),
                 strong_direction_concordance=concordance(estimate,outcomes.mean(2),strong))
+
+
+def fit_and_score(config,train,test,device,initial_pose,pose_x):
+    visual,curves=fit(config,train,device,initial_pose)
+    relative,pose_metrics=evaluation(config,test,visual,device)
+    prior,prior_evidence=phase_direction_prior(config,train,test)
+    controls,clock_evidence=clock_priors(config,train,test,pose_x)
+    scores=dict(visual_relative=relative,phase_prior=prior,**controls)
+    root=config["parent"][test].numpy()
+    outcomes=config["outcomes"][test]
+    strong=config["strong"][test]
+    free=config["baseline_ticks"][test]
+    free_valid=config["baseline_valid"][test]
+    answers={k:describe(v,root,outcomes,strong,free,free_valid) for k,v in scores.items()}
+    evidence=dict(pose=pose_metrics,curves=curves,phase_prior_support=prior_evidence,clock_baseline_support=clock_evidence,
+                  measured_potentials={str(h):potentials(outcomes,free,free_valid,h) for h in (64,SURVIVAL_HORIZON)},
+                  free_parent_observed_mean=float(free[free_valid].mean()) if free_valid.any() else None,
+                  free_parent_observed_arms=int(free_valid.sum()))
+    state={key:value.detach().cpu() for key,value in visual.state_dict().items()}
+    return scores,answers,evidence,state
+
+
+def cross_clock(config,device,initial_pose,pose_x):
+    outputs={}
+    for left,right in (NATIVE_CLOCKS,NATIVE_CLOCKS[::-1]):
+        test=np.flatnonzero(config["tick"]==right)
+        eligible=config["tick"]==left
+        excludes=np.unique(config["credit"][test])
+        train=np.flatnonzero(eligible & ~np.isin(config["credit"],excludes))
+        key=f"{left}_to_{right}"
+        if not len(train) or not len(test):
+            outputs[key]=dict(status="insufficient independent original clock support",train_anchors=len(train),test_anchors=len(test))
+            continue
+        _,scores,evidence,_=fit_and_score(config,train,test,device,initial_pose,pose_x)
+        outputs[key]=dict(status="scored",train_credits=np.unique(config["credit"][train]).tolist(),test_credits=excludes.tolist(),
+                          test_anchor_indices=config["row"][test].tolist(),scores=scores,**evidence)
+    return outputs
 
 
 def run(args):
@@ -269,31 +329,39 @@ def run(args):
     torch.set_num_threads(2)
     args.output.mkdir()
     quality=args.output/"native-quality.json"
+    oracle={}
+    for i,row in enumerate(config["row"]):
+        oracle[str(row)]={str(h):potentials(config["outcomes"][i:i+1],config["baseline_ticks"][i:i+1],config["baseline_valid"][i:i+1],h)
+                          for h in (64,SURVIVAL_HORIZON)}
     write(quality,dict(admission=config["admission"],npz_sha256=sha(args.npz),code_sha256=sha(Path(__file__)),
                        early_contact_ticks=EARLY_CONTACT_TICKS,tie_calibration_weight=TIED_CALIBRATION_WEIGHT,
-                       pose_initializer=initializer,all_physical_arrays_preserved=True,rows=config["quality_rows"]))
+                       pose_initializer=initializer,all_physical_arrays_preserved=True,rows=config["quality_rows"],
+                       unanchored_physical_sources=config["unanchored_physical_sources"],
+                       excluded_physical_sources=config["excluded_physical_sources"],
+                       best_fixed_forced_direction_and_measured_free=oracle))
     if args.quality_only:
         print(json.dumps(config["admission"]),flush=True)
         return
     require(len(credits)>=2 and config["admission"]["mixed_survival_anchors"]>0,"Independent test credits and physically heterogeneous actual direction outcomes are required")
     folds=[]
     prediction={}
+    held_estimates={}
+    fold_states={}
+    pose_x=frozen_horizontal_pose(config,initial_pose,device)
     for credit in credits:
         train=np.flatnonzero(config["credit"]!=credit)
         test=np.flatnonzero(config["credit"]==credit)
-        visual,curves=fit(config,train,device,initial_pose)
-        relative,pose_metrics=evaluation(config,test,visual,device)
-        prior,prior_evidence=phase_direction_prior(config,train,test)
-        root=config["parent"][test].numpy()
-        actual=config["outcomes"][test]
-        strong=config["strong"][test]
-        baseline=config["baseline_ticks"][test][config["baseline_valid"][test]]
+        estimates,metrics,evidence,state=fit_and_score(config,train,test,device,initial_pose,pose_x)
+        fold_states[int(credit)]=state
         fold=dict(held_credit=int(credit),train_credits=[int(n) for n in np.unique(config["credit"][train])],
-                  anchor_count=len(test),anchor_indices=config["row"][test].tolist(),pose=pose_metrics,curves=curves,
-                  phase_prior=describe(prior,root,actual,strong),phase_prior_support=prior_evidence,visual_relative=describe(relative,root,actual,strong),
-                  free_parent_observed_mean=float(baseline.mean()) if len(baseline) else None,free_parent_observed_arms=len(baseline))
-        for key,value in (("source_index",config["row"][test]),("estimate",relative),("phase_prior",prior)):
-            prediction[f"{credit}_{key}"]=value
+                  anchor_count=len(test),anchor_indices=config["row"][test].tolist(),**metrics,**evidence)
+        prediction[f"{credit}_source_index"]=config["row"][test]
+        for key,values in estimates.items():
+            archive_name="estimate" if key=="visual_relative" else key
+            prediction[f"{credit}_{archive_name}"]=values
+            if key not in held_estimates:
+                held_estimates[key]=np.empty((len(config["row"]),DIRECTIONS),dtype=np.float32)
+            held_estimates[key][test]=values
         folds.append(fold)
         print(json.dumps(fold),flush=True)
     a=np.asarray([r["visual_relative"]["gain_ticks"] for r in folds])
@@ -306,6 +374,8 @@ def run(args):
     rank_gain=float(np.mean(strong_improvement)) if strong_improvement else None
     storage=args.output/"out-of-credit-estimates.npz"
     np.savez_compressed(storage,**prediction)
+    fold_weights=args.output/"out-of-credit-checkpoints.pt"
+    torch.save(fold_states,fold_weights)
     report=dict(status="whole-credit development diagnostic only",admission=config["admission"],
                  source_npz_sha256=sha(args.npz),code_sha256=sha(Path(__file__)),folds=folds,device=str(device),
                  original_native_quality_sha256=sha(quality),pose_initializer=initializer,
@@ -319,7 +389,12 @@ def run(args):
                  strong_ranking=dict(contributing_credits=len(strong_folds),contributing_non_tied_pairs=sum(r["visual_relative"]["strong_direction_concordance"]["non_tied_pairs"] for r in strong_folds),
                                      visual_minus_phase_prior_rank=rank_gain,weak_physical_values_retained=True),
                  initial_eight_credit_point_gate=bool(len(credits)>=8 and a.mean()>0 and rank_gain is not None and rank_gain>0),
-                 folds_archive_sha256=sha(storage),runtime_seconds=time.monotonic()-start,policy_deployments=0)
+                 exploratory_small_cohort=bool(len(credits)<8),
+                 cross_clock_2200_3200=cross_clock(config,device,initial_pose,pose_x),
+                 conditional_permutation_null=permutation_checks(config["parent"].numpy(),held_estimates,config["outcomes"],config["strong"],config["credit"]),
+                 clock_pose_prior_available=initial_pose is not None,
+                 folds_archive_sha256=sha(storage),out_of_credit_checkpoints_sha256=sha(fold_weights),
+                 runtime_seconds=time.monotonic()-start,policy_deployments=0)
     write(args.output/"report.json",report)
 
 
