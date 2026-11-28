@@ -7,9 +7,10 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 from scripts.score_th07_held_practice import load
+from scripts.th07_retail_fragment_intake import require, sha
 
 
-def plot(result, intake, output):
+def plot(result, intake, output, *, common_prefix=None):
     report = load(result)
     records = {(r["seed"], r["arm"]): r for entry in load(intake)["rows"] if (r := load(intake.parent / entry["file"]))}
     seeds = sorted({seed for seed, _ in records})
@@ -33,8 +34,16 @@ def plot(result, intake, output):
     progress.set(xlabel="Last original Stage 1 tick", yticks=np.arange(len(seeds)), yticklabels=[str(s)[-3:] for s in seeds],
                  ylabel="Controller seed suffix", title="Original progress per assigned pair", ylim=(len(seeds)-.55, -.55))
     progress.legend(loc="lower center", bbox_to_anchor=(.5, -.30), ncol=2, frameon=False, fontsize=8)
-    human = report["matching_train_human_mechanism_reference"]["first_384_after_original_Letty"]
-    series = [human["actual_native_counts"]] + [report["native_switch_and_dwell"][arm]["aligned_native_word_totals"] for arm in arms]
+    if common_prefix is None:
+        human = report["matching_train_human_mechanism_reference"]["first_384_after_original_Letty"]
+        series = [human["actual_native_counts"]] + [report["native_switch_and_dwell"][arm]["aligned_native_word_totals"] for arm in arms]
+        mechanism_title = "First 384 ticks after visible Letty name"
+    else:
+        native = load(common_prefix)
+        require(native["study_result_sha256"] == sha(result), "Common original route prefix differs from the displayed outcomes")
+        series = [native["human_reference"]["slot_counts"]] + [native["by_arm"][arm]["slot_counts"] for arm in arms]
+        first, last = native["intervals"]["first_tick"], native["intervals"]["last_tick"]
+        mechanism_title = f"Original controls on common ticks {first}–{last}"
     series_labels = ("Human TRAIN replay", *labels)
     x = np.arange(3)
     for i, (s, label, shade) in enumerate(zip(series, series_labels, ("#38806A", *colors), strict=True)):
@@ -43,7 +52,7 @@ def plot(result, intake, output):
         at = x + (i-1) * .23
         mechanism.bar(at, 100 * np.array(values), width=.21, label=label, color=shade)
     mechanism.set(ylim=(0, 116), ylabel="Percent of native slots", xticks=x,
-                  xticklabels=("Shoot held", "Moving", "Direction changed"), title="First 384 ticks after visible Letty name")
+                  xticklabels=("Shoot held", "Moving", "Direction changed"), title=mechanism_title)
     mechanism.legend(loc="upper center", frameon=False, fontsize=8, ncol=3)
     for axis in (progress, mechanism):
         axis.spines[["right", "top"]].set_visible(False)
@@ -63,4 +72,5 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     for name in ("result", "intake", "output"):
         cli.add_argument(name, type=Path)
+    cli.add_argument("--common-prefix", type=Path)
     plot(**vars(cli.parse_args()))
