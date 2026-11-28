@@ -1,0 +1,32 @@
+{
+  "role": "read-only train-source diagnostic",
+  "title": 7,
+  "stage": 1,
+  "rank": "Normal",
+  "shot": "Reimu A",
+  "policy_sha256": "a6e1dec1625af50e214f141a4e405795fbdae905d78c4b887e423de0bca6a77e",
+  "source_manifest_sha256": "ae222067d8c725676f4921a8a7f581f215f8bb5c75f335b9d3a368935d523bf6",
+  "source_summary_sha256": "454575ddf0e9c8e47953e509d440ed02d0f36546ee4610dd85e7dfd3a32bb641",
+  "source_commit": "77e6f9a71ed44eb145a8003adc2e1e5eec52068d",
+  "enrolled_ids": [
+    36,
+    60,
+    61,
+    62
+  ],
+  "onset_inclusion": "Every independently verified spend or requested-without-charge from the signed data. Retain unknown for a missing exact same-stage camera four ticks before onset camera; no substitution or fabricated state.",
+  "control_offsets_preceding_original_ticks": [
+    32,
+    64,
+    96,
+    128,
+    160,
+    192,
+    224,
+    256
+  ],
+  "max_abs_deviation_from_target_ticks": 8,
+  "selection": "For each target use nearest eligible observed source camera to onset camera minus target offset; earlier native tick breaks ties. Only preceding same-author Stage 1 cameras, exact t-4 previous frame, same native spare and Bomb stock as pre-X and positive Bomb stock, no human X in the four actions, verified physical nonspend, no native X onsets or increment in native miss count in preceding 180 ticks; no reuse within an event. Missing targets remain missing. Score percentiles only when at least four controls are available.",
+  "camera": "Exact original 96x112 current luminance and absolute difference to same-stage native t−4 camera. CPU float32 gray/255, B=1, eval mode, no training, no HUD, no clock or stocks input.",
+  "comparison": "Publish each softmax pBomb, raw original movement/focus/fire/X, model mode/human movement likelihood, controls individually, unweighted event rank percentile P(control<event)+0.5*P(equal), mean of event rank percentiles and authors equally weighted. Requested no-spend shown separately. No model-selection threshold; six physical use events from three TRAIN authors, two requested/no-spend; no claims of generalization or treatment effect."
+}
