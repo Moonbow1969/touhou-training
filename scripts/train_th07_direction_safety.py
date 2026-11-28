@@ -24,6 +24,7 @@ import math
 from pathlib import Path
 import struct
 import tarfile
+from zipfile import ZipFile
 
 import numpy as np
 import torch
@@ -166,6 +167,51 @@ def derived_visual_pair(study, row, plan, result):
     return visual_pair(packet[HEADER.size:], (study / "pivot-prior-gray.bin").read_bytes())
 
 
+def contact_binding(study, row, plan, result):
+    proof_path, registration_path = study / "contact-pivot-proof.json", study / "registration.json"
+    release = study / f"th07-original-direction-train-{plan['seed']}.zip"
+    require(sha(proof_path) == row["contact_proof_sha256"] and sha(registration_path) == row["contact_registration_sha256"] and
+            sha(release) == row["contact_release_sha256"], "Contact original proof, enrollment or evidence archive changed")
+    phase, original = load(proof_path), load(registration_path)
+    require(original["role"] == plan["role"] == "train" and original["seed"] == plan["seed"] and
+            original["parent_sha256"] == PARENT and original["reference_contact_lookback"] == plan["reference_contact_lookback"] and
+            original["followup_ticks"] == plan["followup_ticks"] == 160, "Contact original differs from its frozen registration")
+    with ZipFile(release) as archive:
+        files = ("registration.json", "protocol.json", "contact-pivot-proof.json", "independent-result.json", "reference-pivot.json",
+                 "prefix/decisions.ndjson", "prior-gray.bin", *(f"{arm}-evidence.tar.gz" for arm in (*ARMS, "natural", "source")))
+        for name in files:
+            with archive.open(name) as evidence:
+                require(hashlib.file_digest(evidence, "sha256").hexdigest() == sha(study / name), f"Contact source archive member changed: {name}")
+    pivot = result["lookback_intervention"]
+    lead = plan["reference_contact_lookback"]
+    require(phase["eligible"] is True and phase["fit_or_held_rows"] == 0 and
+            phase["source_protocol_sha256"] == sha(study / "protocol.json") and phase["requested_lookback"] == lead and
+            24 <= lead <= phase["contact_minus_pivot"] <= min(48, lead + 3) and phase["miss_minus_contact"] == 15 and
+            phase["tick"] == pivot["tick"] and phase["camera_sha256"] == pivot["camera_sha256"] and
+            phase["first_contact"] == pivot["reference_contact_tick"] == pivot["tick"] + phase["contact_minus_pivot"] and
+            phase["first_committed_miss"] == pivot["reference_native_miss_counter_tick"] == phase["first_contact"] + 15 and
+            pivot["contact_proof_sha256"] == row["contact_proof_sha256"], "Contact selection does not match the observed original clocks")
+    source = study / "source"
+    native = source / "native"
+    record, = [native / name for name in ("record-stage1.bin", "practice-record-prefix.bin") if (native / name).is_file()]
+    require(sha(record) == phase["stage_sha256"] and sha(source / "decisions.ndjson") == phase["decisions_sha256"] and
+            sha(source / "original-gray-hud.bin") == phase["camera_tape_sha256"] and sha(native / "native-input.csv") == phase["native_log_sha256"],
+            "Native contact evidence no longer matches the immutable source")
+    stage = record.read_bytes()
+    auxiliary = np.frombuffer(stage[44:], dtype="<u2").reshape(-1, 2)[:, 1]
+    contact, miss = int(np.flatnonzero(auxiliary & 2)[0]), int(np.flatnonzero(auxiliary & 4)[0])
+    require((contact, miss) == (phase["first_contact"], phase["first_committed_miss"]) and
+            digest_contact_slot(stage, contact) == phase["contact_slot_sha256"] and
+            digest_contact_slot(stage, miss) == phase["miss_slot_sha256"], "Original first contact or commit slots did not reproduce")
+    return dict(timing_regime="verified_first_contact_lookback", first_contact_tick=contact, first_committed_miss_tick=miss,
+                actual_contact_lead_native_ticks=phase["contact_minus_pivot"], contact_proof_sha256=row["contact_proof_sha256"],
+                direct_player_state_witness=False)
+
+
+def digest_contact_slot(stage, tick):
+    return hashlib.sha256(stage[44+4*tick:48+4*tick]).hexdigest()
+
+
 def verify_binding(row, base):
     study = (base / row["study"]).resolve(strict=True)
     files = {"protocol_sha256": "protocol.json", "result_sha256": "independent-result.json",
@@ -204,6 +250,7 @@ def verify_binding(row, base):
             verify_native_archive(study / f"{arm}-evidence.tar.gz", study / arm)
         require(assert_claims(result, inspect(study)), "Original controls and labels no longer reproduce the signed independent result")
         x, hud = camera_pair(study, prefix, pivot=pivot)
+    contact = contact_binding(study, row, protocol, result) if "reference_contact_lookback" in protocol else None
     labels = [label(result["arms"][f"d{i}"], i) for i in range(9)]
     miss, tick = map(np.asarray, zip(*labels, strict=True))
     state = pivot or prefix[-1]
@@ -216,7 +263,7 @@ def verify_binding(row, base):
     return dict(seed=result["seed"], group=row["source_group"], tick=state["tick"],
                 camera=state["camera_sha256"], prefix_sha256=row["prefix_sha256"],
                 x=x, hud=hud, miss=miss, duration=tick, followup=followup,
-                reference_sha256=row.get("reference_sha256"), shared_physical_seek=derived,
+                reference_sha256=row.get("reference_sha256"), shared_physical_seek=derived, contact=contact,
                 reference_miss_lookback=protocol.get("reference_miss_lookback"),
                 actual_reference_first_miss=result["natural"]["alive_until_tick"] if pivot is not None else None)
 
@@ -426,6 +473,9 @@ def run(manifest, expected_sha, parent, output):
         result.update(evaluate_cohort(data, parent, compare_prior), fit_performed=True, status="offline_grouped_fit")
     else:
         result.update(status="insufficient_independent_mixed_sources", required_mixed_source_groups=minimum_groups)
+    contact = [dict(original_source_group=r["group"], **r["contact"]) for r in data if r["contact"]]
+    if contact:
+        result["contact_timed_sources"] = contact
     output.parent.mkdir(parents=True, exist_ok=True)
     save(output, result)
     print(json.dumps({k: v for k, v in result.items() if k != "folds"}, indent=2))

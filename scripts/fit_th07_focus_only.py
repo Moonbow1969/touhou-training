@@ -20,28 +20,29 @@ REGULARIZATION = 0.03
 EARLY_END = 2000
 
 
+def collect_stage(model, author, images, actions, native_tick):
+    layer = list(model.camera.policy.children())[-1]
+    features, parity = encode(model, images, "cpu")
+    with torch.inference_mode():
+        focus = layer(features)[:, FOCUS]
+        base = (focus[:, 1] - focus[:, 0]).double()
+        parent = torch.cat([
+            model(frames.float() / 255)[1]
+            for frames in torch.from_numpy(images[::8]).split(128)
+        ])
+    torch.testing.assert_close(parent[:, 1] - parent[:, 0], base[::8].float(), atol=3e-5, rtol=0)
+    target = torch.from_numpy(actions[:, 1].copy()).double()
+    early = torch.from_numpy(native_tick < EARLY_END)
+    require(early.any() and (~early).any(), "Missing authentic early or later Stage 1 labels")
+    return dict(author=author, features=features.double(), base=base, target=target, early=early,
+                parity=parity, probe=images[::32].copy())
+
+
 def collect(model, banks):
     groups = []
-    layer = list(model.camera.policy.children())[-1]
     for study, source, index in banks:
         for stage in training_stages(study, source, index, stage_number=1, optimizer_cap=False):
-            features, parity = encode(model, stage.images, "cpu")
-            with torch.inference_mode():
-                focus = layer(features)[:, FOCUS]
-                base = (focus[:, 1] - focus[:, 0]).double()
-                parent = torch.cat([
-                    model(frames.float() / 255)[1]
-                    for frames in torch.from_numpy(stage.images[::8]).split(128)
-                ])
-            torch.testing.assert_close(
-                parent[:, 1] - parent[:, 0], base[::8].float(), atol=3e-5, rtol=0,
-            )
-            target = torch.from_numpy(stage.actions[:, 1].copy()).double()
-            early = torch.from_numpy(stage.native_tick < EARLY_END)
-            require(early.any() and (~early).any(), "Missing authentic early or later Stage 1 labels")
-            groups.append(dict(author=stage.author, features=features.double(), base=base,
-                               target=target, early=early, parity=parity,
-                               probe=stage.images[::32].copy()))
+            groups.append(collect_stage(model, stage.author, stage.images, stage.actions, stage.native_tick))
     require(len(groups) == 8 and len({g["author"].casefold() for g in groups}) == 8,
             "Expected eight distinct authenticated TRAIN authors")
     return groups
