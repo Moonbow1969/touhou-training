@@ -16,6 +16,7 @@ from scripts.th07_retail_fragment_intake import require, sha, PARENT
 ARMS = ("parent", "contact")
 SEEDS = (21770811, 21770812, 21770813, 21770814)
 CONFIRMATION_SEEDS = tuple(range(21770831, 21770839))
+GENERATION_TWO_SEEDS = tuple(range(21770841, 21770845))
 
 
 def load(path):
@@ -36,15 +37,32 @@ def report(rows, seeds):
     for arm in ARMS:
         group = [r for r in known if r["arm"] == arm]
         group_exact = [r for r in exact if r["arm"] == arm]
+        letty = [dict(seed=r["seed"], tick=r["letty_name_witness"]["native_tick"],
+                      spares=r["letty_name_witness"]["native_spares"], bombs=r["letty_name_witness"]["native_bombs"])
+                 for r in group_exact if r.get("letty_name_witness")]
         metrics[arm] = dict(assigned=len(seeds), verified_original_endpoints=len(group), exact_controls=len(group_exact),
                             stage2=sum(r["stage2_reached"] for r in group), endings=sum(r["ending"] for r in group),
-                            letty_visible=sum(bool(r.get("letty_name_witness")) for r in group_exact),
+                            letty_visible=len(letty), letty_visible_with_spare=sum(e["spares"] > 0 for e in letty),
+                            letty_entry=letty,
                             stage1_ticks=sum(r["stage1_native_ticks"] for r in group_exact),
                             deaths=sum(r["actual_deaths"] for r in group_exact),
                             bombs_spent=sum(r["native_bomb_units_spent"] for r in group_exact),
                             terminal_stock_counts=dict(Counter(str(r["terminal_stock"]) for r in group)))
-    return dict(arms=metrics, physical_pairs=paired(known, arms=ARMS, seeds=seeds),
-                exact_pairs=paired(exact, arms=ARMS, seeds=seeds))
+    evidence = {(row["seed"], row["arm"]): row for row in exact}
+    joint = [[evidence[seed, arm] for arm in ARMS] for seed in seeds if all((seed, arm) in evidence for arm in ARMS)]
+    rates = None
+    if joint:
+        exposure = np.asarray([[e["stage1_playable_native_ticks"] for e in row] for row in joint])
+        events = np.asarray([[e["stage1_deaths"] for e in row] for row in joint])
+        indices = np.random.default_rng(seeds[0]).integers(0, len(joint), size=(20000, len(joint)))
+        observed = 1000 * events.sum(0) / exposure.sum(0)
+        samples = events[indices].sum(1) / exposure[indices].sum(1)
+        valid = samples[:, 0] > 0
+        rates = dict(pairs=len(joint), deaths_per_1000_native_ticks=dict(zip(ARMS, observed.tolist(), strict=True)),
+                     candidate_to_parent=observed[1] / observed[0] if observed[0] > 0 else None,
+                     ratio_bootstrap_95=np.quantile(samples[valid, 1] / samples[valid, 0], [.025, .975]).tolist() if valid.any() else None)
+    return dict(arms=metrics, physical_pairs=paired(known, arms=ARMS, seeds=seeds), exact_pairs=paired(exact, arms=ARMS, seeds=seeds),
+                paired_stage1_death_rate=rates)
 
 
 def run(study, calibration, parent, contact, registration):
@@ -53,10 +71,12 @@ def run(study, calibration, parent, contact, registration):
     require(sha(planpath) == registration, "Original registration changed")
     plan = load(planpath)
     paths = dict(parent=parent, contact=contact)
-    require(plan["role"] == "held" and sha(parent) == PARENT and {k: sha(p) for k, p in paths.items()} == plan["models"],
+    generation_two = plan.get("generation") == 2
+    require(plan["role"] == "held" and (sha(parent) != PARENT if generation_two else sha(parent) == PARENT)
+            and {k: sha(p) for k, p in paths.items()} == plan["models"],
             "Original held actor hashes differ")
     lanes = plan["lanes"]
-    seeds = CONFIRMATION_SEEDS if plan.get("independent_confirmation") else SEEDS
+    seeds = GENERATION_TWO_SEEDS if generation_two else CONFIRMATION_SEEDS if plan.get("independent_confirmation") else SEEDS
     require(len(lanes) == 2 * len(seeds) and {(r["seed"], r["arm"]) for r in lanes} == {(s, a) for s in seeds for a in ARMS}
             and all(r["role"] == "held" and r["sha256"] == plan["models"][r["arm"]] for r in lanes),
             "Original held roster differs")

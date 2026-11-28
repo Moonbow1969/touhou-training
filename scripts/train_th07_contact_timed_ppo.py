@@ -83,11 +83,23 @@ def features_and_updates(original):
     return original, list(reversed(residuals))
 
 
-def rewards(tick, end, onsets, arm):
+def fuse_linear_export(original, upstream, delta):
+    fused = deepcopy(original).eval()
+    last = list(fused.camera.policy.children())[-1]
+    with torch.no_grad():
+        for layer in (*upstream, delta):
+            last.weight.add_(layer.weight)
+            last.bias.add_(layer.bias)
+    return fused
+
+
+def rewards(tick, end, onsets, arm, *, reached_stage_two):
     cutoff = np.r_[tick[1:], end]
     duration = cutoff - tick
     discount = GAMMA ** (duration / 4.)
     reward = 4 * (1 - discount) / ((1 - GAMMA) * LENGTH)
+    if reached_stage_two:
+        reward[-1] += GAMMA ** ((duration[-1] - 1) / 4.)
     penalty = np.zeros(len(tick))
     for event in onsets:
         if event["disposition"] != "committed_miss":
@@ -115,7 +127,7 @@ def intake(study, registration, lane, certified, base, root, device, behavior_sh
             and disposition["role"] == "train" and disposition["sha256"] == behavior_sha
             and disposition["status"] == "verified" and receipt["passed"]
             and sha(folder / "verified.json") == disposition["verified_sha256"]
-            and receipt["terminal_continues"] == 0 and not receipt["stage2"]
+            and receipt["terminal_continues"] == 0
             and receipt["exact_fraction"] == 1 and receipt["skipped_decisions"] == 0
             and receipt["score_proof"]["score_confirmed"], "Missing TRAIN, exact control, or physical endpoint proof")
     require(all(sha(folder / k) == v for k, v in transfer["member_sha256"].items()), "Original archive changed")
@@ -128,8 +140,13 @@ def intake(study, registration, lane, certified, base, root, device, behavior_sh
     onsets = events(clock)
     require(onsets == certified["direct_contact_events"] and all(e["disposition"] != "unresolved" for e in onsets),
             "The linked actual contact outcome does not reproduce")
-    native = table(folder / "native-input.csv")
-    require(np.all(native["stage"] == 1) and np.all(native["rank"] == 1)
+    native_all = table(folder / "native-input.csv")
+    require(np.all(native_all["rank"] == 1)
+            and np.all(native_all["shot"] == 0) and not native_all["continues"].any(), "Unexpected original game mode")
+    native = native_all[native_all["stage"] == 1]
+    reached_stage_two = bool(receipt["stage2"])
+    after = native_all[(native_all["stage"] == 2) & ((native_all["flags"] & 4) != 0) & (native_all["retry"] == 0)]
+    require(reached_stage_two == bool(len(after)) and len(native)
             and np.all(native["shot"] == 0) and not native["continues"].any(), "Unexpected original game mode")
     misses = native["tick"][np.flatnonzero(np.diff(native["misses"]) > 0) + 1].tolist()
     require(misses == [e["subsequent_tick"] for e in onsets if e["disposition"] == "committed_miss"],
@@ -137,7 +154,14 @@ def intake(study, registration, lane, certified, base, root, device, behavior_sh
     controls, applied = (table(folder / name) for name in ("controls.csv", "applied.csv"))
     with np.load(folder / "policy-trace.npz", allow_pickle=False) as data:
         trace = {k: data[k] for k in data.files}
-    states = camera_rows(native, controls, applied, trace)
+    original_states = camera_rows(native_all, controls, applied, trace)
+    in_stage = original_states["stage"] == 1
+    n = int(in_stage.sum())
+    require(n >= 2 and in_stage[:n].all() and not in_stage[n:].any(),
+            "Stage 1 is not one complete prefix of the verified original")
+    states = original_states[:n]
+    trace = {k: v[:n] for k, v in trace.items()}
+    controls, applied = controls[:n], applied[:n]
     frames, tick = trace["frames"], trace["native_tick"]
     action = torch.from_numpy(trace["action"]).long()
     encoded, observed, logged_value = [], [], []
@@ -155,7 +179,7 @@ def intake(study, registration, lane, certified, base, root, device, behavior_sh
     v_error = float(np.max(np.abs(values.numpy() - trace["value"])))
     require(lp_error <= 8e-4 and v_error <= 3e-4, "Camera parent fails its archived action likelihood or value")
     end = int(receipt["stage1_native_ticks"])
-    by_arm = {arm: rewards(tick, end, onsets, arm) for arm in ARMS}
+    by_arm = {arm: rewards(tick, end, onsets, arm, reached_stage_two=reached_stage_two) for arm in ARMS}
     r0, discount, duration, cost = by_arm["miss"]
     r1, _, _, moved = by_arm["contact"]
     require((duration[:-1] == 4).all() and 1 <= duration[-1] <= 4 and cost == moved == len(misses)
@@ -176,7 +200,9 @@ def intake(study, registration, lane, certified, base, root, device, behavior_sh
                 pre=torch.from_numpy(pre),
                 r={"miss": r0, "contact": r1}, discount=discount, duration=duration,
                 audit=dict(seed=seed, decisions=len(x), stage1_end_tick=end, native_bombs=int(native[-1]["bombs_used"]),
-                           terminal_stock=[int(native[-1]["lives"]), int(native[-1]["bombs"])], onsets=onsets,
+                           native_stage2=reached_stage_two,
+                           stage2_stock=[int(after[0][k]) for k in ("lives", "bombs")] if reached_stage_two else None,
+                           terminal_stock=[int(native_all[-1]["lives"]), int(native_all[-1]["bombs"])], onsets=onsets,
                            discounted_start_return=float(discounted @ r0), maximum_logp_error=lp_error,
                            maximum_value_error=v_error, raw_stage_sha256=sha(folder / "record-stage1.bin"),
                            source_sha256=sha(transfer_path)))
@@ -308,7 +334,7 @@ def mechanism(sources, scale, device):
                                          for a, b in zip(*parts, strict=True)])
 
 
-def run(study, parent, output, device, protected, next_registration):
+def run(study, parent, output, device, protected, next_registration, extra_registration):
     behavior_sha = sha(parent)
     rosters = ROSTERS
     if next_registration:
@@ -319,9 +345,15 @@ def run(study, parent, output, device, protected, next_registration):
         require(research["role"] == "train" and research["parent_generation"] == PARENT
                 and research["actor_sha256"] == behavior_sha
                 and behavior_sha != PARENT, "Follow-up training behavior was not independently enrolled")
-        rosters = ((name, next_registration),)
+        rosters = [(name, next_registration)]
+        if extra_registration:
+            extra = "th07-contact-ppo-train-scale-pilot"
+            extra_path = study / extra / "protocol.json"
+            require(sha(extra_path) == extra_registration and load(extra_path)["actor_sha256"] == behavior_sha
+                    and load(extra_path)["role"] == "train", "Additional original observations did not use the exact training actor")
+            rosters.append((extra, extra_registration))
     else:
-        require(behavior_sha == PARENT, "Wrong original camera parent")
+        require(behavior_sha == PARENT and not extra_registration, "Wrong original camera parent")
     started = time.monotonic()
     torch.set_num_threads(2)
     torch.manual_seed(SEED)
@@ -333,7 +365,8 @@ def run(study, parent, output, device, protected, next_registration):
     plan = dict(role="train", parent_sha256=behavior_sha, rosters=dict(rosters), arms=ARMS, epochs=EPOCHS, batch=BATCH,
                 lr=RATE, gamma_per_four_native_ticks=GAMMA, lambda_per_four_native_ticks=LAMBDA, miss_cost=COST,
                 joint_kl_cap=KL_CAP, bomb_kl_cap=BOMB_KL_CAP, device=str(device), protected=protected,
-                reward="Four-tick native progress integrated over actual duration, and one loss for every committed miss. "
+                reward="Four-tick native progress integrated over actual duration, one unit at a verified physical Stage 2 entry, "
+                       "and one loss for every committed miss. An original Stage 2 entry is an absorbing success for the Stage 1 objective. "
                        "The contact arm assigns that loss to the first witnessed vulnerable contact decision, preserving earlier discounted payoff. "
                        "There is no penalty for a rescued contact, no generic Bomb penalty, and zero terminal bootstrap.",
                 model="Frozen legacy camera and value. Zero-initialized linear logit residual on all four sampled action heads; "
@@ -345,6 +378,7 @@ def run(study, parent, output, device, protected, next_registration):
                          "intervals. Their critics use the corresponding reward chronology.")
     write(output / "protocol.json", plan)
     sources = []
+    exclusions = []
     for name, digest in rosters:
         dataset = study / name
         require(sha(dataset / "protocol.json") == digest, "Original registration changed")
@@ -352,9 +386,24 @@ def run(study, parent, output, device, protected, next_registration):
         require(summary["parent_sha256"] == behavior_sha and summary["protocol_sha256"] == digest, "Contact report has wrong provenance")
         for lane, proof in zip(load(dataset / "protocol.json")["lanes"], summary["originals"], strict=True):
             require(lane["seed"] == proof["seed"] and proof["contact_input_qualified"], "Original role or contact admission differs")
+            if next_registration:
+                case = dataset / "raw" / f"{lane['seed']}-parent"
+                receipt_path = case / "verified.json"
+                receipt = load(receipt_path)
+                require(sha(case / "source-transfer.json") == proof["source_transfer_sha256"]
+                        and sha(receipt_path) == load(case / "disposition.json")["verified_sha256"],
+                        "The complete original proof changed before timing admission")
+                if receipt["exact_fraction"] != 1 or receipt["skipped_decisions"]:
+                    excluded = dict(seed=lane["seed"], reason="Not a complete exact four-tick behavior tape",
+                                    exact_fraction=receipt["exact_fraction"], skipped_decisions=receipt["skipped_decisions"],
+                                    original_receipt_sha256=sha(receipt_path))
+                    exclusions.append(excluded)
+                    print_row(excluded)
+                    continue
             s = intake(dataset, digest, lane, proof, base, root, device, behavior_sha)
             sources.append(s)
             print_row(s["audit"])
+    require(len(sources) >= 3, "Insufficient complete exact original TRAIN credits")
     add_advantages(sources, protected=protected)
     a, b = (torch.cat([e["adv"][arm] for e in sources]) for arm in ARMS)
     scale = torch.cat((a, b)).std()
@@ -377,7 +426,8 @@ def run(study, parent, output, device, protected, next_registration):
         actor = (FusedOriginalPolicyUpdate(root, upstream, layer) if next_registration else OriginalPolicyUpdate(base, layer)).eval()
         path = output / f"{arm}.ts"
         with torch.no_grad():
-            export = torch.jit.trace(actor, sample[:1])
+            export = (fuse_linear_export(root, upstream, layer) if next_registration
+                      else torch.jit.trace(actor, sample[:1]))
             export.save(str(path))
             native = torch.jit.load(str(path))(sample)
             require(all(torch.allclose(u, v, atol=3e-5, rtol=3e-5) for u, v in zip(actor(sample), native, strict=True)),
@@ -392,7 +442,7 @@ def run(study, parent, output, device, protected, next_registration):
                         "Fused deployment path changed expected frozen logits")
                 arms[arm]["fused_forward_max_logit_difference"] = discrepancy
         arms[arm]["policy_sha256"] = sha(path)
-    report = dict(plan, arms=arms, sources=[e["audit"] for e in sources], original_decisions=len(x),
+    report = dict(plan, arms=arms, sources=[e["audit"] for e in sources], technical_exclusions=exclusions, original_decisions=len(x),
                   native_contacts=sum(len(e["audit"]["onsets"]) for e in sources),
                   raw_advantage_difference_rms=float((a - b).square().mean().sqrt()),
                   raw_advantage_correlation=float(torch.corrcoef(torch.stack((a, b)))[0, 1]),
@@ -412,4 +462,5 @@ if __name__ == "__main__":
     parser.add_argument("--device", choices=("cpu", "cuda"), default="cuda")
     parser.add_argument("--protected", action="store_true")
     parser.add_argument("--next-registration")
+    parser.add_argument("--extra-registration")
     run(**vars(parser.parse_args()))
